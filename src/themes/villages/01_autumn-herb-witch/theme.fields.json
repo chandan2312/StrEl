@@ -1,0 +1,11 @@
+{
+  "accentColor": {
+    "value": "#d97742"
+  },
+  "weatherMode": {
+    "value": "leaves"
+  },
+  "timeOfDay": {
+    "value": "day"
+  }
+}

@@ -1,0 +1,3077 @@
+{
+  "widgetName": {
+    "type": "hidden",
+    "value": "PuffPom Aqua Reef Village (v5.0 Waterworld)"
+  },
+  "widgetAuthor": {
+    "type": "hidden",
+    "value": "Custom Studio"
+  },
+  "hdrQuickStart": {
+    "type": "header",
+    "label": "Essential Setup — Go Live in 60 Seconds",
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "layoutMode": {
+    "type": "dropdown",
+    "label": "Layout Mode (Desktop / Vertical)",
+    "value": "horizontal",
+    "options": {
+      "horizontal": "Horizontal 16:9 (1920x1080)",
+      "vertical": "Vertical 9:16 (TikTok / Shorts)",
+      "compact": "Compact Corner"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "villageWidth": {
+    "type": "dropdown",
+    "label": "Village Width / Compactness",
+    "value": "full",
+    "options": {
+      "cozy": "Cozy Village (960px — Default, Best Density)",
+      "balanced": "Balanced Village (1180px)",
+      "wide": "Wide Village (1440px)",
+      "full": "Full Screen Width (100%)",
+      "custom": "Custom Width (Use Adv A Slider)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "horizontalAlign": {
+    "type": "dropdown",
+    "label": "Village Horizontal Alignment",
+    "value": "right",
+    "options": {
+      "left": "Left Side",
+      "center": "Center (Default)",
+      "right": "Right Side (Snaps Town Hall Right)",
+      "left-third": "Left-Center (Clear Right Webcam)",
+      "right-third": "Right-Center (Clear Left Webcam)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "sidePadding": {
+    "type": "slider",
+    "label": "Left & Right Edge Padding (px)",
+    "value": 48,
+    "min": 0,
+    "max": 320,
+    "step": 4,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "enableDragMode": {
+    "type": "checkbox",
+    "label": "Drag-to-Position Mode (OBS Interact / Simulator)",
+    "value": false,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "vibePreset": {
+    "type": "dropdown",
+    "label": "1-Click Vibe & Mood Preset",
+    "value": "custom",
+    "options": {
+      "custom": "Custom (Use Individual Colors & Weather)",
+      "autumn-hearth": "🐠 Sunlit Coral Reef (Amber + Leaves + Sunset)",
+      "midnight-coven": "🌊 Midnight Trench (Amethyst + Fireflies + Night)",
+      "rainy-apothecary": "🌧️ Harbor Rain (Blue + Rain + Twilight)",
+      "sakura-morning": "🌸 Blossom Morning (Rose + Petals + Day)",
+      "winter-frost": "❄️ Winter Frost (Ice Blue + Snow + Twilight)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "widgetScale": {
+    "type": "slider",
+    "label": "Widget Scale (%)",
+    "value": 100,
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "sanctuaryPosition": {
+    "type": "dropdown",
+    "label": "Town Hall / Sanctuary Position",
+    "value": "right",
+    "options": {
+      "left": "Left (Default)",
+      "center": "Center Stage",
+      "right": "Right Side",
+      "custom": "Custom X Offset (Slider below)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "hudPosition": {
+    "type": "dropdown",
+    "label": "HUD & XP Bar Position",
+    "value": "above-sanctuary",
+    "options": {
+      "above-sanctuary": "Above Sanctuary / Town Hall (Default)",
+      "top-left": "Top-Left Corner",
+      "top-center": "Top-Center",
+      "top-right": "Top-Right Corner",
+      "bottom-left": "Bottom-Left Corner",
+      "bottom-right": "Bottom-Right Corner",
+      "hidden": "Hidden"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "hudOffsetX": {
+    "type": "slider",
+    "label": "HUD & XP Bar Horizontal Offset (px)",
+    "value": 0,
+    "min": -300,
+    "max": 600,
+    "step": 4,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "hudOffsetY": {
+    "type": "slider",
+    "label": "HUD & XP Bar Vertical Offset (px)",
+    "value": 0,
+    "min": -180,
+    "max": 180,
+    "step": 4,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "toastPosition": {
+    "type": "dropdown",
+    "label": "Toast Notification Corner Position",
+    "value": "auto",
+    "options": {
+      "auto": "Auto-Follow HUD Corner (Default)",
+      "top-left": "Top-Left Corner",
+      "top-center": "Top-Center Banner",
+      "top-right": "Top-Right Corner",
+      "bottom-left": "Bottom-Left Corner",
+      "bottom-right": "Bottom-Right Corner"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "toastTheme": {
+    "type": "dropdown",
+    "label": "Toast Notification Visual Theme",
+    "value": "auto-match",
+    "options": {
+      "auto-match": "Auto-Match Vibe & Palette (Default)",
+      "cozy-parchment": "Cozy Parchment (Warm Cream)",
+      "dark-apothecary": "Deep Trench Glass (Gold Trim)",
+      "botanical-gold": "Botanical Blue & Gold",
+      "minimal-pill": "Minimal Frosted Pill",
+      "custom": "Custom Toast Colors (Group 4)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "toastAnimation": {
+    "type": "dropdown",
+    "label": "Toast Notification Entrance Animation",
+    "value": "slide-pop",
+    "options": {
+      "slide-pop": "Slide Pop (Default)",
+      "magic-scale": "Magic Scale-In",
+      "bounce-drop": "Cozy Bounce Drop",
+      "ribbon-unroll": "Ribbon Unroll",
+      "float-rise": "Gentle Float Rise"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "toastEffect": {
+    "type": "dropdown",
+    "label": "Toast Notification Visual Effect",
+    "value": "shimmer",
+    "options": {
+      "shimmer": "Shimmer Sheen Sweep (Default)",
+      "sparkle-burst": "Corner Sparkle Burst",
+      "aura-pulse": "Soft Aura Pulse",
+      "none": "Clean (No Extra Effect)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "timeOfDay": {
+    "type": "dropdown",
+    "label": "Time of Day / Cozy Lighting",
+    "value": "day",
+    "options": {
+      "day": "Daylight (Bright & Natural)",
+      "sunset": "Golden Sunset (Warm Amber)",
+      "twilight": "Cozy Twilight (Dusk & Stars)",
+      "night": "Starry Night (Glowing Lanterns)",
+      "auto": "Auto Slow Day-to-Night Cycle",
+      "realtime": "Sync to Local Clock (Real-Time)"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "weatherMode": {
+    "type": "dropdown",
+    "label": "Ambient Atmosphere / Weather",
+    "value": "leaves",
+    "options": {
+      "off": "Off (Clear Sky)",
+      "leaves": "Drifting Drifting Bubbles",
+      "fireflies": "Glowing Fireflies",
+      "snow": "Cozy Snowflakes",
+      "rain": "Soft Cozy Rain",
+      "petals": "Spring Blossom Petals",
+      "sparkles": "Magical Starlight Dust"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "ambientSoundMode": {
+    "type": "dropdown",
+    "label": "Ambient Soundscape Loop",
+    "value": "off",
+    "options": {
+      "off": "Off (Silent Background)",
+      "auto": "Auto-Match Weather & Time of Day",
+      "hearth": "Gentle Ocean Waves",
+      "rain": "Harbor Rain on Sea",
+      "forest": "Underwater Reef Chimes",
+      "night": "Starry Night Tidepool & Breeze"
+    },
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "masterVolume": {
+    "type": "slider",
+    "label": "Master Sound Volume (%)",
+    "value": 70,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "showHud": {
+    "type": "checkbox",
+    "label": "Show Level & XP Bar",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "lowGpuMode": {
+    "type": "checkbox",
+    "label": "Low-GPU / Reduced Motion Mode",
+    "value": false,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "hdrGoalQuick": {
+    "type": "header",
+    "label": "Optional Stream Goal / Target Bar",
+    "group": "2. Stream Goals & Alerts"
+  },
+  "streamGoalType": {
+    "type": "dropdown",
+    "label": "Stream Goal Tracker Type",
+    "value": "off",
+    "options": {
+      "off": "Off (Hide Goal Bar)",
+      "follow": "Follow Goal",
+      "sub": "Sub / Member Goal",
+      "bits": "Bits / Cheer Goal",
+      "tip": "Tip / Donation Goal",
+      "xp": "Village XP Goal",
+      "channelpoints": "Channel Point Redeems Goal"
+    },
+    "group": "2. Stream Goals & Alerts"
+  },
+  "streamGoalLabel": {
+    "type": "text",
+    "label": "Goal Bar Label",
+    "value": "Follow Goal",
+    "group": "2. Stream Goals & Alerts"
+  },
+  "streamGoalTarget": {
+    "type": "number",
+    "label": "Goal Target Amount",
+    "value": 25,
+    "min": 1,
+    "max": 100000,
+    "step": 1,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "streamGoalCurrent": {
+    "type": "number",
+    "label": "Starting Goal Progress",
+    "value": 0,
+    "min": 0,
+    "max": 100000,
+    "step": 1,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "streamGoalAutoStep": {
+    "type": "number",
+    "label": "Auto-Increase Target on 100% (0 = hold)",
+    "value": 10,
+    "min": 0,
+    "max": 10000,
+    "step": 1,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "streamGoalCelebration": {
+    "type": "dropdown",
+    "label": "Goal-Reached Celebration Animation",
+    "value": "fireworks",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "2. Stream Goals & Alerts"
+  },
+  "hdrCoreAlerts": {
+    "type": "header",
+    "label": "Stream Event Alerts (Follow, Sub, Support, Raid)",
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableFollow": {
+    "type": "checkbox",
+    "label": "Trigger on Follows",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "followAnimation": {
+    "type": "dropdown",
+    "label": "Follow Animation",
+    "value": "follow",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableSub": {
+    "type": "checkbox",
+    "label": "Trigger on Subs / Memberships",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "subAnimation": {
+    "type": "dropdown",
+    "label": "Sub / Member Animation",
+    "value": "sub",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableSupport": {
+    "type": "checkbox",
+    "label": "Trigger on Bits / Tips / SuperChat / Kicks",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "supportAnimation": {
+    "type": "dropdown",
+    "label": "Bits / Tip / SuperChat / Kicks Animation",
+    "value": "support",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableRaid": {
+    "type": "checkbox",
+    "label": "Trigger on Raids (Manta Swoop)",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableChannelPoints": {
+    "type": "checkbox",
+    "label": "React to Twitch Channel Points & SE Store Redemptions",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "raidAnimation": {
+    "type": "dropdown",
+    "label": "Raid Animation",
+    "value": "raid",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "2. Stream Goals & Alerts"
+  },
+  "hdrQuickChat": {
+    "type": "header",
+    "label": "First-Chat Welcome & Chat Emotes",
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableFirstChatGreeting": {
+    "type": "checkbox",
+    "label": "Auto-Greet Viewers on First Chat of Stream",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableCompanionNames": {
+    "type": "checkbox",
+    "label": "Supporter-Named Companions (Adopted Tags)",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "autoAdoptOnSupport": {
+    "type": "checkbox",
+    "label": "Auto-Adopt Familiar on Sub / Bits / Tip",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableUnlockCelebrations": {
+    "type": "checkbox",
+    "label": "Named Milestone Unlock Celebrations",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableHypeCombo": {
+    "type": "checkbox",
+    "label": "Auto Hype-Combo Meter (Hype x5 -> Party!)",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "hypeComboThreshold": {
+    "type": "number",
+    "label": "Events Needed for Hype Party",
+    "value": 5,
+    "min": 2,
+    "max": 20,
+    "step": 1,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableGoldenHunt": {
+    "type": "checkbox",
+    "label": "Chat Mini-Game: Golden Harvest Hunt (!catch)",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableKeywordReactions": {
+    "type": "checkbox",
+    "label": "Enable Passive Chat Keyword Reactions (gg / <3 / gn)",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "firstChatGreetingText": {
+    "type": "text",
+    "label": "First-Chat Welcome Bubble ({user})",
+    "value": "✨ Welcome to the village, {user}!",
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableChatInteractions": {
+    "type": "checkbox",
+    "label": "Enable Viewer Chat Interactions",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "enableShoutoutBubbles": {
+    "type": "checkbox",
+    "label": "Show Personal Viewer Speech Bubbles",
+    "value": true,
+    "group": "2. Stream Goals & Alerts"
+  },
+  "mascotIdle": {
+    "type": "image-input",
+    "label": "01. Hero PuffPom — Idle Float",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "mascotWalk": {
+    "type": "image-input",
+    "label": "02. Hero PuffPom — Swim",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "mascotHappy": {
+    "type": "image-input",
+    "label": "03. Hero PuffPom — Celebrate",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "mascotSleep": {
+    "type": "image-input",
+    "label": "04. Hero PuffPom — Floating Sleep",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "houseTier1": {
+    "type": "image-input",
+    "label": "05. Sanctuary Tier 1 — Aqua Castle Lv1",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "houseTier2": {
+    "type": "image-input",
+    "label": "06. Sanctuary Tier 2 — Aqua Castle Lv2",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "houseTier3": {
+    "type": "image-input",
+    "label": "07. Sanctuary Tier 3 — Aqua Castle Lv3",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "houseTier4": {
+    "type": "image-input",
+    "label": "08. Sanctuary Tier 4 — Aqua Castle Lv4",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "decor1": {
+    "type": "image-input",
+    "label": "09. Prop 1: Crystal Coral Grotto (Lv. 2)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "decor2": {
+    "type": "image-input",
+    "label": "10. Prop 2: Anchor Bottle Lantern (Lv. 4)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "decor3": {
+    "type": "image-input",
+    "label": "11. Prop 3: Driftwood Shell Lounge (Lv. 5)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "decor4": {
+    "type": "image-input",
+    "label": "12. Prop 4: Bubbling Clam Cauldron (Lv. 7)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "decor5": {
+    "type": "image-input",
+    "label": "13. Prop 5: Barnacle Treasure Chest (Lv. 8)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "decor6": {
+    "type": "image-input",
+    "label": "14. Prop 6: Reef Postbox Signpost (Lv. 12)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion1": {
+    "type": "image-input",
+    "label": "15. Companion 1: Booted Blue Fish (Lv. 3)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion2": {
+    "type": "image-input",
+    "label": "16. Companion 2: Rabbit Slug (Lv. 6)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion3": {
+    "type": "image-input",
+    "label": "17. Companion 3: Sea Angel Clione (Lv. 9)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion4": {
+    "type": "image-input",
+    "label": "18. Familiar 1: Giant Sparkle Puffer (Lv. 11)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion5": {
+    "type": "image-input",
+    "label": "19. Familiar 2: Silly Shark Pup (Lv. 14)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion6": {
+    "type": "image-input",
+    "label": "20. Familiar 3: Coral Dumbo Octopus (Lv. 17)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "collectibleCommon": {
+    "type": "image-input",
+    "label": "21. Collectible: Nautilus Pearl (1x XP)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "collectibleRare": {
+    "type": "image-input",
+    "label": "22. Collectible: Starfish Bottle (2x XP)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "collectibleLegendary": {
+    "type": "image-input",
+    "label": "23. Collectible: Crystal Star Relic (3x XP)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "mascotRaid": {
+    "type": "image-input",
+    "label": "24. Optional Raid Pose (Manta Ride)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "mascotHarvest": {
+    "type": "image-input",
+    "label": "25. Optional Harvest Pose (Pearl Basket)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "mascotSupport": {
+    "type": "image-input",
+    "label": "26. Optional Support Pose (Bubble Wand)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion1Idle": {
+    "type": "image-input",
+    "label": "27. Optional Companion 1 Cozy (Booted Fish Boba Sip)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion2Idle": {
+    "type": "image-input",
+    "label": "28. Optional Companion 2 Cozy (Rabbit Slug Kelp Munch)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "companion3Idle": {
+    "type": "image-input",
+    "label": "29. Optional Companion 3 Cozy (Sea Angel Pearl Hug)",
+    "value": "",
+    "group": "3. Sprites (Pre-Wired in Share Link)"
+  },
+  "hdrStyleTheme": {
+    "type": "header",
+    "label": "Colors, Font & Character Tint",
+    "group": "4. Colors, Text & Style"
+  },
+  "fontFamily": {
+    "type": "googleFont",
+    "label": "Font Family",
+    "value": "Fredoka",
+    "group": "4. Colors, Text & Style"
+  },
+  "toastFont": {
+    "type": "dropdown",
+    "label": "Toast Notification Font",
+    "value": "inherit",
+    "options": {
+      "inherit": "Match Widget Font (Default)",
+      "Fredoka": "Fredoka (Cozy Rounded)",
+      "Cinzel": "Cinzel (Mystic Serif)",
+      "Quicksand": "Quicksand (Soft Modern)",
+      "Playfair Display": "Playfair Display (Editorial)",
+      "Baloo 2": "Baloo 2 (Playful Chibi)",
+      "Comfortaa": "Comfortaa (Clean Geometric)",
+      "Nunito": "Nunito (Friendly Sans)",
+      "Lora": "Lora (Storybook Serif)"
+    },
+    "group": "4. Colors, Text & Style"
+  },
+  "toastBgColor": {
+    "type": "colorpicker",
+    "label": "Custom Toast Background Color",
+    "value": "#132a3e",
+    "group": "4. Colors, Text & Style"
+  },
+  "toastTextColor": {
+    "type": "colorpicker",
+    "label": "Custom Toast Text Color",
+    "value": "#f0fbff",
+    "group": "4. Colors, Text & Style"
+  },
+  "toastBorderColor": {
+    "type": "colorpicker",
+    "label": "Custom Toast Border Color",
+    "value": "#f6b26b",
+    "group": "4. Colors, Text & Style"
+  },
+  "accentColor": {
+    "type": "colorpicker",
+    "label": "Accent Color",
+    "value": "#d97742",
+    "group": "4. Colors, Text & Style"
+  },
+  "hudBgColor": {
+    "type": "colorpicker",
+    "label": "Info Bubble Background",
+    "value": "#132a3e",
+    "group": "4. Colors, Text & Style"
+  },
+  "hudTextColor": {
+    "type": "colorpicker",
+    "label": "Info Bubble Text Color",
+    "value": "#f0fbff",
+    "group": "4. Colors, Text & Style"
+  },
+  "bubbleBorderColor": {
+    "type": "colorpicker",
+    "label": "Info Bubble Border Color",
+    "value": "#e29d52",
+    "group": "4. Colors, Text & Style"
+  },
+  "mascotHue": {
+    "type": "slider",
+    "label": "PuffPom Color: Hue (deg)",
+    "value": 0,
+    "min": 0,
+    "max": 360,
+    "step": 5,
+    "group": "4. Colors, Text & Style"
+  },
+  "mascotSaturation": {
+    "type": "slider",
+    "label": "PuffPom Color: Saturation (%)",
+    "value": 100,
+    "min": 0,
+    "max": 200,
+    "step": 5,
+    "group": "4. Colors, Text & Style"
+  },
+  "mascotContrast": {
+    "type": "slider",
+    "label": "PuffPom Color: Contrast (%)",
+    "value": 100,
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "group": "4. Colors, Text & Style"
+  },
+  "enableToasts": {
+    "type": "checkbox",
+    "label": "Show Alert Toast Banners",
+    "value": true,
+    "group": "4. Colors, Text & Style"
+  },
+  "enableSparkles": {
+    "type": "checkbox",
+    "label": "Show Sparkle & Music Note FX",
+    "value": true,
+    "group": "4. Colors, Text & Style"
+  },
+  "hdrStyleText": {
+    "type": "header",
+    "label": "HUD Labels & Alert Mesblues",
+    "group": "4. Colors, Text & Style"
+  },
+  "levelLabel": {
+    "type": "text",
+    "label": "Level Label",
+    "value": "Lv.",
+    "group": "4. Colors, Text & Style"
+  },
+  "xpLabel": {
+    "type": "text",
+    "label": "XP Label",
+    "value": "XP",
+    "group": "4. Colors, Text & Style"
+  },
+  "tierLabel": {
+    "type": "text",
+    "label": "Tier Label",
+    "value": "Tier",
+    "group": "4. Colors, Text & Style"
+  },
+  "upgradeBannerText": {
+    "type": "text",
+    "label": "Upgrade Mesblue ({level}, {tier})",
+    "value": "Sanctuary upgraded to Tier {tier}!",
+    "group": "4. Colors, Text & Style"
+  },
+  "followToastText": {
+    "type": "text",
+    "label": "Follow Mesblue ({user})",
+    "value": "Welcome to the reef, {user}!",
+    "group": "4. Colors, Text & Style"
+  },
+  "subToastText": {
+    "type": "text",
+    "label": "Sub / Member Mesblue ({user})",
+    "value": "New pearl sub from {user}!",
+    "group": "4. Colors, Text & Style"
+  },
+  "supportToastText": {
+    "type": "text",
+    "label": "Tip / Bits / SuperChat ({user})",
+    "value": "Magical support from {user}!",
+    "group": "4. Colors, Text & Style"
+  },
+  "raidToastText": {
+    "type": "text",
+    "label": "Raid Mesblue ({user}, {amount})",
+    "value": "Manta Raid from {user}!",
+    "group": "4. Colors, Text & Style"
+  },
+  "danceToastText": {
+    "type": "text",
+    "label": "Group Dance Message ({style})",
+    "value": "Group Dance Party: {style}!",
+    "group": "4. Colors, Text & Style"
+  },
+  "hdrAudioSimple": {
+    "type": "header",
+    "label": "Volumes & Broadcast Mixing (All 15 Studio Sounds Built-In)",
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "muteAudio": {
+    "type": "checkbox",
+    "label": "Mute All Sounds",
+    "value": false,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "sfxVolume": {
+    "type": "slider",
+    "label": "Alert & Interactive SFX Volume (%)",
+    "value": 80,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "ambientVolume": {
+    "type": "slider",
+    "label": "Ambient Soundscape Volume (%)",
+    "value": 25,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "enableAlertSfx": {
+    "type": "checkbox",
+    "label": "Event & Alert Sounds (Follows, Subs, Raids, Magic, Dances)",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "enableHarvestSfx": {
+    "type": "checkbox",
+    "label": "Harvest & Collectible Pickup Sounds",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "enableLevelUpSfx": {
+    "type": "checkbox",
+    "label": "Level-Up & Sanctuary Upgrade Fanfare",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "enableInteractiveSfx": {
+    "type": "checkbox",
+    "label": "Interactive Chat & Emote Sounds (!pet, !bonk, !glitch...)",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "enableAmbientChimes": {
+    "type": "checkbox",
+    "label": "Soft Ambient Greeting Chimes",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "duckAmbientDuringSfx": {
+    "type": "checkbox",
+    "label": "Auto-Duck Ambient Loop During Big Alerts & Fanfares",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "quietOnAfkSleep": {
+    "type": "checkbox",
+    "label": "Quiet Mode During AFK Sleep (Softens Ambient & Mutes Chimes)",
+    "value": true,
+    "group": "5. Audio Controls (Zero-Setup)"
+  },
+  "hdrQuickTests": {
+    "type": "header",
+    "label": "Essential One-Click Previews",
+    "group": "6. Test & Progress"
+  },
+  "testRain": {
+    "type": "button",
+    "label": "Preview Standard Harvest Rain",
+    "value": "Harvest Rain",
+    "group": "6. Test & Progress"
+  },
+  "testUpgrade": {
+    "type": "button",
+    "label": "Preview Level Up",
+    "value": "Add 1 Level",
+    "group": "6. Test & Progress"
+  },
+  "testGoalStep": {
+    "type": "button",
+    "label": "Preview Stream Goal (+1)",
+    "value": "+1 Stream Goal",
+    "group": "6. Test & Progress"
+  },
+  "testGoalComplete": {
+    "type": "button",
+    "label": "Preview Goal Reached (100%)",
+    "value": "Trigger Goal Reached",
+    "group": "6. Test & Progress"
+  },
+  "testFirstChat": {
+    "type": "button",
+    "label": "Preview First-Chat Welcome",
+    "value": "Test First-Chat Wave",
+    "group": "6. Test & Progress"
+  },
+  "testChannelPoint": {
+    "type": "button",
+    "label": "Preview Channel Point Reward",
+    "value": "Cycle Channel Points",
+    "group": "6. Test & Progress"
+  },
+  "testCompanionName": {
+    "type": "button",
+    "label": "Test Supporter Name Tag",
+    "value": "Name Familiar",
+    "group": "6. Test & Progress"
+  },
+  "testMilestoneUnlock": {
+    "type": "button",
+    "label": "Test Milestone Unlock Fanfare",
+    "value": "Preview Unlock",
+    "group": "6. Test & Progress"
+  },
+  "testHypeCombo": {
+    "type": "button",
+    "label": "Test Hype-Combo (+1)",
+    "value": "Build Hype +1",
+    "group": "6. Test & Progress"
+  },
+  "testBrbMode": {
+    "type": "button",
+    "label": "Toggle Cozy BRB Mode",
+    "value": "Toggle BRB Scene",
+    "group": "6. Test & Progress"
+  },
+  "testGoldenHunt": {
+    "type": "button",
+    "label": "Test Golden Hunt (Click 1: Spawn, Click 2: Win)",
+    "value": "Test Golden Hunt",
+    "group": "6. Test & Progress"
+  },
+  "testVibePreset": {
+    "type": "button",
+    "label": "Cycle 1-Click Vibe Preset",
+    "value": "Cycle Vibe Preset",
+    "group": "6. Test & Progress"
+  },
+  "testKeywordReact": {
+    "type": "button",
+    "label": "Test Passive Keyword Reaction (Cycle gg / <3 / gn)",
+    "value": "Test Keyword Reaction",
+    "group": "6. Test & Progress"
+  },
+  "testVillageStats": {
+    "type": "button",
+    "label": "Preview Village Journal & Stream Streak (!stats)",
+    "value": "Show Village Journal",
+    "group": "6. Test & Progress"
+  },
+  "testToastStyle": {
+    "type": "button",
+    "label": "Preview Toast Corner, Theme, Animation & Effect",
+    "value": "Cycle Toast Style & FX",
+    "group": "6. Test & Progress"
+  },
+  "testDance": {
+    "type": "button",
+    "label": "Auto-Cycle Next Dance",
+    "value": "Random / Next Dance",
+    "group": "6. Test & Progress"
+  },
+  "testGlitch": {
+    "type": "button",
+    "label": "⚡ Preview Electric Eel Zap (!zap)",
+    "value": "Electric Eel Zap",
+    "group": "6. Test & Progress"
+  },
+  "testSleep": {
+    "type": "button",
+    "label": "Preview AFK Village Nap",
+    "value": "Test AFK Nap",
+    "group": "6. Test & Progress"
+  },
+  "testTimeOfDay": {
+    "type": "button",
+    "label": "Cycle Time of Day Lighting",
+    "value": "Cycle Day / Night",
+    "group": "6. Test & Progress"
+  },
+  "testAmbientGreet": {
+    "type": "button",
+    "label": "Preview Companion Greeting & Mood Bubble",
+    "value": "Test Cozy Greeting",
+    "group": "6. Test & Progress"
+  },
+  "testSfxInteractive": {
+    "type": "button",
+    "label": "Preview Custom Interactive SFX",
+    "value": "Test Interactive SFX",
+    "group": "6. Test & Progress"
+  },
+  "testSfxUpgrade": {
+    "type": "button",
+    "label": "Preview Level-Up Harp Fanfare",
+    "value": "Test Level-Up Fanfare",
+    "group": "6. Test & Progress"
+  },
+  "testAmbientAudio": {
+    "type": "button",
+    "label": "Cycle Ambient Soundscape",
+    "value": "Cycle Ambient Sound",
+    "group": "6. Test & Progress"
+  },
+  "hdrManualProgress": {
+    "type": "header",
+    "label": "Manual Level Migration & Reset",
+    "group": "6. Test & Progress"
+  },
+  "manualLevel": {
+    "type": "number",
+    "label": "Manual Level Override",
+    "value": 1,
+    "min": 1,
+    "max": 500,
+    "step": 1,
+    "group": "6. Test & Progress"
+  },
+  "manualXp": {
+    "type": "number",
+    "label": "Manual XP Override",
+    "value": 0,
+    "min": 0,
+    "max": 10000,
+    "step": 1,
+    "group": "6. Test & Progress"
+  },
+  "applyManualProgress": {
+    "type": "button",
+    "label": "Apply Manual Level & XP",
+    "value": "Apply Progress",
+    "group": "6. Test & Progress"
+  },
+  "resetProgress": {
+    "type": "button",
+    "label": "Reset Saved Progress",
+    "value": "Reset XP & Level",
+    "group": "6. Test & Progress"
+  },
+  "resetDraggedPositions": {
+    "type": "button",
+    "label": "Reset Dragged Positions",
+    "value": "Reset Dragged Layout",
+    "group": "6. Test & Progress"
+  },
+  "hdrAdvSizes": {
+    "type": "header",
+    "label": "Fine-Tune Position & Sprite Sizes",
+    "group": "Adv A. Sizes & Progression"
+  },
+  "customStageWidth": {
+    "type": "slider",
+    "label": "Custom Village Width (px — when Width = Custom)",
+    "value": 1040,
+    "min": 520,
+    "max": 1920,
+    "step": 20,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "bottomOffset": {
+    "type": "slider",
+    "label": "Bottom Offset (px)",
+    "value": 0,
+    "min": 0,
+    "max": 300,
+    "step": 5,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "buildingOffsetX": {
+    "type": "slider",
+    "label": "Sanctuary Position X (px)",
+    "value": 20,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "buildingScale": {
+    "type": "slider",
+    "label": "Sanctuary Building Size (%)",
+    "value": 100,
+    "min": 60,
+    "max": 140,
+    "step": 5,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "decorScale": {
+    "type": "slider",
+    "label": "Village Props Size (%)",
+    "value": 100,
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "collectibleScale": {
+    "type": "slider",
+    "label": "Collectibles Size (%)",
+    "value": 100,
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "hdrAdvProg": {
+    "type": "header",
+    "label": "Difficulty, XP Curve & Unlock Levels",
+    "group": "Adv A. Sizes & Progression"
+  },
+  "difficulty": {
+    "type": "dropdown",
+    "label": "Difficulty Level (XP Curve)",
+    "value": "normal",
+    "options": {
+      "easy": "Easy (Fast Upgrades)",
+      "normal": "Normal (Balanced)",
+      "hard": "Hard (Long-Term Subathon)"
+    },
+    "group": "Adv A. Sizes & Progression"
+  },
+  "xpPerCollectible": {
+    "type": "number",
+    "label": "Base XP per Harvest Collected",
+    "value": 10,
+    "min": 1,
+    "max": 500,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "xpPerLevel": {
+    "type": "number",
+    "label": "Base XP Needed per Level",
+    "value": 100,
+    "min": 10,
+    "max": 10000,
+    "step": 10,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "tier2Level": {
+    "type": "number",
+    "label": "Tier 2 Unlock Level (Aqua Castle Lv2 (Shell Hut))",
+    "value": 5,
+    "min": 2,
+    "max": 100,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "tier3Level": {
+    "type": "number",
+    "label": "Tier 3 Unlock Level (Aqua Castle Lv3 (Pearl Cottage))",
+    "value": 10,
+    "min": 3,
+    "max": 100,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "tier4Level": {
+    "type": "number",
+    "label": "Tier 4 Unlock Level (Aqua Castle Lv4 (Grand Castle))",
+    "value": 15,
+    "min": 4,
+    "max": 100,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "spawnIntervalSec": {
+    "type": "slider",
+    "label": "Auto-Spawn Interval (seconds)",
+    "value": 12,
+    "min": 3,
+    "max": 60,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "maxCollectibles": {
+    "type": "slider",
+    "label": "Max Collectibles On Screen",
+    "value": 8,
+    "min": 1,
+    "max": 15,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "walkSpeed": {
+    "type": "slider",
+    "label": "PuffPom Walk Speed",
+    "value": 8,
+    "min": 2,
+    "max": 20,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "afkSleepSec": {
+    "type": "number",
+    "label": "AFK Sleep Delay (0 = disabled)",
+    "value": 45,
+    "min": 0,
+    "max": 600,
+    "step": 5,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "rareDropChance": {
+    "type": "slider",
+    "label": "Rare Collectible Chance (%)",
+    "value": 22,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "legendaryDropChance": {
+    "type": "slider",
+    "label": "Legendary Collectible Chance (%)",
+    "value": 8,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "Adv A. Sizes & Progression"
+  },
+  "decorUnlockLevels": {
+    "type": "text",
+    "label": "Prop Unlock Levels (6 comma-separated)",
+    "value": "2,4,5,7,8,12",
+    "group": "Adv A. Sizes & Progression"
+  },
+  "companionUnlockLevels": {
+    "type": "text",
+    "label": "Companion Unlock Levels (6 comma-separated)",
+    "value": "3,6,9,11,14,17",
+    "group": "Adv A. Sizes & Progression"
+  },
+  "hdrAdvComp": {
+    "type": "header",
+    "label": "Companion Behavior, Speed & Gaits",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableCompanionChorus": {
+    "type": "checkbox",
+    "label": "Full-Cast Companion Alert Reactions",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableCoopHarvest": {
+    "type": "checkbox",
+    "label": "Co-op Companion Harvesting",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableCompanionIdlePoses": {
+    "type": "checkbox",
+    "label": "Companion Cozy Idle Pose Swaps",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableSyncedAfkSleep": {
+    "type": "checkbox",
+    "label": "Synced Village AFK Nap",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableGroupDance": {
+    "type": "checkbox",
+    "label": "Enable Synchronized Group Dance",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableSkyfallFx": {
+    "type": "checkbox",
+    "label": "Enable Sunken Treasure Drift FX (Pearls & Bottles)",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "danceDefaultStyle": {
+    "type": "dropdown",
+    "label": "Default Group Dance Style",
+    "value": "cycle",
+    "options": {
+      "cycle": "Auto-Cycle (All 9 Group Dances)",
+      "dance-groove": "Always Upper Dive Together",
+      "dance-wave": "Always Deep Dive Together",
+      "dance-shuffle": "Always Counter-Dive (Up/Down)",
+      "dance-spin": "Always Whirlpool Circle",
+      "dance-boogie": "Always Puffer Puff-Bounce",
+      "dance-conga": "Always Sync Wave Chain",
+      "dance-hopscotch": "Always Manta Glide Formation",
+      "dance-wiggle": "Always Jellyfish Pulse Lift",
+      "dance-levitate": "Always Abyssal Bubble Float"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "danceDurationSec": {
+    "type": "slider",
+    "label": "Group Dance Duration (seconds)",
+    "value": 6,
+    "min": 3,
+    "max": 15,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companionSpeedMultiplier": {
+    "type": "slider",
+    "label": "Companion Patrol Speed (%)",
+    "value": 100,
+    "min": 50,
+    "max": 200,
+    "step": 10,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companionNameFormat": {
+    "type": "text",
+    "label": "Companion Name Tag Format ({name})",
+    "value": "♥ {name}",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companionAdoptToast": {
+    "type": "text",
+    "label": "Companion Adoption Toast ({user}, {slot})",
+    "value": "🐾 {user} adopted Familiar #{slot}!",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "decorDisplayNames": {
+    "type": "text",
+    "label": "6 Village Prop Names (comma-separated)",
+    "value": "Crystal Coral Grotto, Anchor Bottle Lantern, Driftwood Shell Lounge, Bubbling Clam Cauldron, Barnacle Treasure Chest, Reef Postbox Signpost",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companionDisplayNames": {
+    "type": "text",
+    "label": "6 Familiar Names (comma-separated)",
+    "value": "Booted Blue Fish, Rabbit Slug, Sea Angel Clione, Giant Sparkle Puffer, Silly Shark Pup, Coral Dumbo Octopus",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "propUnlockToast": {
+    "type": "text",
+    "label": "Prop Unlock Toast ({name}, {level})",
+    "value": "🏡 New Village Prop Unlocked: {name}!",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companionUnlockToast": {
+    "type": "text",
+    "label": "Familiar Unlock Toast ({name}, {level})",
+    "value": "🦊 New Familiar Joined: {name}!",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "hypeComboWindowSec": {
+    "type": "number",
+    "label": "Hype-Combo Time Window (seconds)",
+    "value": 60,
+    "min": 15,
+    "max": 300,
+    "step": 5,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "hypeComboBonusXp": {
+    "type": "number",
+    "label": "Hype Party Bonus XP",
+    "value": 25,
+    "min": 0,
+    "max": 200,
+    "step": 5,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "hypeComboToast": {
+    "type": "text",
+    "label": "Hype Party Toast ({count})",
+    "value": "🔥 HYPE COMBO x{count}! Village Party!",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "brbBannerText": {
+    "type": "text",
+    "label": "Cozy BRB Banner Text",
+    "value": "🌙 Cozy BRB — Be Right Back!",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "brbLightingMode": {
+    "type": "dropdown",
+    "label": "BRB Scene Lighting Mood",
+    "value": "twilight",
+    "options": {
+      "twilight": "Lantern Twilight (Default)",
+      "night": "Starry Midnight",
+      "sunset": "Warm Golden Sunset"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "keywordReactionCooldownSec": {
+    "type": "slider",
+    "label": "Passive Keyword Reaction Cooldown (Seconds)",
+    "value": 20,
+    "min": 5,
+    "max": 120,
+    "step": 5,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "goldenHuntIntervalMin": {
+    "type": "number",
+    "label": "Golden Hunt Auto-Spawn (min, 0 = Mod Only)",
+    "value": 10,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "goldenHuntDurationSec": {
+    "type": "number",
+    "label": "Golden Hunt Claim Window (seconds)",
+    "value": 20,
+    "min": 10,
+    "max": 60,
+    "step": 5,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "goldenHuntXp": {
+    "type": "number",
+    "label": "Golden Hunt Winner Bonus XP",
+    "value": 30,
+    "min": 5,
+    "max": 200,
+    "step": 5,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companion1Gait": {
+    "type": "dropdown",
+    "label": "Companion 1 Movement Gait",
+    "value": "motion-stroll",
+    "options": {
+      "motion-stroll": "Gentle Stroll",
+      "motion-scamper": "Quick Scamper",
+      "motion-flutter": "Floating Flutter",
+      "motion-bunny": "Bouncy Hop"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companion2Gait": {
+    "type": "dropdown",
+    "label": "Companion 2 Movement Gait",
+    "value": "motion-stroll",
+    "options": {
+      "motion-stroll": "Gentle Stroll",
+      "motion-scamper": "Quick Scamper",
+      "motion-flutter": "Floating Flutter",
+      "motion-bunny": "Bouncy Hop"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companion3Gait": {
+    "type": "dropdown",
+    "label": "Companion 3 Movement Gait",
+    "value": "motion-stroll",
+    "options": {
+      "motion-stroll": "Gentle Stroll",
+      "motion-scamper": "Quick Scamper",
+      "motion-flutter": "Floating Flutter",
+      "motion-bunny": "Bouncy Hop"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companion4Gait": {
+    "type": "dropdown",
+    "label": "Familiar 4 Movement Gait",
+    "value": "motion-scamper",
+    "options": {
+      "motion-stroll": "Gentle Stroll",
+      "motion-scamper": "Quick Scamper",
+      "motion-flutter": "Floating Flutter",
+      "motion-bunny": "Bouncy Hop"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companion5Gait": {
+    "type": "dropdown",
+    "label": "Familiar 5 Movement Gait",
+    "value": "motion-flutter",
+    "options": {
+      "motion-stroll": "Gentle Stroll",
+      "motion-scamper": "Quick Scamper",
+      "motion-flutter": "Floating Flutter",
+      "motion-bunny": "Bouncy Hop"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "companion6Gait": {
+    "type": "dropdown",
+    "label": "Familiar 6 Movement Gait",
+    "value": "motion-bunny",
+    "options": {
+      "motion-stroll": "Gentle Stroll",
+      "motion-scamper": "Quick Scamper",
+      "motion-flutter": "Floating Flutter",
+      "motion-bunny": "Bouncy Hop"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "hdrAdvAmbient": {
+    "type": "header",
+    "label": "Ambient Life & Glow Details",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "weatherDensity": {
+    "type": "slider",
+    "label": "Atmosphere Density (1 = Subtle, 3 = Rich)",
+    "value": 2,
+    "min": 1,
+    "max": 3,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableGroundShadows": {
+    "type": "checkbox",
+    "label": "Dynamic Ground Contact Shadows",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableAmbientBubbles": {
+    "type": "checkbox",
+    "label": "Cozy Mood Bubbles & Sleep Zzz",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableCompanionGreetings": {
+    "type": "checkbox",
+    "label": "Autonomous Companion Greetings",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableSanctuaryAmbience": {
+    "type": "checkbox",
+    "label": "Sanctuary & Cauldron Cozy Wisps",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enablePropGlows": {
+    "type": "checkbox",
+    "label": "Warm Lantern, Cauldron & Sanctuary Glows",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "propGlowColor1": {
+    "type": "colorpicker",
+    "label": "Prop 2 Glow Color (Lantern / Lamp)",
+    "value": "#ffd166",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "propGlowColor2": {
+    "type": "colorpicker",
+    "label": "Prop 4 Glow Color (Cauldron / Accent)",
+    "value": "#5ce1e6",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableSkyVisitors": {
+    "type": "checkbox",
+    "label": "Peaceful Ambient Sky Visitors",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "enableHeroIdleWander": {
+    "type": "checkbox",
+    "label": "Autonomous Hero Strolling Between Harvests",
+    "value": true,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "ambientMoodIcons": {
+    "type": "text",
+    "label": "Ambient Mood Bubble Icons (comma-separated)",
+    "value": "🍵,✨,🍄,♥,♪,🌿",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "hdrAdvDrops": {
+    "type": "header",
+    "label": "Gift Bombs, Drop Counts & Minimum Thresholds",
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "giftBombAnimation": {
+    "type": "dropdown",
+    "label": "Gift Bomb Animation",
+    "value": "dance-groove",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "giftBombMinCount": {
+    "type": "number",
+    "label": "Minimum Gifted Subs for Gift Bomb",
+    "value": 3,
+    "min": 2,
+    "max": 50,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "followDrops": {
+    "type": "slider",
+    "label": "Collectibles Dropped on Follow",
+    "value": 3,
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "subDrops": {
+    "type": "slider",
+    "label": "Base Collectibles Dropped on Sub",
+    "value": 4,
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "supportDrops": {
+    "type": "slider",
+    "label": "Collectibles Dropped on Support",
+    "value": 5,
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "raidDrops": {
+    "type": "slider",
+    "label": "Collectibles Dropped on Raid",
+    "value": 7,
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "minCheerBits": {
+    "type": "number",
+    "label": "Minimum Bits for Rain",
+    "value": 50,
+    "min": 1,
+    "max": 10000,
+    "step": 10,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "minTipAmount": {
+    "type": "number",
+    "label": "Minimum Tip / SuperChat Amount",
+    "value": 2,
+    "min": 1,
+    "max": 1000,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "minRaidViewers": {
+    "type": "number",
+    "label": "Minimum Raid Viewers",
+    "value": 3,
+    "min": 1,
+    "max": 1000,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "firstChatXpReward": {
+    "type": "number",
+    "label": "First-Chat Bonus Village XP (0 = off)",
+    "value": 3,
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "firstChatCooldownSec": {
+    "type": "slider",
+    "label": "First-Chat Greeting Spacing (seconds)",
+    "value": 8,
+    "min": 2,
+    "max": 60,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "interactionPermission": {
+    "type": "dropdown",
+    "label": "Who Can Use Chat Interactions",
+    "value": "everyone",
+    "options": {
+      "everyone": "Everyone",
+      "subs": "Subs, Members & VIPs",
+      "mods": "Mods & Broadcaster Only"
+    },
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "interactionCooldownSec": {
+    "type": "number",
+    "label": "Interaction Cooldown (seconds)",
+    "value": 3,
+    "min": 2,
+    "max": 120,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "interactionXpReward": {
+    "type": "number",
+    "label": "Bonus Village XP on !pet / !hug (0 = off)",
+    "value": 2,
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "group": "Adv B. Companions & Ambient Tuning"
+  },
+  "hdrAdvRewards": {
+    "type": "header",
+    "label": "Twitch Channel Points Ultimate (11 Rewards + ID Finder + Catch-All)",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpCooldownSec": {
+    "type": "slider",
+    "label": "Channel Point Anti-Spam Cooldown (sec)",
+    "value": 4,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "rewardName": {
+    "type": "text",
+    "label": "Slot 1 Title: Harvest Rain",
+    "value": "Harvest Rain",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "rewardAnimation": {
+    "type": "dropdown",
+    "label": "Slot 1 Animation (Harvest Rain)",
+    "value": "support",
+    "options": {
+      "follow": "Follow Twirl",
+      "sub": "Party Jump",
+      "support": "Magical Cast Float",
+      "raid": "Manta Raid Swoop",
+      "levelup": "Celebration Spin-Leap",
+      "vspin": "Barrel Roll Swim (360)",
+      "hspin": "Torpedo Corkscrew (Pirouette)",
+      "float": "Anti-Gravity Balloon Float",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "teleport": "Octopus Ink-Cloud Poof Blink",
+      "magic": "Coral Pearl Blessing",
+      "fly-patrol": "Theme Flight: Manta Ray Reef Patrol",
+      "fly-coven": "Theme Flight: Full-Cast Reef Parade",
+      "bubble": "Bubble Trap & Pop",
+      "blast": "Dolphin Sonar Pulse",
+      "balloon": "Pufferfish Super-Inflate",
+      "pressure": "Abyssal Geyser Launch",
+      "glitch": "Electric Eel Zap Warp",
+      "fireworks": "Bioluminescent Jellyfish Bloom",
+      "firecracker": "Hydrothermal Geyser Chain",
+      "meteor": "Bioluminescent Plankton Stream",
+      "vortex": "Abyssal Whirlpool Vortex",
+      "giant": "Leviathan PuffPom Grow",
+      "hearts": "Cozy Heart Fountain",
+      "nut-rain": "Skyfall: Nuts / Pearls Rain",
+      "potion-rain": "Skyfall: Potions / Elixirs Rain",
+      "dance-groove": "Group Dance: Upper Dive Together",
+      "dance-wave": "Group Dance: Deep Dive Together",
+      "dance-shuffle": "Group Dance: Counter-Dive (Up/Down)",
+      "dance-conga": "Group Dance: Sync Wave Chain",
+      "dance-spin": "Group Dance: Whirlpool Circle",
+      "dance-boogie": "Group Dance: Puffer Puff-Bounce",
+      "dance-hopscotch": "Group Dance: Manta Glide Formation",
+      "dance-wiggle": "Group Dance: Jellyfish Pulse Lift",
+      "dance-levitate": "Group Dance: Abyssal Bubble Float",
+      "dance-random": "Group Dance: Random Cycle (All 9)",
+      "pet": "Viewer Action: Headpat (!pet)",
+      "bonk": "Viewer Action: Playful Splash Boop (!bonk)",
+      "hug": "Viewer Action: Group Hug (!hug)",
+      "peek": "Viewer Action: Bottom-Edge Peek (!peek)",
+      "wave": "Viewer Emote: Friendly Wave (!wave)",
+      "cheer": "Viewer Emote: Hype Cheer (!cheer)",
+      "cry": "Viewer Emote: Cute Cry (!cry)",
+      "blush": "Viewer Emote: Shy Blush (!blush)",
+      "pout": "Viewer Emote: Cute Pout (!pout)",
+      "faint": "Viewer Emote: Dramatic Faint (!faint)",
+      "none": "Collectibles Only (No Pose)"
+    },
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRewardDrops": {
+    "type": "slider",
+    "label": "Slot 1 Collectible Drops",
+    "value": 6,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRewardXp": {
+    "type": "number",
+    "label": "Slot 1 Bonus XP",
+    "value": 15,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRewardToast": {
+    "type": "text",
+    "label": "Slot 1 Toast ({user}, {reward})",
+    "value": "✨ {user} cast {reward}!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "danceRewardName": {
+    "type": "text",
+    "label": "Slot 2 Title: Reef Aqua Dance Party",
+    "value": "Reef Aqua Dance Party",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDanceStyle": {
+    "type": "dropdown",
+    "label": "Slot 2 Dance Style",
+    "value": "random",
+    "options": {
+      "random": "Random Cycle (All 9 Dances)",
+      "dance-groove": "Upper Dive Together",
+      "dance-wave": "Deep Dive Together",
+      "dance-shuffle": "Counter-Dive (Up/Down)",
+      "dance-conga": "Sync Wave Chain",
+      "dance-spin": "Whirlpool Circle",
+      "dance-boogie": "Puffer Puff-Bounce",
+      "dance-hopscotch": "Manta Glide Formation",
+      "dance-wiggle": "Jellyfish Pulse Lift",
+      "dance-levitate": "Abyssal Bubble Float"
+    },
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDanceXp": {
+    "type": "number",
+    "label": "Slot 2 Bonus XP",
+    "value": 15,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDanceToast": {
+    "type": "text",
+    "label": "Slot 2 Toast ({user}, {reward})",
+    "value": "💃 {user} started {reward}!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "rareRainRewardName": {
+    "type": "text",
+    "label": "Slot 3 Title: Spawn Rare Rain",
+    "value": "Spawn Rare Rain",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRareRainDrops": {
+    "type": "slider",
+    "label": "Slot 3 Rare Collectible Drops",
+    "value": 6,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRareRainXp": {
+    "type": "number",
+    "label": "Slot 3 Bonus XP",
+    "value": 18,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRareRainToast": {
+    "type": "text",
+    "label": "Slot 3 Toast ({user}, {reward})",
+    "value": "🌟 {user} summoned {reward}!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "feedWitchRewardName": {
+    "type": "text",
+    "label": "Slot 4 Title: Feed / Treat the PuffPom",
+    "value": "Feed PuffPom",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpFeedXp": {
+    "type": "number",
+    "label": "Slot 4 Bonus XP",
+    "value": 15,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpFeedToast": {
+    "type": "text",
+    "label": "Slot 4 Toast ({user}, {reward})",
+    "value": "🍂 {user} treated the village!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "weatherRewardName": {
+    "type": "text",
+    "label": "Slot 5 Title: Village Weather / Sky Spell",
+    "value": "Change Reef Tide",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpWeatherSpellMode": {
+    "type": "dropdown",
+    "label": "Slot 5 Weather / Sky Effect",
+    "value": "cycle",
+    "options": {
+      "cycle": "Cycle Weather (Leaves -> Fireflies -> Snow -> Rain -> Petals -> Stars)",
+      "leaves": "Drifting Bubbles",
+      "fireflies": "Warm Fireflies",
+      "snow": "Cozy Snowfall",
+      "rain": "Gentle Rain",
+      "petals": "Sakura Petals",
+      "stars": "Falling Stars",
+      "sunset": "Golden Sunset Sky",
+      "night": "Starry Night Sky"
+    },
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpWeatherDurationSec": {
+    "type": "slider",
+    "label": "Slot 5 Spell Duration (sec)",
+    "value": 45,
+    "min": 10,
+    "max": 300,
+    "step": 5,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpWeatherXp": {
+    "type": "number",
+    "label": "Slot 5 Bonus XP",
+    "value": 12,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpWeatherToast": {
+    "type": "text",
+    "label": "Slot 5 Toast ({user}, {reward}, {effect})",
+    "value": "🌦️ {user} cast {reward} ({effect})!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "prankRewardName": {
+    "type": "text",
+    "label": "Slot 6 Title: Playful Prank / Chaos",
+    "value": "Splash PuffPom",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpPrankAnimation": {
+    "type": "dropdown",
+    "label": "Slot 6 Prank Reaction",
+    "value": "random",
+    "options": {
+      "random": "Random Prank (Bonk / Glitch / Giant / Bubble / Faint / Zoomies)",
+      "bonk": "Playful Splash Boop",
+      "glitch": "Electric Eel Zap Warp",
+      "giant": "Leviathan PuffPom Grow",
+      "bubble": "Bubble Trap & Pop",
+      "balloon": "Pufferfish Super-Inflate",
+      "faint": "Dramatic Faint",
+      "zoomies": "Jetstream Torpedo Zoom Dash",
+      "vspin": "360 Flip Spin"
+    },
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpPrankXp": {
+    "type": "number",
+    "label": "Slot 6 Bonus XP",
+    "value": 10,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpPrankToast": {
+    "type": "text",
+    "label": "Slot 6 Toast ({user}, {reward})",
+    "value": "😈 {user} triggered {reward}!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpMessageRewardName": {
+    "type": "text",
+    "label": "Slot 7 Title: Bottle Mesblue (Text Input)",
+    "value": "Bottle Mesblue",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpMessageRewardId": {
+    "type": "text",
+    "label": "Slot 7 Twitch custom-reward-id (Optional for Text-Input Rewards)",
+    "value": "",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpMessageXp": {
+    "type": "number",
+    "label": "Slot 7 Bonus XP",
+    "value": 15,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpMessageToast": {
+    "type": "text",
+    "label": "Slot 7 Toast ({user}, {mesblue})",
+    "value": "🔮 {user}: {mesblue}",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "dyeRewardName": {
+    "type": "text",
+    "label": "Slot 8 Title: Mystery Dye / Color Potion",
+    "value": "Color Potion",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDyeDurationSec": {
+    "type": "slider",
+    "label": "Slot 8 Dye Duration (sec)",
+    "value": 90,
+    "min": 15,
+    "max": 300,
+    "step": 5,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDyeXp": {
+    "type": "number",
+    "label": "Slot 8 Bonus XP",
+    "value": 12,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDyeToast": {
+    "type": "text",
+    "label": "Slot 8 Toast ({user}, {color})",
+    "value": "🎨 {user} brewed a {color} Dye Potion!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "frenzyRewardName": {
+    "type": "text",
+    "label": "Slot 9 Title: 2x XP Harvest Frenzy",
+    "value": "2x Harvest Frenzy",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpFrenzyDurationSec": {
+    "type": "slider",
+    "label": "Slot 9 Frenzy Duration (sec)",
+    "value": 60,
+    "min": 15,
+    "max": 300,
+    "step": 5,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpFrenzyToast": {
+    "type": "text",
+    "label": "Slot 9 Toast ({user}, {duration})",
+    "value": "⚡ {user} activated 2x XP HARVEST FRENZY ({duration}s)!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "tuckInRewardName": {
+    "type": "text",
+    "label": "Slot 10 Title: Tuck PuffPom In (Cozy Nap)",
+    "value": "Tuck PuffPom In",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpTuckInXp": {
+    "type": "number",
+    "label": "Slot 10 Bonus XP",
+    "value": 8,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpTuckInToast": {
+    "type": "text",
+    "label": "Slot 10 Toast ({user})",
+    "value": "🌙 {user} tucked the village in for a cozy nap...",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "skyFlockRewardName": {
+    "type": "text",
+    "label": "Slot 11 Title: Summon Sky Flock",
+    "value": "Summon Sky Flock",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpSkyFlockXp": {
+    "type": "number",
+    "label": "Slot 11 Bonus XP",
+    "value": 10,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpSkyFlockToast": {
+    "type": "text",
+    "label": "Slot 11 Toast ({user})",
+    "value": "🦋 {user} summoned a magical flock across the sky!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpRewardIdMap": {
+    "type": "text",
+    "label": "Multi-Reward Twitch custom-reward-id Map (id=slot, comma-separated)",
+    "value": "",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "lastRewardIdCommand": {
+    "type": "text",
+    "label": "Show Last Twitch Reward ID Command (Mods)",
+    "value": "!lastrewardid",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpDebugShowRewardId": {
+    "type": "checkbox",
+    "label": "Setup Helper: Show Twitch Reward ID Toast on Redeem",
+    "value": false,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpCatchAllEnabled": {
+    "type": "checkbox",
+    "label": "Catch-All Mode (React to ANY unmatched Channel Point redeem)",
+    "value": false,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpCatchAllXp": {
+    "type": "number",
+    "label": "Catch-All Bonus XP",
+    "value": 10,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cpCatchAllToast": {
+    "type": "text",
+    "label": "Catch-All Toast ({user}, {reward})",
+    "value": "✨ {user} redeemed {reward}!",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "hdrAdvPerms": {
+    "type": "header",
+    "label": "Command Permissions & Bot Filter",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "commandPermission": {
+    "type": "dropdown",
+    "label": "Who Can Use Info Command",
+    "value": "everyone",
+    "options": {
+      "everyone": "Everyone",
+      "subs": "Subs, Members & VIPs",
+      "mods": "Mods & Broadcaster Only"
+    },
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "commandCooldownSec": {
+    "type": "number",
+    "label": "Command Cooldown (seconds)",
+    "value": 4,
+    "min": 2,
+    "max": 300,
+    "step": 1,
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "ignoredBots": {
+    "type": "text",
+    "label": "Ignored Bot Usernames (comma-separated)",
+    "value": "nightbot,streamelements,fossabot,wizebot",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "hdrAdvModCmds": {
+    "type": "header",
+    "label": "Moderator & Village Commands",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "infoCommand": {
+    "type": "text",
+    "label": "Level Info Command",
+    "value": "!levelinfo",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "statsCommand": {
+    "type": "text",
+    "label": "Village Journal & Stream Streak Command",
+    "value": "!stats",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "defineCommand": {
+    "type": "text",
+    "label": "Set Level Command (Mods)",
+    "value": "!leveldefine",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "resetCommand": {
+    "type": "text",
+    "label": "Reset Command (Mods)",
+    "value": "!levelreset",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "danceCommand": {
+    "type": "text",
+    "label": "Group Dance Command",
+    "value": "!dance",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "goalSetCommand": {
+    "type": "text",
+    "label": "Mod Set Goal Command (!goalset <cur> <target>)",
+    "value": "!goalset",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "goalResetCommand": {
+    "type": "text",
+    "label": "Mod Reset Goal Command",
+    "value": "!goalreset",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "namePetCommand": {
+    "type": "text",
+    "label": "Name Familiar Command (Mod: !namepet 1 Name)",
+    "value": "!namepet",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "brbCommand": {
+    "type": "text",
+    "label": "Cozy BRB Scene Command (Mod)",
+    "value": "!brb",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "backCommand": {
+    "type": "text",
+    "label": "Exit BRB Scene Command (Mod)",
+    "value": "!back",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "catchCommand": {
+    "type": "text",
+    "label": "Golden Hunt Claim Command (also !forage)",
+    "value": "!catch",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "huntStartCommand": {
+    "type": "text",
+    "label": "Start Golden Hunt Command (Mod)",
+    "value": "!hunt",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "muteAudioCommand": {
+    "type": "text",
+    "label": "Mod Mute / Unmute Command (e.g. !muteaudio)",
+    "value": "!muteaudio",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "ambientCommand": {
+    "type": "text",
+    "label": "Mod Stream Ambient Command (e.g. !ambient rain)",
+    "value": "!ambient",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "hdrAdvEmoteCmds": {
+    "type": "header",
+    "label": "Viewer Chat Emote Commands (Rename Only If Needed)",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "petCommand": {
+    "type": "text",
+    "label": "Fin-Pat Command",
+    "value": "!pet",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "bonkCommand": {
+    "type": "text",
+    "label": "Splash Boop Command (also !splash)",
+    "value": "!bonk",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "hugCommand": {
+    "type": "text",
+    "label": "Reef Huddle Command",
+    "value": "!hug",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "peekCommand": {
+    "type": "text",
+    "label": "Seabed Peek Command",
+    "value": "!peek",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "waveCommand": {
+    "type": "text",
+    "label": "Fin Wave Command",
+    "value": "!wave",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cheerCommand": {
+    "type": "text",
+    "label": "Reef Cheer Command",
+    "value": "!cheer",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "cryCommand": {
+    "type": "text",
+    "label": "Bubble Tears Command",
+    "value": "!cry",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "blushCommand": {
+    "type": "text",
+    "label": "Coral Blush Command",
+    "value": "!blush",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "poutCommand": {
+    "type": "text",
+    "label": "Puffer Pout Command",
+    "value": "!pout",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "faintCommand": {
+    "type": "text",
+    "label": "Belly-Up Faint Command",
+    "value": "!faint",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "glitchCommand": {
+    "type": "text",
+    "label": "Electric Eel Zap Command (Aliases: !zap, !bug)",
+    "value": "!glitch",
+    "group": "Adv C. Commands & Channel Points"
+  },
+  "hdrAdvAudioSpam": {
+    "type": "header",
+    "label": "Anti-Spam Cooldowns & Natural Pitch Variation",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "sfxCooldownMs": {
+    "type": "slider",
+    "label": "Anti-Spam: Min Gap Between Sounds (ms)",
+    "value": 1500,
+    "min": 300,
+    "max": 8000,
+    "step": 100,
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "sameSfxCooldownMs": {
+    "type": "slider",
+    "label": "Anti-Spam: Same-Sound Repeat Cooldown (ms)",
+    "value": 3500,
+    "min": 500,
+    "max": 15000,
+    "step": 250,
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "ambientChimeCooldownSec": {
+    "type": "slider",
+    "label": "Ambient Greeting Chime Cooldown (sec)",
+    "value": 28,
+    "min": 10,
+    "max": 120,
+    "step": 2,
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "naturalPitchVariation": {
+    "type": "checkbox",
+    "label": "Subtle Pitch Variation (Less Repetitive)",
+    "value": true,
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "hdrAdvAudioSlots": {
+    "type": "header",
+    "label": "Optional: Replace Built-In Studio MP3s (Upload Only to Override)",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "collectSfx": {
+    "type": "sound-input",
+    "label": "01. Pearl Drop Chime (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "upgradeSfx": {
+    "type": "sound-input",
+    "label": "02. Tide Level-Up Fanfare (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "bonkSfx": {
+    "type": "sound-input",
+    "label": "03. Wet Splash Boop (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "petSfx": {
+    "type": "sound-input",
+    "label": "04. Water Droplet Pat (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "hugSfx": {
+    "type": "sound-input",
+    "label": "05. Coral Bubble Hug Chord (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "bubbleSfx": {
+    "type": "sound-input",
+    "label": "06. Big Underwater Bubble Pop (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "fireworksSfx": {
+    "type": "sound-input",
+    "label": "07. Tsunami Wave Crash & Splash (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "magicSfx": {
+    "type": "sound-input",
+    "label": "08. Whirlpool Swirl Whoosh (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "glitchSfx": {
+    "type": "sound-input",
+    "label": "09. Dolphin Sonar Ping & Eel Zap (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "faintSfx": {
+    "type": "sound-input",
+    "label": "10. Deep Dive Underwater Plunge (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "danceSfx": {
+    "type": "sound-input",
+    "label": "11. Reef Bubbles Dance Riff (Built-In Water SFX — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "ambientHearthSfx": {
+    "type": "sound-input",
+    "label": "12. Ambient Loop: Ocean Waves & Surf (Built-In — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "ambientRainSfx": {
+    "type": "sound-input",
+    "label": "13. Ambient Loop: Rain on Ocean Surface (Built-In — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "ambientForestSfx": {
+    "type": "sound-input",
+    "label": "14. Ambient Loop: Deep Underwater Current (Built-In — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "ambientNightSfx": {
+    "type": "sound-input",
+    "label": "15. Ambient Loop: Night Tidepool Bubbles (Built-In — Upload to Replace)",
+    "value": "",
+    "group": "Adv D. Audio Tuning & Overrides"
+  },
+  "hdrAdvDanceTests": {
+    "type": "header",
+    "label": "All 9 Individual Group Dances",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceGroove": {
+    "type": "button",
+    "label": "1. Upper Dive Together",
+    "value": "1. Upper Dive Together",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceWave": {
+    "type": "button",
+    "label": "2. Deep Dive Together",
+    "value": "2. Deep Dive Together",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceShuffle": {
+    "type": "button",
+    "label": "3. Counter-Dive (Up/Down)",
+    "value": "3. Counter-Dive (Up/Down)",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceConga": {
+    "type": "button",
+    "label": "4. Sync Wave Chain",
+    "value": "4. Sync Wave Chain",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceSpin": {
+    "type": "button",
+    "label": "5. Whirlpool Circle",
+    "value": "5. Whirlpool Circle",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceBoogie": {
+    "type": "button",
+    "label": "6. Puffer Puff-Bounce",
+    "value": "6. Puffer Puff-Bounce",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceHopscotch": {
+    "type": "button",
+    "label": "7. Manta Glide Formation",
+    "value": "7. Manta Glide Formation",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceWiggle": {
+    "type": "button",
+    "label": "8. Jellyfish Pulse Lift",
+    "value": "8. Jellyfish Pulse Lift",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testDanceLevitate": {
+    "type": "button",
+    "label": "9. Abyssal Bubble Float",
+    "value": "9. Abyssal Bubble Float",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "hdrAdvSoloTests": {
+    "type": "header",
+    "label": "Solo Spins, Magic, Skyfall, Burst & Flying FX",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testVSpin": {
+    "type": "button",
+    "label": "🐬 Preview Barrel Roll Swim",
+    "value": "Barrel Roll Swim",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testHSpin": {
+    "type": "button",
+    "label": "🌀 Preview Torpedo Corkscrew",
+    "value": "Torpedo Corkscrew",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testFloat": {
+    "type": "button",
+    "label": "🌌 Preview Deep-Trench Zero-G Float",
+    "value": "Deep-Trench Float",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testZoomies": {
+    "type": "button",
+    "label": "💨 Preview Jetstream Torpedo Zoom",
+    "value": "Jetstream Zoom",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testTeleport": {
+    "type": "button",
+    "label": "🐙 Preview Octopus Ink-Cloud Poof",
+    "value": "Ink-Cloud Poof",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testMagic": {
+    "type": "button",
+    "label": "🫧 Preview Coral Pearl Blessing",
+    "value": "Coral Pearl Blessing",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testSkyfall": {
+    "type": "button",
+    "label": "💎 Preview Sunken Treasure Drift",
+    "value": "Sunken Treasure Drift",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testFireworks": {
+    "type": "button",
+    "label": "🎐 Preview Bioluminescent Jellyfish Bloom",
+    "value": "Jellyfish Bloom",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testFirecracker": {
+    "type": "button",
+    "label": "🌋 Preview Hydrothermal Geyser Chain",
+    "value": "Bubble Geyser Chain",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testMeteor": {
+    "type": "button",
+    "label": "✨ Preview Bioluminescent Plankton Stream",
+    "value": "Plankton Comets",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testGiant": {
+    "type": "button",
+    "label": "🐋 Preview Leviathan PuffPom Grow",
+    "value": "Leviathan Grow",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testHearts": {
+    "type": "button",
+    "label": "💖 Preview Coral Heart Bubbles",
+    "value": "Heart Bubbles",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testBubble": {
+    "type": "button",
+    "label": "🫧 Preview Giant Bubble Trap & Surface Pop",
+    "value": "Bubble Trap & Pop",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testBlast": {
+    "type": "button",
+    "label": "📡 Preview Dolphin Sonar Pulse",
+    "value": "Dolphin Sonar Pulse",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testBalloon": {
+    "type": "button",
+    "label": "🐡 Preview Pufferfish Super-Inflate",
+    "value": "Puffer Super-Inflate",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testPressure": {
+    "type": "button",
+    "label": "🌋 Preview Abyssal Geyser Launch",
+    "value": "Geyser Launch",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testFlyPatrol": {
+    "type": "button",
+    "label": "🦈 Preview Manta Ray Reef Patrol",
+    "value": "Manta Patrol",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testFlyCoven": {
+    "type": "button",
+    "label": "🐠 Preview Full-Cast Reef School Parade",
+    "value": "Reef School Parade",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "hdrAdvEmoteTests": {
+    "type": "header",
+    "label": "Viewer Chat Emote Previews",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testPet": {
+    "type": "button",
+    "label": "🫧 Preview Cozy Fin-Pat (!pet)",
+    "value": "Fin-Pat",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testBonk": {
+    "type": "button",
+    "label": "💦 Preview Playful Splash Boop (!splash)",
+    "value": "Splash Boop",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testHug": {
+    "type": "button",
+    "label": "🤗 Preview Reef School Huddle (!hug)",
+    "value": "Reef Huddle",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testPeek": {
+    "type": "button",
+    "label": "👀 Preview Seabed Peek (!peek)",
+    "value": "Seabed Peek",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testWave": {
+    "type": "button",
+    "label": "👋 Preview Fin Wave (!wave)",
+    "value": "Fin Wave",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testCheer": {
+    "type": "button",
+    "label": "🎉 Preview Reef Hype Cheer (!cheer)",
+    "value": "Reef Cheer",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testCry": {
+    "type": "button",
+    "label": "💧 Preview Cute Bubble Tears (!cry)",
+    "value": "Bubble Tears",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testBlush": {
+    "type": "button",
+    "label": "🌸 Preview Shy Coral Blush (!blush)",
+    "value": "Coral Blush",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testPout": {
+    "type": "button",
+    "label": "🐡 Preview Puffed-Cheek Pout (!pout)",
+    "value": "Puffed Pout",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "testFaint": {
+    "type": "button",
+    "label": "🙃 Preview Belly-Up Float Faint (!faint)",
+    "value": "Belly-Up Faint",
+    "group": "Adv E. All Animation & Dance Previews"
+  },
+  "villageTitle": {
+    "type": "text",
+    "label": "Reef Village Name",
+    "value": "PuffPom Aqua Reef",
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaWaterBackdrop": {
+    "type": "checkbox",
+    "label": "Show Translucent Ocean Water Column",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaSurfaceWaves": {
+    "type": "checkbox",
+    "label": "Show Animated Surface Waves",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaSwimPhysics": {
+    "type": "checkbox",
+    "label": "Enable Underwater Swimming & Breach Physics",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaWaterOpacity": {
+    "type": "slider",
+    "label": "Water Tint Opacity (%)",
+    "value": 32,
+    "min": 0,
+    "max": 100,
+    "step": 2,
+    "group": "4. Colors, Text & Style"
+  },
+  "aquaBubbleDensity": {
+    "type": "slider",
+    "label": "Rising Bubble Stream Density (%)",
+    "value": 85,
+    "min": 0,
+    "max": 220,
+    "step": 10,
+    "group": "4. Colors, Text & Style"
+  },
+  "testAquaBreach": {
+    "type": "button",
+    "label": "🐬 Test Breach Jump (Out of Water)",
+    "value": "Breach Jump",
+    "group": "6. Test & Progress"
+  },
+  "testAquaDive": {
+    "type": "button",
+    "label": "🤿 Test Deep Dive (To Seabed)",
+    "value": "Deep Dive",
+    "group": "6. Test & Progress"
+  },
+  "testAquaBubbles": {
+    "type": "button",
+    "label": "🫧 Test Bubble Storm",
+    "value": "Bubble Storm",
+    "group": "6. Test & Progress"
+  },
+  "testAquaSwell": {
+    "type": "button",
+    "label": "🌊 Test Sturdy Wave Swell",
+    "value": "Wave Swell",
+    "group": "6. Test & Progress"
+  },
+  "testAquaTsunami": {
+    "type": "button",
+    "label": "🌊 Test TSUNAMI Wave!",
+    "value": "Tsunami!",
+    "group": "6. Test & Progress"
+  },
+  "testAquaRain": {
+    "type": "button",
+    "label": "🌧️ Test Ocean Rain + Ripples",
+    "value": "Ocean Rain",
+    "group": "6. Test & Progress"
+  },
+  "testAquaPredator": {
+    "type": "button",
+    "label": "🦈 Test Predator Shark Fin!",
+    "value": "Predator!",
+    "group": "6. Test & Progress"
+  },
+  "testAquaWhirlpool": {
+    "type": "button",
+    "label": "🌀 Test Whirlpool Vortex",
+    "value": "Whirlpool",
+    "group": "6. Test & Progress"
+  },
+  "testAquaGeyser": {
+    "type": "button",
+    "label": "🌋 Test Hydrothermal Bubble Geyser Chain",
+    "value": "Geyser Chain",
+    "group": "6. Test & Progress"
+  }
+}

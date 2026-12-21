@@ -1,0 +1,75 @@
+<div id="se-stage" class="se-stage" data-align="right" data-layout="horizontal" data-hud-pos="above-sanctuary" data-sanctuary-pos="right">
+  <!-- PuffPom Aqua Reef v5.2 — Unified Seamless Liquid Ocean Canvas + Full-Bleed Waterworld Layers -->
+<div id="aqua-env-layer" class="aqua-env-layer" aria-hidden="true">
+  <canvas id="aqua-wave-canvas" class="aqua-wave-canvas"></canvas>
+
+  <div id="aqua-sunbeams" class="aqua-sunbeams">
+    <span class="aqua-beam beam-1"></span>
+    <span class="aqua-beam beam-2"></span>
+    <span class="aqua-beam beam-3"></span>
+    <span class="aqua-beam beam-4"></span>
+    <span class="aqua-beam beam-5"></span>
+    <span class="aqua-beam beam-6"></span>
+  </div>
+
+  <div id="aqua-rain-layer" class="aqua-rain-layer"></div>
+  <div id="aqua-whirlpool-layer" class="aqua-whirlpool-layer"></div>
+  <div id="aqua-predator-layer" class="aqua-predator-layer"></div>
+  <div id="aqua-tsunami-layer" class="aqua-tsunami-layer"></div>
+
+  <div id="aqua-seabed" class="aqua-seabed"></div>
+  <div id="aqua-plankton-layer" class="aqua-plankton-layer"></div>
+  <div id="aqua-bubbles-layer" class="aqua-bubbles-layer"></div>
+  <div id="aqua-splash-layer" class="aqua-splash-layer"></div>
+</div>
+  <div id="village-root" class="village-root">
+    <div id="hud-wrap" class="hud-wrap" tabindex="0">
+      <div id="hud-bar" class="hud-bar">
+        <span id="hud-level" class="hud-pill">Lv. 1</span>
+        <div class="xp-track">
+          <div id="xp-fill" class="xp-fill"></div>
+        </div>
+        <span id="hud-xp" class="hud-xp">0 / 100 XP</span>
+        <span id="hud-frenzy" class="hud-frenzy" style="display:none;">2x XP</span>
+        <span id="hud-combo" class="hud-combo" style="display:none;">🔥 x2</span>
+      </div>
+
+      <div id="goal-bar" class="goal-bar" style="display:none;">
+        <span id="goal-icon" class="goal-icon">★</span>
+        <span id="goal-label" class="goal-label">Follow Goal</span>
+        <div class="goal-track">
+          <div id="goal-fill" class="goal-fill"></div>
+        </div>
+        <span id="goal-count" class="goal-count">0 / 25</span>
+      </div>
+    </div>
+
+    <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+    <div id="drag-mode-banner" class="drag-mode-banner" style="display:none;">✋ Drag Mode Active — Drag Town Hall, XP Bar, or Toast • Auto-Saves</div>
+    <div id="toast-drag-anchor" class="toast-drag-anchor" style="display:none;" tabindex="0" data-drag-label="🔔 Toast Corner">🔔 Toast Corner (Drag Me)</div>
+    <div id="brb-banner" class="brb-banner" style="display:none;">🌙 Cozy BRB — Be Right Back!</div>
+
+    <div id="world-floor" class="world-floor">
+      
+      <div id="ambient-sky-layer" class="ambient-sky-layer"></div>
+      <div id="weather-layer" class="weather-layer"></div>
+      <div id="glow-layer" class="glow-layer"></div>
+      <div id="decor-layer" class="decor-layer"></div>
+
+      <div id="building-slot" class="building-slot" tabindex="0">
+        <img id="building-img" class="building-img" alt="" />
+        <div id="building-fallback" class="fallback-box">Tier 1</div>
+      </div>
+
+      <div id="companions-layer" class="companions-layer"></div>
+      <div id="collectibles-layer" class="collectibles-layer"></div>
+
+      <div id="mascot-wrap" class="mascot-wrap state-idle">
+        <img id="mascot-img" class="mascot-img" alt="" />
+        <div id="mascot-fallback" class="fallback-mascot"></div>
+      </div>
+
+      <div id="fx-layer" class="fx-layer"></div>
+    </div>
+  </div>
+</div>

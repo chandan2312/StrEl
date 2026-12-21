@@ -1,0 +1,20 @@
+{
+  "themeId": "my-new-theme",
+  "displayName": "My Custom Stream Village",
+  "version": "4.0.0",
+  "storeKey": "myStreamVillageV1",
+  "animationPacks": [
+    "01_core_keyframes",
+    "02_dances_group",
+    "03_emotes_fx",
+    "04_toast_fx"
+  ],
+  "modules": {
+    "dragMode": true,
+    "goldenHunt": true,
+    "hypeCombo": true,
+    "keywordReactions": true,
+    "villageJournal": true,
+    "supporterPets": true
+  }
+}

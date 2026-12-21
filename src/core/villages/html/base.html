@@ -1,0 +1,53 @@
+<div id="se-stage" class="se-stage" data-align="center" data-layout="horizontal" data-hud-pos="top-left" data-sanctuary-pos="left">
+  <div id="village-root" class="village-root">
+    <div id="hud-wrap" class="hud-wrap" tabindex="0">
+      <div id="hud-bar" class="hud-bar">
+        <span id="hud-level" class="hud-pill">Lv. 1</span>
+        <div class="xp-track">
+          <div id="xp-fill" class="xp-fill"></div>
+        </div>
+        <span id="hud-xp" class="hud-xp">0 / 100 XP</span>
+        <span id="hud-frenzy" class="hud-frenzy" style="display:none;">2x XP</span>
+        <span id="hud-combo" class="hud-combo" style="display:none;">🔥 x2</span>
+      </div>
+
+      <div id="goal-bar" class="goal-bar" style="display:none;">
+        <span id="goal-icon" class="goal-icon">★</span>
+        <span id="goal-label" class="goal-label">Follow Goal</span>
+        <div class="goal-track">
+          <div id="goal-fill" class="goal-fill"></div>
+        </div>
+        <span id="goal-count" class="goal-count">0 / 25</span>
+      </div>
+    </div>
+
+    <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+    <div id="drag-mode-banner" class="drag-mode-banner" style="display:none;">✋ Drag Mode Active — Drag Town Hall, XP Bar, or Toast • Auto-Saves</div>
+    <div id="toast-drag-anchor" class="toast-drag-anchor" style="display:none;" tabindex="0" data-drag-label="🔔 Toast Corner">🔔 Toast Corner (Drag Me)</div>
+    <div id="brb-banner" class="brb-banner" style="display:none;">🌙 Cozy BRB — Be Right Back!</div>
+
+    <div id="world-floor" class="world-floor">
+      {{THEME_BG_LAYER}}
+      <div id="ambient-sky-layer" class="ambient-sky-layer"></div>
+      <div id="weather-layer" class="weather-layer"></div>
+      <div id="glow-layer" class="glow-layer"></div>
+      <div id="decor-layer" class="decor-layer"></div>
+
+      <div id="building-slot" class="building-slot" tabindex="0">
+        <img id="building-img" class="building-img" alt="" />
+        <div id="building-fallback" class="fallback-box">Tier 1</div>
+      </div>
+
+      <div id="companions-layer" class="companions-layer"></div>
+      <div id="collectibles-layer" class="collectibles-layer"></div>
+
+      <div id="mascot-wrap" class="mascot-wrap state-idle">
+        <img id="mascot-img" class="mascot-img" alt="" />
+        <div id="mascot-fallback" class="fallback-mascot"></div>
+      </div>
+
+      <div id="fx-layer" class="fx-layer"></div>
+      {{THEME_FX_LAYER}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-21T12:03:19Z",
+  "projectCount": 2,
+  "projects": [
+    {
+      "id": "autumn-herb-witch",
+      "name": "Autumn Herb Witch Village",
+      "category": "widgets",
+      "type": "streamelements-village",
+      "engine": "src/core@v3.6",
+      "theme": "cozy-autumn-herb-apothecary",
+      "path": "projects/01_Autumn_Herb_Witch_Village",
+      "themePath": "src/themes/autumn-herb-witch",
+      "storeKey": "autumnHerbWitchV1",
+      "reusableFeatures": [
+        "drag-to-position-mode",
+        "cozy-village-width-presets",
+        "above-sanctuary-hud",
+        "corner-toasts-5-themes",
+        "vibe-presets",
+        "golden-harvest-hunt",
+        "hype-combo-meter",
+        "zero-setup-embedded-15-mp3-audio"
+      ],
+      "keyFiles": [
+        "src/themes/autumn-herb-witch/theme.config.json",
+        "src/themes/autumn-herb-witch/theme.css",
+        "src/themes/autumn-herb-witch/theme.hooks.js"
+      ],
+      "notes": "Reference Pack 1 cozy terrestrial witch village."
+    },
+    {
+      "id": "puffpom-aqua-reef",
+      "name": "PuffPom Aqua Reef Village (v5.3)",
+      "category": "widgets",
+      "type": "streamelements-village",
+      "engine": "projects/02_PuffPom_Aqua_Reef_Village/src/core@v5.3",
+      "theme": "pure-aquatic-coral-reef",
+      "path": "projects/02_PuffPom_Aqua_Reef_Village",
+      "themePath": "src/themes/puffpom-aqua-reef",
+      "storeKey": "puffPomAquaReefV1",
+      "reusableFeatures": [
+        "unified-canvas-3-layer-liquid-waves",
+        "2d-buoyant-swim-and-wave-float-sync",
+        "breach-jump-and-deep-dive-physics",
+        "waterworld-spectacles-tsunami-swell-rain-predator-whirlpool-geyser-jellyfish-sonar-puff",
+        "9-synchronized-waterworld-dances",
+        "11-underwater-live-depth-chat-emotes",
+        "mod-cooldown-bypass-instant-send",
+        "pure-water-foley-15-mp3-generator"
+      ],
+      "keyFiles": [
+        "projects/02_PuffPom_Aqua_Reef_Village/src/themes/puffpom-aqua-reef/theme.hooks.js",
+        "projects/02_PuffPom_Aqua_Reef_Village/src/themes/puffpom-aqua-reef/theme.animations.css",
+        "projects/02_PuffPom_Aqua_Reef_Village/src/themes/puffpom-aqua-reef/theme.css",
+        "projects/02_PuffPom_Aqua_Reef_Village/generate_waterworld_sfx.py"
+      ],
+      "notes": "100% pure aquatic theme (71 WebP sprites); 100vw seamless canvas liquid waves; bottom-right castle; 15 pure water Foley MP3s; v5.3 underwater emotes + instant Send."
+    }
+  ]
+}

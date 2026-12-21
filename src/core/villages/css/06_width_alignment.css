@@ -1,0 +1,135 @@
+/* === v3.5.1: Cozy Above-Sanctuary HUD Placement & X/Y Offset Controls === */
+:root {
+  --hud-offset-x: 0px;
+  --hud-offset-y: 0px;
+}
+
+.hud-wrap {
+  transform: translate(var(--hud-offset-x, 0px), var(--hud-offset-y, 0px));
+}
+
+/* Cozy default: sit right above the Sanctuary / Town Hall roof (~195px tall) */
+.se-stage[data-hud-pos="above-sanctuary"] .hud-wrap {
+  top: auto;
+  bottom: calc(198px * var(--building-scale, 1) + 8px);
+  left: 16px;
+  right: auto;
+}
+
+.se-stage[data-hud-pos="above-sanctuary"][data-sanctuary-pos="center"] .hud-wrap {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  justify-content: center;
+}
+
+.se-stage[data-hud-pos="above-sanctuary"][data-sanctuary-pos="right"] .hud-wrap {
+  left: auto;
+  right: 16px;
+  justify-content: flex-end;
+}
+
+.se-stage[data-hud-pos="above-sanctuary"][data-sanctuary-pos="custom"] .hud-wrap {
+  left: var(--building-x, 20px);
+}
+
+/* Top-Center HUD option */
+.se-stage[data-hud-pos="top-center"] .hud-wrap {
+  top: 10px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  justify-content: center;
+}
+
+/* Keep auto-positioned toast cleanly at top-left when HUD hovers above Sanctuary */
+.se-stage[data-hud-pos="above-sanctuary"][data-toast-pos="auto"] .toast-banner {
+  top: 16px;
+  left: 16px;
+  right: auto;
+  bottom: auto;
+}
+
+/* === v3.5.4: Cozy Bounded Village Width, Alignment & Edge Padding === */
+:root {
+  --side-padding: 48px;
+  --stage-max-width: 960px;
+}
+
+.se-stage {
+  padding-left: var(--side-padding, 48px);
+  padding-right: var(--side-padding, 48px);
+}
+
+.se-stage[data-align="left"] {
+  justify-content: flex-start;
+  padding-left: var(--side-padding, 48px);
+  padding-right: var(--side-padding, 48px);
+}
+
+.se-stage[data-align="center"] {
+  justify-content: center;
+  padding-left: var(--side-padding, 48px);
+  padding-right: var(--side-padding, 48px);
+}
+
+.se-stage[data-align="right"] {
+  justify-content: flex-end;
+  padding-left: var(--side-padding, 48px);
+  padding-right: var(--side-padding, 48px);
+}
+
+.se-stage[data-align="left-third"] {
+  justify-content: flex-start;
+  padding-left: calc(var(--side-padding, 48px) + 12%);
+  padding-right: var(--side-padding, 48px);
+}
+
+.se-stage[data-align="right-third"] {
+  justify-content: flex-end;
+  padding-left: var(--side-padding, 48px);
+  padding-right: calc(var(--side-padding, 48px) + 12%);
+}
+
+.se-stage[data-align="left-third"] .village-root { transform-origin: bottom left; }
+.se-stage[data-align="right-third"] .village-root { transform-origin: bottom right; }
+
+.village-root {
+  width: min(100%, var(--stage-max-width, 960px));
+  max-width: var(--stage-max-width, 960px);
+}
+
+.se-stage[data-layout="vertical"] .village-root {
+  width: 100%;
+  max-width: 640px;
+}
+
+.se-stage[data-layout="compact"] .village-root {
+  width: 100%;
+  max-width: 520px;
+}
+
+.se-stage[data-sanctuary-pos="left"] .building-slot {
+  left: 8px;
+  right: auto;
+  transform-origin: bottom left;
+}
+
+.se-stage[data-sanctuary-pos="right"] .building-slot {
+  left: auto;
+  right: 8px;
+  transform-origin: bottom right;
+}
+
+.se-stage[data-hud-pos="above-sanctuary"] .hud-wrap {
+  left: 8px;
+}
+
+.se-stage[data-hud-pos="above-sanctuary"][data-sanctuary-pos="right"] .hud-wrap {
+  left: auto;
+  right: 8px;
+}
+
+

@@ -1,0 +1,210 @@
+{
+  "widgetName": {
+    "type": "hidden",
+    "value": "PuffPom Aqua Reef Village (v5.0 Waterworld)"
+  },
+  "villageTitle": {
+    "type": "text",
+    "label": "Reef Village Name",
+    "value": "PuffPom Aqua Reef",
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaWaterBackdrop": {
+    "type": "checkbox",
+    "label": "Show Translucent Ocean Water Column",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaSurfaceWaves": {
+    "type": "checkbox",
+    "label": "Show Animated Surface Waves",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaSwimPhysics": {
+    "type": "checkbox",
+    "label": "Enable Underwater Swimming & Breach Physics",
+    "value": true,
+    "group": "1. Quick Setup (Start Here)"
+  },
+  "aquaWaterOpacity": {
+    "type": "slider",
+    "label": "Water Tint Opacity (%)",
+    "value": 32,
+    "min": 0,
+    "max": 100,
+    "step": 2,
+    "group": "4. Colors, Text & Style"
+  },
+  "aquaBubbleDensity": {
+    "type": "slider",
+    "label": "Rising Bubble Stream Density (%)",
+    "value": 85,
+    "min": 0,
+    "max": 220,
+    "step": 10,
+    "group": "4. Colors, Text & Style"
+  },
+  "testAquaBreach": {
+    "type": "button",
+    "label": "🐬 Test Breach Jump (Out of Water)",
+    "value": "Breach Jump",
+    "group": "6. Test & Progress"
+  },
+  "testAquaDive": {
+    "type": "button",
+    "label": "🤿 Test Deep Dive (To Seabed)",
+    "value": "Deep Dive",
+    "group": "6. Test & Progress"
+  },
+  "testAquaBubbles": {
+    "type": "button",
+    "label": "🫧 Test Bubble Storm",
+    "value": "Bubble Storm",
+    "group": "6. Test & Progress"
+  },
+  "companionDisplayNames": {
+    "value": "Booted Blue Fish, Rabbit Slug, Sea Angel Clione, Giant Sparkle Puffer, Silly Shark Pup, Coral Dumbo Octopus"
+  },
+  "decorDisplayNames": {
+    "value": "Crystal Coral Grotto, Anchor Bottle Lantern, Driftwood Shell Lounge, Bubbling Clam Cauldron, Barnacle Treasure Chest, Reef Postbox Signpost"
+  },
+  "weatherRewardName": {
+    "value": "Change Reef Tide"
+  },
+  "mascotIdle": {
+    "label": "01. Hero PuffPom — Idle Float"
+  },
+  "mascotWalk": {
+    "label": "02. Hero PuffPom — Swim"
+  },
+  "mascotHappy": {
+    "label": "03. Hero PuffPom — Celebrate"
+  },
+  "mascotSleep": {
+    "label": "04. Hero PuffPom — Floating Sleep"
+  },
+  "houseTier1": {
+    "label": "05. Sanctuary Tier 1 — Aqua Castle Lv1"
+  },
+  "houseTier2": {
+    "label": "06. Sanctuary Tier 2 — Aqua Castle Lv2"
+  },
+  "houseTier3": {
+    "label": "07. Sanctuary Tier 3 — Aqua Castle Lv3"
+  },
+  "houseTier4": {
+    "label": "08. Sanctuary Tier 4 — Aqua Castle Lv4"
+  },
+  "decor1": {
+    "label": "09. Prop 1: Crystal Coral Grotto (Lv. 2)"
+  },
+  "decor2": {
+    "label": "10. Prop 2: Anchor Bottle Lantern (Lv. 4)"
+  },
+  "decor3": {
+    "label": "11. Prop 3: Driftwood Shell Lounge (Lv. 5)"
+  },
+  "decor4": {
+    "label": "12. Prop 4: Bubbling Clam Cauldron (Lv. 7)"
+  },
+  "decor5": {
+    "label": "13. Prop 5: Barnacle Treasure Chest (Lv. 8)"
+  },
+  "decor6": {
+    "label": "14. Prop 6: Reef Postbox Signpost (Lv. 12)"
+  },
+  "companion1": {
+    "label": "15. Companion 1: Booted Blue Fish (Lv. 3)"
+  },
+  "companion2": {
+    "label": "16. Companion 2: Rabbit Slug (Lv. 6)"
+  },
+  "companion3": {
+    "label": "17. Companion 3: Sea Angel Clione (Lv. 9)"
+  },
+  "companion4": {
+    "label": "18. Familiar 1: Giant Sparkle Puffer (Lv. 11)"
+  },
+  "companion5": {
+    "label": "19. Familiar 2: Silly Shark Pup (Lv. 14)"
+  },
+  "companion6": {
+    "label": "20. Familiar 3: Coral Dumbo Octopus (Lv. 17)"
+  },
+  "collectibleCommon": {
+    "label": "21. Collectible: Nautilus Pearl (1x XP)"
+  },
+  "collectibleRare": {
+    "label": "22. Collectible: Starfish Bottle (2x XP)"
+  },
+  "collectibleLegendary": {
+    "label": "23. Collectible: Crystal Star Relic (3x XP)"
+  },
+  "mascotRaid": {
+    "label": "24. Optional Raid Pose (Manta Ride)"
+  },
+  "mascotHarvest": {
+    "label": "25. Optional Harvest Pose (Pearl Basket)"
+  },
+  "mascotSupport": {
+    "label": "26. Optional Support Pose (Bubble Wand)"
+  },
+  "companion1Idle": {
+    "label": "27. Optional Companion 1 Cozy (Booted Fish Boba Sip)"
+  },
+  "companion2Idle": {
+    "label": "28. Optional Companion 2 Cozy (Rabbit Slug Kelp Munch)"
+  },
+  "companion3Idle": {
+    "label": "29. Optional Companion 3 Cozy (Sea Angel Pearl Hug)"
+  },
+  "villageWidth": {
+    "value": "full"
+  },
+  "horizontalAlign": {
+    "value": "right"
+  },
+  "sanctuaryPosition": {
+    "value": "right"
+  },
+  "sidePadding": {
+    "value": 48
+  },
+  "testAquaSwell": {
+    "type": "button",
+    "label": "🌊 Test Sturdy Wave Swell",
+    "value": "Wave Swell",
+    "group": "6. Test & Progress"
+  },
+  "testAquaTsunami": {
+    "type": "button",
+    "label": "🌊 Test TSUNAMI Wave!",
+    "value": "Tsunami!",
+    "group": "6. Test & Progress"
+  },
+  "testAquaRain": {
+    "type": "button",
+    "label": "🌧️ Test Ocean Rain + Ripples",
+    "value": "Ocean Rain",
+    "group": "6. Test & Progress"
+  },
+  "testAquaPredator": {
+    "type": "button",
+    "label": "🦈 Test Predator Shark Fin!",
+    "value": "Predator!",
+    "group": "6. Test & Progress"
+  },
+  "testAquaWhirlpool": {
+    "type": "button",
+    "label": "🌀 Test Whirlpool Vortex",
+    "value": "Whirlpool",
+    "group": "6. Test & Progress"
+  },
+  "testAquaGeyser": {
+    "type": "button",
+    "label": "🌋 Test Hydrothermal Bubble Geyser Chain",
+    "value": "Geyser Chain",
+    "group": "6. Test & Progress"
+  }
+}

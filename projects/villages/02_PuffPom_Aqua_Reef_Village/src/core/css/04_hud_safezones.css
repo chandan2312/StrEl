@@ -1,0 +1,160 @@
+/* === QA Polish: Explicit Left/Custom Sanctuary Snap & HUD-Aware Toasts === */
+.se-stage[data-sanctuary-pos="left"] .building-slot {
+  left: 20px;
+}
+
+.se-stage[data-sanctuary-pos="custom"] .building-slot {
+  left: var(--building-x);
+}
+
+.se-stage[data-hud-pos="top-right"] .toast-banner {
+  left: auto;
+  right: 16px;
+}
+
+.se-stage[data-hud-pos="bottom-left"] .toast-banner {
+  top: auto;
+  bottom: 56px;
+  left: 16px;
+}
+
+.se-stage[data-hud-pos="bottom-right"] .toast-banner {
+  top: auto;
+  bottom: 56px;
+  left: auto;
+  right: 16px;
+}
+
+.se-stage[data-layout="vertical"] .toast-banner,
+.se-stage[data-layout="compact"] .toast-banner {
+  top: 84px;
+}
+
+.se-stage[data-layout="vertical"][data-hud-pos="bottom-left"] .toast-banner,
+.se-stage[data-layout="vertical"][data-hud-pos="bottom-right"] .toast-banner,
+.se-stage[data-layout="compact"][data-hud-pos="bottom-left"] .toast-banner,
+.se-stage[data-layout="compact"][data-hud-pos="bottom-right"] .toast-banner {
+  top: auto;
+  bottom: 84px;
+}
+
+/* === Channel Points Ultimate (v3.2): 2x XP Frenzy HUD Badge (GPU-only) === */
+.hud-frenzy {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #fffaf3;
+  will-change: transform, opacity;
+  animation: frenzyPulse 1.15s ease-in-out infinite;
+}
+
+@keyframes frenzyPulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+
+.hud-combo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  background: linear-gradient(135deg, #c2410c, #f59e0b);
+  color: #fffaf3;
+  border: 1.5px solid rgba(255, 248, 236, 0.55);
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: comboPulse 0.85s ease-in-out infinite;
+}
+
+@keyframes comboPulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* Cozy !brb / !back Floating Banner (GPU-only transform + opacity) */
+.brb-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(31, 21, 36, 0.88);
+  color: #fde68a;
+  border: 2px solid #f59e0b;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: brbFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes brbFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0px); opacity: 0.92; }
+  50% { transform: translateX(-50%) translateY(-4px); opacity: 1; }
+}
+
+/* Chat Mini-Game: Golden Harvest Hunt Target (GPU-only transform + opacity keyframes) */
+.golden-hunt-target {
+  position: absolute;
+  bottom: 24px;
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 7;
+  will-change: transform, opacity;
+  animation: goldenHuntBob 1.35s ease-in-out infinite;
+}
+
+.golden-hunt-badge {
+  background: rgba(31, 21, 36, 0.92);
+  color: #fde68a;
+  border: 1.5px solid #f59e0b;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-family: var(--font-family);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+
+.golden-hunt-target img {
+  max-width: 50px;
+  max-height: 50px;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)) brightness(1.12);
+}
+
+.golden-hunt-fallback {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b);
+  border: 2px solid #78350f;
+}
+
+@keyframes goldenHuntBob {
+  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.95; }
+  50% { transform: translateY(-9px) scale(1.08); opacity: 1; }
+}
+

@@ -1,0 +1,27 @@
+{
+  "id": "autumn-herb-witch",
+  "name": "Autumn Herb Witch Village",
+  "category": "widgets",
+  "type": "streamelements-village",
+  "engine": "src/core@v3.6",
+  "theme": "cozy-autumn-herb-apothecary",
+  "path": "projects/01_Autumn_Herb_Witch_Village",
+  "themePath": "src/themes/autumn-herb-witch",
+  "storeKey": "autumnHerbWitchV1",
+  "reusableFeatures": [
+    "drag-to-position-mode",
+    "cozy-village-width-presets",
+    "above-sanctuary-hud",
+    "corner-toasts-5-themes",
+    "vibe-presets",
+    "golden-harvest-hunt",
+    "hype-combo-meter",
+    "zero-setup-embedded-15-mp3-audio"
+  ],
+  "keyFiles": [
+    "src/themes/autumn-herb-witch/theme.config.json",
+    "src/themes/autumn-herb-witch/theme.css",
+    "src/themes/autumn-herb-witch/theme.hooks.js"
+  ],
+  "notes": "Reference Pack 1 cozy terrestrial witch village."
+}

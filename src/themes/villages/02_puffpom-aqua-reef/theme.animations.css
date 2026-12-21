@@ -1,0 +1,282 @@
+/* PuffPom Aqua Reef v5.0 — Complete GPU-Safe Waterworld Keyframes (transform & opacity only) */
+
+/* Seamless surface wave drift */
+@keyframes aquaWaveDriftBack {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes aquaWaveDriftFront {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes aquaSurfaceGlint {
+  0%, 100% { opacity: 0.24; transform: translateY(0px) scaleX(1); }
+  50% { opacity: 0.52; transform: translateY(2px) scaleX(1.04); }
+}
+
+/* Volumetric underwater sunbeams */
+@keyframes aquaSunbeamSway {
+  0%, 100% { opacity: 0.08; transform: rotate(-14deg) translateX(-10px) scaleX(0.95); }
+  50% { opacity: 0.16; transform: rotate(-9deg) translateX(18px) scaleX(1.08); }
+}
+
+/* Continuous buoyant rising bubbles (calibrated to 212px waterline) */
+@keyframes aquaBubbleRise {
+  0% { opacity: 0; transform: translate(0px, 0px) scale(0.45); }
+  12% { opacity: 0.9; transform: translate(-6px, -32px) scale(0.75); }
+  35% { transform: translate(9px, -84px) scale(0.92); }
+  62% { transform: translate(-8px, -138px) scale(1.04); }
+  85% { opacity: 0.82; transform: translate(7px, -184px) scale(1.12); }
+  100% { opacity: 0; transform: translate(0px, -222px) scale(1.24); }
+}
+
+/* Bioluminescent plankton drifting gently through mid-water */
+@keyframes aquaPlanktonDrift {
+  0%, 100% { opacity: 0.2; transform: translate(0px, 0px) scale(0.8); }
+  25% { opacity: 0.85; transform: translate(16px, -12px) scale(1.15); }
+  50% { opacity: 0.45; transform: translate(28px, 6px) scale(0.9); }
+  75% { opacity: 0.9; transform: translate(8px, 16px) scale(1.2); }
+}
+
+/* Underwater current sway on coral props */
+@keyframes aquaCoralSway {
+  0%, 100% { transform: rotate(-2.2deg) translateX(-1px); }
+  50% { transform: rotate(2.4deg) translateX(2px); }
+}
+
+/* Authentic buoyant swim-bob undulation */
+@keyframes aquaHeroFloatIdle {
+  0%, 100% { transform: translateY(0px) rotate(calc(var(--face-dir, 1) * -2deg)); }
+  50% { transform: translateY(-9px) rotate(calc(var(--face-dir, 1) * 2.5deg)); }
+}
+
+@keyframes aquaSwimStroke {
+  0%, 100% { transform: translateY(0px) scaleX(1.03) scaleY(0.97); }
+  50% { transform: translateY(-7px) scaleX(0.97) scaleY(1.03); }
+}
+
+@keyframes aquaSleepFloat {
+  0%, 100% { transform: translateY(0px) rotate(calc(var(--face-dir, 1) * -3deg)); }
+  50% { transform: translateY(-11px) rotate(calc(var(--face-dir, 1) * 2deg)); }
+}
+
+@keyframes aquaCollectibleBob {
+  0%, 100% { transform: translate(-4px, 0px) rotate(-5deg); }
+  50% { transform: translate(5px, -12px) rotate(5deg); }
+}
+
+/* Explosive Dive-Up & Breach Jump ABOVE the 212px waterline */
+@keyframes aquaBreachJump {
+  0% { transform: translateY(0px) rotate(0deg) scale(1); }
+  14% { transform: translateY(16px) rotate(calc(var(--face-dir, 1) * 12deg)) scale(1.08, 0.9); }
+  38% { transform: translateY(-142px) rotate(calc(var(--face-dir, 1) * -32deg)) scale(0.94, 1.1); }
+  52% { transform: translateY(-174px) rotate(calc(var(--face-dir, 1) * 8deg)) scale(1.04, 0.98); }
+  72% { transform: translateY(-64px) rotate(calc(var(--face-dir, 1) * 42deg)) scale(0.93, 1.1); }
+  84% { transform: translateY(18px) rotate(calc(var(--face-dir, 1) * 10deg)) scale(1.12, 0.88); }
+  93% { transform: translateY(-8px) rotate(calc(var(--face-dir, 1) * -4deg)) scale(0.98, 1.02); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1); }
+}
+
+/* Dramatic Plunge Dive straight down to the sandy seabed */
+@keyframes aquaDeepDive {
+  0% { transform: translateY(0px) rotate(0deg) scale(1); }
+  18% { transform: translateY(-24px) rotate(calc(var(--face-dir, 1) * -18deg)) scale(0.96, 1.04); }
+  52% { transform: translateY(82px) rotate(calc(var(--face-dir, 1) * 48deg)) scale(0.92, 1.1); }
+  66% { transform: translateY(88px) rotate(calc(var(--face-dir, 1) * 14deg)) scale(1.15, 0.84); }
+  82% { transform: translateY(18px) rotate(calc(var(--face-dir, 1) * -20deg)) scale(0.97, 1.04); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1); }
+}
+
+/* Water surface splash ripple ring & droplets */
+@keyframes aquaSplashRing {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scaleX(0.25) scaleY(0.4); }
+  65% { opacity: 0.65; transform: translate(-50%, -50%) scaleX(1.35) scaleY(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.9) scaleY(1.3); }
+}
+
+@keyframes aquaSplashDrop {
+  0% { opacity: 1; transform: translate(0px, 0px) scale(1); }
+  55% { opacity: 0.95; transform: translate(var(--dx, 32px), var(--dy, -54px)) scale(0.95); }
+  100% { opacity: 0; transform: translate(calc(var(--dx, 32px) * 1.45), 14px) scale(0.35); }
+}
+
+/* === Waterworld Spectacle Animations === */
+
+/* 1. Sturdy Ocean Swell wave rock */
+@keyframes aquaWaveSwellRock {
+  0%, 100% { transform: scaleY(1) translateY(0px); }
+  25% { transform: scaleY(1.9) translateY(-12px); }
+  50% { transform: scaleY(0.8) translateY(7px); }
+  75% { transform: scaleY(1.75) translateY(-10px); }
+}
+
+/* 2. Rolling Massive Tsunami Wall across 100vw */
+@keyframes aquaTsunamiSweep {
+  0% { opacity: 0; transform: translateX(-110%) scaleY(0.75); }
+  10% { opacity: 0.96; transform: translateX(-45%) scaleY(1.08); }
+  55% { opacity: 0.96; transform: translateX(48vw) scaleY(1.14); }
+  88% { opacity: 0.88; transform: translateX(96vw) scaleY(0.98); }
+  100% { opacity: 0; transform: translateX(125vw) scaleY(0.74); }
+}
+
+@keyframes aquaTsunamiRide {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  22% { transform: translate(34px, -118px) rotate(calc(var(--face-dir, 1) * -30deg)) scale(1.08); }
+  48% { transform: translate(84px, -144px) rotate(calc(var(--face-dir, 1) * 18deg)) scale(1.12); }
+  76% { transform: translate(26px, -30px) rotate(calc(var(--face-dir, 1) * 34deg)); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+
+/* 3. Ocean Rain streaks hitting waterline */
+@keyframes aquaRainFall {
+  0% { opacity: 0; transform: translate(0px, -210px) rotate(14deg); }
+  15% { opacity: 0.82; }
+  92% { opacity: 0.68; }
+  100% { opacity: 0; transform: translate(-54px, 14px) rotate(14deg); }
+}
+
+/* 4. Predator Shark Dorsal + Tail Fin Hunt */
+@keyframes aquaPredatorSlice {
+  0% { opacity: 0; transform: translateX(-220px) translateY(6px) rotate(-3deg); }
+  8% { opacity: 0.98; }
+  35% { transform: translateX(35vw) translateY(-7px) rotate(2deg); }
+  70% { transform: translateX(72vw) translateY(-4px) rotate(-2deg); }
+  93% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateX(calc(100vw + 220px)) translateY(6px) rotate(-2deg); }
+}
+
+@keyframes aquaPredatorPanic {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  18% { transform: translate(-26px, -74px) rotate(calc(var(--face-dir, 1) * -26deg)) scale(1.12, 0.92); }
+  40% { transform: translate(36px, -104px) rotate(calc(var(--face-dir, 1) * 20deg)) scale(0.94, 1.1); }
+  62% { transform: translate(-28px, -72px) rotate(calc(var(--face-dir, 1) * -18deg)) scale(1.08); }
+  82% { transform: translate(16px, -18px) rotate(calc(var(--face-dir, 1) * 12deg)); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+
+/* 5. Abyssal Whirlpool Vortex */
+@keyframes aquaWhirlpoolSpin {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.32) rotate(0deg); }
+  14% { opacity: 0.92; }
+  82% { opacity: 0.86; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28) rotate(720deg); }
+}
+
+@keyframes aquaWhirlpoolPull {
+  0% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  25% { transform: translate(34px, -48px) rotate(180deg) scale(0.94); }
+  50% { transform: translate(-34px, -92px) rotate(360deg) scale(1.06); }
+  75% { transform: translate(24px, -42px) rotate(540deg) scale(0.96); }
+  100% { transform: translate(0px, 0px) rotate(720deg) scale(1); }
+}
+
+/* 6. Hydrothermal Bubble Geyser Vent Flare */
+@keyframes aquaGeyserVent {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.4, 0.2); }
+  25% { opacity: 0.95; transform: translateX(-50%) scale(1.15, 1.1); }
+  75% { opacity: 0.8; transform: translateX(-50%) scale(1.05, 1.25); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.6, 0.3); }
+}
+
+/* === Bespoke Waterworld Emote Replacements === */
+
+/* Bioluminescent Jellyfish Bloom (replaces Fireworks) */
+@keyframes aquaJellyBloomRise {
+  0% { opacity: 0; transform: translate(0px, 20px) scale(0.55, 0.7); }
+  18% { opacity: 0.95; transform: translate(10px, -42px) scale(0.88, 1.14); }
+  42% { transform: translate(-12px, -96px) scale(1.12, 0.88); }
+  68% { opacity: 0.9; transform: translate(12px, -158px) scale(0.9, 1.12); }
+  100% { opacity: 0; transform: translate(-6px, -238px) scale(1.08, 0.92); }
+}
+
+/* Bioluminescent Plankton Comet Stream (replaces Meteor) */
+@keyframes aquaPlanktonComet {
+  0% { opacity: 0; transform: translate(-80px, -120px) rotate(22deg) scaleX(0.4); }
+  15% { opacity: 0.96; }
+  82% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(340px, 70px) rotate(22deg) scaleX(1.3); }
+}
+
+/* Dolphin Sonar Acoustic Pulse Ring (replaces Shockwave Blast) */
+@keyframes aquaSonarRing {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+  70% { opacity: 0.65; transform: translate(-50%, -50%) scale(2.1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+}
+
+/* Octopus Ink-Cloud Vanish (replaces Magical Teleport) */
+@keyframes aquaInkCloudPoof {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+  25% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.12) rotate(16deg); }
+  70% { opacity: 0.68; transform: translate(-50%, -50%) scale(1.48) rotate(-10deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85) rotate(20deg); }
+}
+
+/* Electric Eel Bioluminescent Zap (replaces Digital Glitch) */
+@keyframes aquaEelZapArc {
+  0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.75) rotate(-6deg); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(5deg); }
+  45% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.98) rotate(-8deg); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(6deg); }
+}
+
+/* Pufferfish Super-Inflate (replaces Balloon Burst) */
+@keyframes aquaPufferInflate {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.38, 1.32) translateY(-18px); }
+  55% { transform: scale(1.62, 1.56) translateY(-34px) rotate(calc(var(--face-dir, 1) * -6deg)); }
+  74% { transform: scale(1.68, 1.62) translateY(-38px) rotate(calc(var(--face-dir, 1) * 6deg)); }
+  88% { transform: scale(0.88, 0.92) translateY(6px); }
+  100% { transform: scale(1) translateY(0px); }
+}
+
+
+/* === Waterworld v5.3 Underwater Emote Physics Overrides === */
+@keyframes aquaPufferPout {
+  0%, 100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+  20% { transform: translateY(-6px) scale(1.26, 1.22) rotate(-4deg); }
+  45% { transform: translateY(-10px) scale(1.34, 1.28) rotate(4deg); }
+  70% { transform: translateY(-8px) scale(1.28, 1.24) rotate(-3deg); }
+  88% { transform: translateY(4px) scale(0.94, 1.06) rotate(1deg); }
+}
+
+@keyframes aquaBellyUpFaint {
+  0% { transform: translateY(0px) rotate(0deg) scale(1); }
+  18% { transform: translateY(10px) rotate(22deg) scale(1.04, 0.94); }
+  42% { transform: translateY(-44px) rotate(168deg) scale(0.98, 1.02); }
+  68% { transform: translateY(-62px) rotate(184deg) scale(1, 1); }
+  84% { transform: translateY(-54px) rotate(174deg) scale(1, 1); }
+  100% { transform: translateY(0px) rotate(360deg) scale(1); }
+}
+
+@keyframes aquaSplashBoop {
+  0%, 100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+  18% { transform: translateY(16px) scale(1.22, 0.78) rotate(-8deg); }
+  42% { transform: translateY(-22px) scale(0.92, 1.12) rotate(10deg); }
+  66% { transform: translateY(8px) scale(1.08, 0.93) rotate(-5deg); }
+  84% { transform: translateY(-6px) scale(0.98, 1.03) rotate(3deg); }
+}
+
+@keyframes aquaSeabedPeek {
+  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+  22% { transform: translateY(58px) rotate(12deg) scale(0.92, 1.06); }
+  58% { transform: translateY(62px) rotate(-6deg) scale(0.96, 0.94); }
+  78% { transform: translateY(-26px) rotate(-10deg) scale(1.06, 0.96); }
+  90% { transform: translateY(-10px) rotate(5deg) scale(1.02, 0.98); }
+}
+
+@keyframes aquaReefCheer {
+  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+  22% { transform: translateY(-34px) rotate(-10deg) scale(1.08, 0.94); }
+  45% { transform: translateY(-10px) rotate(8deg) scale(0.96, 1.06); }
+  68% { transform: translateY(-42px) rotate(12deg) scale(1.1, 0.94); }
+  86% { transform: translateY(4px) rotate(-4deg) scale(1.04, 0.96); }
+}
+
+.mascot-wrap.state-pout { animation: aquaPufferPout 1.65s cubic-bezier(0.22, 1.15, 0.36, 1) 1 !important; }
+.mascot-wrap.state-faint { animation: aquaBellyUpFaint 2.45s cubic-bezier(0.28, 0.84, 0.42, 1) 1 !important; }
+.mascot-wrap.state-bonk { animation: aquaSplashBoop 1.48s cubic-bezier(0.22, 0.9, 0.34, 1) 1 !important; }
+.mascot-wrap.state-peek { animation: aquaSeabedPeek 2.45s ease-in-out 1 !important; }
+.mascot-wrap.state-cheer { animation: aquaReefCheer 1.68s ease-in-out 1 !important; }

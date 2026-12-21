@@ -1,0 +1,143 @@
+/* =====================================================================
+ * PuffPom Aqua Reef v4.6 — 9 Distinct Synchronized Waterworld Dances
+ * Zero duplicates • GPU-safe transform & opacity • --face-dir locked
+ * ===================================================================== */
+
+/* 1. Upper Dive Together — Entire cast breaches UP in perfect sync */
+.mascot-wrap.state-dance.dance-groove,
+.companion-wrap.comp-dance.dance-groove {
+  animation: aquaSyncUpperDive 1.45s cubic-bezier(0.22, 0.9, 0.36, 1) infinite !important;
+  animation-delay: 0s !important;
+}
+
+/* 2. Deep Dive Together — Entire cast plunges DOWN to seabed in perfect sync */
+.mascot-wrap.state-dance.dance-wave,
+.companion-wrap.comp-dance.dance-wave {
+  animation: aquaSyncDeepDive 1.45s cubic-bezier(0.32, 0.88, 0.38, 1) infinite !important;
+  animation-delay: 0s !important;
+}
+
+/* 3. Sync Wave Chain (One After Another) — Cascading ripple across cast */
+.mascot-wrap.state-dance.dance-conga,
+.companion-wrap.comp-dance.dance-conga {
+  animation: aquaChainWaveDive 1.6s cubic-bezier(0.24, 0.9, 0.36, 1) infinite !important;
+}
+.companion-wrap.comp-dance.dance-conga:nth-child(1) { animation-delay: 0.16s !important; }
+.companion-wrap.comp-dance.dance-conga:nth-child(2) { animation-delay: 0.32s !important; }
+.companion-wrap.comp-dance.dance-conga:nth-child(3) { animation-delay: 0.48s !important; }
+.companion-wrap.comp-dance.dance-conga:nth-child(4) { animation-delay: 0.64s !important; }
+.companion-wrap.comp-dance.dance-conga:nth-child(5) { animation-delay: 0.80s !important; }
+.companion-wrap.comp-dance.dance-conga:nth-child(6) { animation-delay: 0.96s !important; }
+
+/* 4. Alternating Counter-Dive — Odds go UP while Evens go DOWN, then swap! */
+.mascot-wrap.state-dance.dance-shuffle,
+.companion-wrap.comp-dance.dance-shuffle {
+  animation: aquaCounterDive 1.5s ease-in-out infinite !important;
+}
+.companion-wrap.comp-dance.dance-shuffle:nth-child(even) {
+  animation-delay: -0.75s !important;
+}
+
+/* 5. Whirlpool Vortex Circle — Spiraling spinning eddy rise */
+.mascot-wrap.state-dance.dance-spin,
+.companion-wrap.comp-dance.dance-spin {
+  animation: aquaWhirlpoolDance 1.35s ease-in-out infinite !important;
+}
+
+/* 6. Puffer Puff-Bounce — Elastic puffer inflate/deflate pulse */
+.mascot-wrap.state-dance.dance-boogie,
+.companion-wrap.comp-dance.dance-boogie {
+  animation: aquaPufferPulseDance 0.95s ease-in-out infinite !important;
+}
+
+/* 7. Manta Glide Formation — Wide wing-swoop soaring formation */
+.mascot-wrap.state-dance.dance-hopscotch,
+.companion-wrap.comp-dance.dance-hopscotch {
+  animation: aquaMantaGlideDance 1.65s ease-in-out infinite !important;
+}
+
+/* 8. Jellyfish Pulse Lift — Bell-squeeze propulsion & weightless hang */
+.mascot-wrap.state-dance.dance-wiggle,
+.companion-wrap.comp-dance.dance-wiggle {
+  animation: aquaJellyPulseDance 1.2s ease-in-out infinite !important;
+}
+
+/* 9. Abyssal Bubble Float — Dreamy slow-motion spiral drift */
+.mascot-wrap.state-dance.dance-levitate,
+.companion-wrap.comp-dance.dance-levitate {
+  animation: aquaAbyssalFloatDance 2.35s ease-in-out infinite !important;
+}
+
+.se-stage.is-dancing .decor-item img {
+  animation: propDanceBeat 1.25s ease-in-out infinite !important;
+}
+
+/* === Keyframes === */
+@keyframes aquaSyncUpperDive {
+  0%, 100% { transform: translateY(6px) scale(1.06, 0.92) rotate(0deg); }
+  20% { transform: translateY(14px) scale(1.1, 0.88) rotate(calc(var(--face-dir, 1) * 10deg)); }
+  48% { transform: translateY(-136px) scale(0.94, 1.1) rotate(calc(var(--face-dir, 1) * -28deg)); }
+  62% { transform: translateY(-150px) scale(1.04, 0.98) rotate(calc(var(--face-dir, 1) * 8deg)); }
+  84% { transform: translateY(-18px) scale(0.94, 1.08) rotate(calc(var(--face-dir, 1) * 32deg)); }
+}
+
+@keyframes aquaSyncDeepDive {
+  0%, 100% { transform: translateY(-14px) rotate(0deg) scale(1); }
+  24% { transform: translateY(-38px) rotate(calc(var(--face-dir, 1) * -18deg)) scale(0.96, 1.04); }
+  56% { transform: translateY(58px) rotate(calc(var(--face-dir, 1) * 44deg)) scale(0.92, 1.1); }
+  72% { transform: translateY(62px) rotate(calc(var(--face-dir, 1) * 12deg)) scale(1.14, 0.84); }
+  88% { transform: translateY(-22px) rotate(calc(var(--face-dir, 1) * -14deg)) scale(0.98, 1.03); }
+}
+
+@keyframes aquaChainWaveDive {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  28% { transform: translateY(-102px) rotate(calc(var(--face-dir, 1) * -22deg)) scale(0.96, 1.08); }
+  50% { transform: translateY(-112px) rotate(calc(var(--face-dir, 1) * 10deg)) scale(1.04, 0.98); }
+  78% { transform: translateY(28px) rotate(calc(var(--face-dir, 1) * 26deg)) scale(1.08, 0.92); }
+}
+
+@keyframes aquaCounterDive {
+  0%, 100% { transform: translateY(-96px) rotate(calc(var(--face-dir, 1) * -18deg)) scale(1.04); }
+  50% { transform: translateY(42px) rotate(calc(var(--face-dir, 1) * 24deg)) scale(0.96, 1.04); }
+}
+
+@keyframes aquaWhirlpoolDance {
+  0% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  25% { transform: translate(22px, -32px) rotate(calc(var(--face-dir, 1) * 90deg)) scale(1.06); }
+  50% { transform: translate(0px, -64px) rotate(calc(var(--face-dir, 1) * 180deg)) scale(1.12); }
+  75% { transform: translate(-22px, -28px) rotate(calc(var(--face-dir, 1) * 270deg)) scale(1.04); }
+  100% { transform: translate(0px, 0px) rotate(calc(var(--face-dir, 1) * 360deg)) scale(1); }
+}
+
+@keyframes aquaPufferPulseDance {
+  0%, 100% { transform: translateY(0px) scale(0.93, 0.95); }
+  35% { transform: translateY(-22px) scale(1.22, 1.18); }
+  58% { transform: translateY(-34px) scale(1.28, 1.24) rotate(calc(var(--face-dir, 1) * -8deg)); }
+  80% { transform: translateY(-10px) scale(1.06, 1.04) rotate(calc(var(--face-dir, 1) * 6deg)); }
+}
+
+@keyframes aquaMantaGlideDance {
+  0%, 100% { transform: translate(-34px, -10px) rotate(calc(var(--face-dir, 1) * -10deg)) scale(1.06, 0.94); }
+  25% { transform: translate(0px, -48px) rotate(calc(var(--face-dir, 1) * 4deg)) scale(1.08, 0.92); }
+  50% { transform: translate(36px, -12px) rotate(calc(var(--face-dir, 1) * 12deg)) scale(1.06, 0.94); }
+  75% { transform: translate(0px, -2px) rotate(calc(var(--face-dir, 1) * -4deg)) scale(0.96, 1.04); }
+}
+
+@keyframes aquaJellyPulseDance {
+  0% { transform: translateY(0px) scale(1.14, 0.84); }
+  28% { transform: translateY(-48px) scale(0.86, 1.16); }
+  58% { transform: translateY(-60px) scale(1.04, 0.98) rotate(calc(var(--face-dir, 1) * -6deg)); }
+  82% { transform: translateY(-14px) scale(1.02, 0.99) rotate(calc(var(--face-dir, 1) * 6deg)); }
+  100% { transform: translateY(0px) scale(1.14, 0.84); }
+}
+
+@keyframes aquaAbyssalFloatDance {
+  0%, 100% { transform: translate(-12px, -10px) rotate(calc(var(--face-dir, 1) * -6deg)); }
+  33% { transform: translate(14px, -62px) rotate(calc(var(--face-dir, 1) * 6deg)) scale(1.06); }
+  66% { transform: translate(-10px, -82px) rotate(calc(var(--face-dir, 1) * -4deg)) scale(1.1); }
+}
+
+@keyframes propDanceBeat {
+  0%, 100% { transform: rotate(-4.5deg) scale(1); }
+  50% { transform: rotate(5deg) scale(1.05, 0.96); }
+}

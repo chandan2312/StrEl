@@ -1,0 +1,14 @@
+# Compiled outputs (rebuild anytime with: python build_theme.py <theme-id>)
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+/README.md
+
+# Optional: uncomment below if you want to keep heavy binary assets/ZIPs out of Git
+# projects/**/*.zip
+# projects/**/*.mp3
+# projects/**/*.webp
+# projects/**/*.png
+# projects/**/*.pdf

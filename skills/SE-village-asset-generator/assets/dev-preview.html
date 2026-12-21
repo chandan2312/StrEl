@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamElements Widget Local Dev Preview</title>
+  <style>
+    :root { --bg: #14161d; --panel: #1e222d; --border: #2f3546; --text: #eef1f7; --accent: #7c5cff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .toolbar button { background: #2a3040; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    .toolbar button:hover { background: var(--accent); border-color: var(--accent); }
+    .metrics { margin-left: auto; font-size: 12px; opacity: 0.9; display: flex; gap: 14px; }
+    .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+    .frame-box { width: 1280px; height: 720px; border: 2px dashed #475069; border-radius: 10px; background: repeating-conic-gradient(#232733 0% 25%, #1c202a 0% 50%) 50% / 24px 24px; transition: width 0.2s, height 0.2s; }
+    .frame-box.vertical { width: 405px; height: 720px; }
+    iframe { width: 100%; height: 100%; border: 0; background: transparent; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="emitEvent('follower-latest', { name: 'LunaViewer' })">Follow</button>
+    <button onclick="emitEvent('subscriber-latest', { name: 'StarSub', amount: 1 })">Sub</button>
+    <button onclick="emitBulkGift(5)">Bulk Gift x5</button>
+    <button onclick="emitEvent('superchat-latest', { name: 'YT_Supporter', amount: 10 })">YT SuperChat $10</button>
+    <button onclick="emitEvent('kicks-latest', { name: 'KickFan', amount: 500 })">Kick 500 Kicks</button>
+    <button onclick="emitEvent('redemption-latest', { name: 'PointsHero', redemption: 'Water Garden' })">Channel Point</button>
+    <button onclick="emitChat('CozyViewer', '!levelinfo', false)">!levelinfo</button>
+    <button onclick="emitChat('StreamMod', '!leveldefine 18', true)">Mod !leveldefine 18</button>
+    <button onclick="emitChat('Nightbot', '!levelinfo', false)">Bot Ignore</button>
+    <button onclick="burstAlerts(10)">Burst 10 Alerts</button>
+    <button onclick="toggleVertical()">Toggle 9:16 Vertical</button>
+    <button onclick="reloadWidget()">Reload Store</button>
+    <div class="metrics">
+      <span id="domCount">DOM nodes: --</span>
+      <span id="storeStatus">Store: ready</span>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <div id="frameBox" class="frame-box">
+      <iframe id="widgetFrame" title="Widget Preview"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const mockStore = {};
+    let cachedFields = {};
+    let cachedHtml = "";
+    let cachedCss = "";
+    let cachedJs = "";
+
+    async function loadFiles() {
+      const [html, css, js, fields] = await Promise.all([
+        fetch("widget.html").then(r => r.text()),
+        fetch("widget.css").then(r => r.text()),
+        fetch("widget.js").then(r => r.text()),
+        fetch("fields.json").then(r => r.json())
+      ]);
+      cachedHtml = html;
+      cachedCss = css;
+      cachedJs = js;
+      cachedFields = {};
+      for (const [k, v] of Object.entries(fields)) {
+        if (v && typeof v === "object" && "value" in v) cachedFields[k] = v.value;
+      }
+      reloadWidget();
+    }
+
+    function reloadWidget() {
+      const iframe = document.getElementById("widgetFrame");
+      const doc = iframe.contentDocument;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html><head><style>${cachedCss}</style></head><body>${cachedHtml}</body></html>`);
+      doc.close();
+
+      iframe.contentWindow.SE_API = {
+        store: {
+          get: async (key) => (key in mockStore ? JSON.parse(JSON.stringify(mockStore[key])) : null),
+          set: async (key, val) => {
+            mockStore[key] = JSON.parse(JSON.stringify(val));
+            document.getElementById("storeStatus").textContent = "Store: saved " + key;
+            return val;
+          }
+        }
+      };
+
+      const script = doc.createElement("script");
+      script.textContent = cachedJs;
+      doc.body.appendChild(script);
+
+      setTimeout(() => {
+        iframe.contentWindow.dispatchEvent(new CustomEvent("onWidgetLoad", {
+          detail: { fieldData: { ...cachedFields }, channel: { username: "dev_streamer" } }
+        }));
+      }, 60);
+    }
+
+    function emitEvent(listener, event) {
+      const win = document.getElementById("widgetFrame").contentWindow;
+      win.dispatchEvent(new CustomEvent("onEventReceived", { detail: { listener, event } }));
+    }
+
+    function emitBulkGift(count) {
+      emitEvent("subscriber-latest", { name: "GifterPro", amount: count, bulkGifted: true });
+      for (let i = 1; i <= count; i++) {
+        emitEvent("subscriber-latest", { name: "Recipient" + i, sender: "GifterPro", isCommunityGift: true, gifted: true });
+      }
+    }
+
+    function emitChat(nick, text, isMod) {
+      emitEvent("message", {
+        data: {
+          nick: nick.toLowerCase(),
+          displayName: nick,
+          text,
+          badges: isMod ? [{ type: "moderator" }] : [],
+          tags: { mod: isMod ? "1" : "0" }
+        }
+      });
+    }
+
+    function burstAlerts(n) {
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => emitEvent("follower-latest", { name: "BurstFan_" + (i + 1) }), i * 120);
+      }
+    }
+
+    function toggleVertical() {
+      document.getElementById("frameBox").classList.toggle("vertical");
+    }
+
+    setInterval(() => {
+      const doc = document.getElementById("widgetFrame").contentDocument;
+      if (doc && doc.body) {
+        document.getElementById("domCount").textContent = "DOM nodes: " + doc.body.querySelectorAll("*").length;
+      }
+    }, 500);
+
+    loadFiles();
+  </script>
+</body>
+</html>

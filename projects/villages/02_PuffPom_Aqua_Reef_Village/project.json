@@ -1,0 +1,28 @@
+{
+  "id": "puffpom-aqua-reef",
+  "name": "PuffPom Aqua Reef Village (v5.3)",
+  "category": "widgets",
+  "type": "streamelements-village",
+  "engine": "projects/02_PuffPom_Aqua_Reef_Village/src/core@v5.3",
+  "theme": "pure-aquatic-coral-reef",
+  "path": "projects/02_PuffPom_Aqua_Reef_Village",
+  "themePath": "src/themes/puffpom-aqua-reef",
+  "storeKey": "puffPomAquaReefV1",
+  "reusableFeatures": [
+    "unified-canvas-3-layer-liquid-waves",
+    "2d-buoyant-swim-and-wave-float-sync",
+    "breach-jump-and-deep-dive-physics",
+    "waterworld-spectacles-tsunami-swell-rain-predator-whirlpool-geyser-jellyfish-sonar-puff",
+    "9-synchronized-waterworld-dances",
+    "11-underwater-live-depth-chat-emotes",
+    "mod-cooldown-bypass-instant-send",
+    "pure-water-foley-15-mp3-generator"
+  ],
+  "keyFiles": [
+    "projects/02_PuffPom_Aqua_Reef_Village/src/themes/puffpom-aqua-reef/theme.hooks.js",
+    "projects/02_PuffPom_Aqua_Reef_Village/src/themes/puffpom-aqua-reef/theme.animations.css",
+    "projects/02_PuffPom_Aqua_Reef_Village/src/themes/puffpom-aqua-reef/theme.css",
+    "projects/02_PuffPom_Aqua_Reef_Village/generate_waterworld_sfx.py"
+  ],
+  "notes": "100% pure aquatic theme (71 WebP sprites); 100vw seamless canvas liquid waves; bottom-right castle; 15 pure water Foley MP3s; v5.3 underwater emotes + instant Send."
+}
