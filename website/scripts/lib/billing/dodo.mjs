@@ -188,3 +188,53 @@ export async function createDodoPortalSession({
   }
   return { link: data.link || '' };
 }
+
+/**
+ * Automatically creates a one-time digital product inside Dodo Payments (`POST /products`)
+ * so newly published listings get a live `pdt_...` ID with zero manual dashboard work.
+ */
+export async function createDodoProduct({
+  name,
+  description = '',
+  priceUsd,
+  currency = 'USD',
+  cfg,
+  fetchImpl = fetch,
+}) {
+  if (!isDodoConfigured(cfg)) {
+    throw new Error('Dodo Payments API key is not configured');
+  }
+  const amountMinor = Math.max(0, Math.round(Number(priceUsd || 0) * 100));
+  const payload = {
+    name: String(name || 'Streamochi Digital Asset').slice(0, 120),
+    description: String(description || `${name} — digital StreamElements widget`).slice(0, 500),
+    tax_category: 'digital_products',
+    price: {
+      type: 'one_time_price',
+      currency,
+      price: amountMinor,
+    },
+  };
+  const res = await fetchImpl(`${cfg.baseUrl}/products`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  const text = await res.text();
+  let data = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { raw: text };
+  }
+  if (!res.ok) {
+    const err = new Error(data.message || data.error || `Dodo create product error (${res.status})`);
+    err.status = res.status;
+    err.details = data;
+    throw err;
+  }
+  return { product_id: data.product_id || data.id || '', raw: data };
+}

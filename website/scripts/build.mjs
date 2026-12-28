@@ -1991,19 +1991,42 @@ document.querySelectorAll('#bg-row button').forEach(b=>b.onclick=()=>{
 </html>`;
 }
 
+function toIsoDate(val, fallback) {
+  if (!val) return fallback;
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return fallback;
+  return d.toISOString().slice(0, 10);
+}
+
 export function buildSitemapXml(site, domain, items, today = new Date().toISOString().slice(0, 10)) {
+  const newestOverall = items.reduce((max, i) => {
+    const dt = toIsoDate(i.updatedAt || i.createdAt, '');
+    return dt && dt > max ? dt : max;
+  }, '') || today;
+
+  const catNewest = (catId) =>
+    items
+      .filter((i) => i.category === catId)
+      .reduce((max, i) => {
+        const dt = toIsoDate(i.updatedAt || i.createdAt, '');
+        return dt && dt > max ? dt : max;
+      }, '') || newestOverall;
+
   const urls = [
-    { loc: `${domain}/`, priority: '1.0' },
-    ...(site.categories || []).map((c) => ({ loc: `${domain}/${c.id}/`, priority: '0.85' })),
-    ...items.flatMap((i) => [
-      { loc: `${domain}/p/${i.slug}/`, priority: '0.9' },
-      { loc: `${domain}/p/${i.slug}/setup/`, priority: '0.5' },
-    ]),
-    { loc: `${domain}/license/`, priority: '0.3' },
-    { loc: `${domain}/privacy/`, priority: '0.3' },
-    { loc: `${domain}/terms/`, priority: '0.3' },
-    { loc: `${domain}/refunds/`, priority: '0.3' },
-    { loc: `${domain}/contact/`, priority: '0.4' },
+    { loc: `${domain}/`, priority: '1.0', lastmod: newestOverall },
+    ...(site.categories || []).map((c) => ({ loc: `${domain}/${c.id}/`, priority: '0.85', lastmod: catNewest(c.id) })),
+    ...items.flatMap((i) => {
+      const lm = toIsoDate(i.updatedAt || i.createdAt, today);
+      return [
+        { loc: `${domain}/p/${i.slug}/`, priority: '0.9', lastmod: lm },
+        { loc: `${domain}/p/${i.slug}/setup/`, priority: '0.5', lastmod: lm },
+      ];
+    }),
+    { loc: `${domain}/license/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/privacy/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/terms/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/refunds/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/contact/`, priority: '0.4', lastmod: newestOverall },
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -2011,7 +2034,7 @@ ${urls
   .map(
     (u) => `  <url>
     <loc>${xmlEsc(u.loc)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${u.lastmod}</lastmod>
     <priority>${u.priority}</priority>
   </url>`,
   )

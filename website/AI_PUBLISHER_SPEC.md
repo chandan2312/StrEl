@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.1` (Zero-Effort Auto-Classify + Dual Video Slots + Dodo Billing IDs)
+> **Version:** `2.2` (Zero-Effort Auto-Classify + Dual Videos + Auto Marketing/Etsy/Pinterest Kit + IndexNow + Dodo Auto-Product + Completeness Auditor)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -77,7 +77,7 @@ Streamochi automatically generates:
 | `india_upi_url` | `string` | Optional external UPI checkout URL |
 | `streamelements_share_url` | `string` | 1-click StreamElements duplicate/share overlay URL (shown on `/p/<slug>/setup/`) |
 | `drive_zip_url` | `string` | Optional backup `.ZIP` URL (shown on `/p/<slug>/setup/`) |
-| `dodo_product_id` | `string` | Dodo Payments `pdt_...` ID for on-site checkout |
+| `dodo_product_id` | `string` | Optional Dodo Payments `pdt_...` ID. **If omitted and `DODO_PAYMENTS_API_KEY` is configured**, Streamochi auto-creates the product inside Dodo (`POST /products`) and saves its `pdt_...` ID! Pass `"auto_create_dodo": false` to skip. |
 | `dodo_addon_product_id` | `string` | Optional discounted Dodo `pdt_...` ID when purchased as an `#addons` bundle item |
 | `demo_available` | `boolean` | Default `true` (auto-generates StreamElements Split Studio Simulator when no custom `demo_html` uploaded) |
 | `taxonomy` | `object` | Optional `{ themes: [], sub_tags: [], hidden_tags: [] }` (auto-inferred when omitted) |
@@ -157,6 +157,9 @@ curl -X POST https://streamochi.com/api/publish-product \
 | Health check | `GET /api/health` | Public |
 | List all products (JSON) | `GET /api/products` *(optional `?category=<id>`)* | Public |
 | Get single product (JSON) | `GET /api/products/:slug` | Public |
+| Get Etsy / Pinterest / Social / PDF / IPTC Kit | `GET /api/products/:slug/kit` | Bearer or Admin session |
+| Audit entire catalog readiness (0–100%) | `GET /api/admin/audit-content` | Bearer or Admin session |
+| IndexNow ownership key file | `GET /<INDEXNOW_KEY>.txt` | Public |
 | Delete product (cascades graph edges) | `DELETE /api/admin/products/:slug` | Bearer or Admin session |
 | Update Dodo Product IDs | `PUT /api/admin/billing/products/:slug` | Bearer or Admin session |
 | Override add-ons / taxonomy | `PUT /api/admin/products/:slug/addons` | Bearer or Admin session |
@@ -174,6 +177,18 @@ curl -X POST https://streamochi.com/api/publish-product \
 
 ---
 
-## 7. Changelog
+## 7. Automatic Post-Publish Kit (`publish_kit` & `GET /api/products/:slug/kit`)
+Every successful `POST /api/publish-product` response automatically includes (and `GET /api/products/:slug/kit` serves on demand):
+- **`etsy_copy`**: SEO Title (`<=140` chars), **13 Etsy tags** (strictly `<=20` chars each), Shop Section name, and clean description.
+- **`pinterest_pins[]`**: 5 visually distinct `2:3` (`1000×1500`) pin blueprints (`hook-hero`, `in-use-mockup`, `feature-collage`, `series-bundle`, `lens-clean`), exact keyword board name, title, description, and UTM link (`?utm_source=pinterest&utm_medium=pin&utm_campaign=<cluster>&utm_content=<variant>`).
+- **`social_posts`**: Ready X/Twitter post, TikTok/Reels hook, Discord drop announcement, and hashtags.
+- **`buyer_pdf_card`**: Strictly Etsy-policy-compliant Setup Hub PDF block (thank-you note, Setup Hub URL with `utm_source=etsy_pdf`, 1-click SE link, 3-step OBS guide, support email).
+- **`iptc_template`**: Ready-to-embed IPTC/XMP copyright & keyword metadata referencing `https://streamochi.com/license/`.
+- **`indexnow`**: Instant free indexing ping result for Bing, Yandex, DuckDuckGo, Yahoo, and Naver (requires `INDEXNOW_KEY` in `.env`).
+
+---
+
+## 8. Changelog
+- **v2.2 (2026-12-28):** Added `automation.mjs` (`publish_kit` with 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template), `GET /api/products/:slug/kit`, `GET /api/admin/audit-content`, real per-URL `<lastmod>` in `/sitemap.xml`, `IndexNow` auto-ping + `/<INDEXNOW_KEY>.txt`, opt-in Dodo Payments auto-product creation (`POST /products`), and VPS `scripts/health-watch.sh` cron watchdog.
 - **v2.1 (2026-12-28):** Added zero-effort `autoClassify.mjs` (auto-generates `slug`, `category`, `product_type`, `subtitle`, `price_inr`, `compatibility`, `taxonomy`, `theme`, `seo`, and slide SEO stubs), `promo_video_2` upload for gallery **position 5**, `dodo_product_id` / `dodo_addon_product_id` passthrough, and `auto_generated_fields[]` response summary.
 - **v2.0:** MongoDB Atlas zero-rebuild live SSR, two-sided `ProductRelation` graph rebuild on publish, Cloudflare R2 SigV4 public/private buckets, SEO feeds, Dodo Payments billing.

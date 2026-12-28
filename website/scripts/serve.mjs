@@ -45,6 +45,11 @@ import { parseMultipart } from './lib/multipart.mjs';
 import { resolveProductAddons, getTaxonomy } from './lib/addons.mjs';
 import { autoEnrichMetadata } from './lib/autoClassify.mjs';
 import {
+  generatePublishKit,
+  auditCatalogCompleteness,
+  notifyIndexNow,
+} from './lib/automation.mjs';
+import {
   connectDb,
   isDbConnected,
   listProductsFromDb,
@@ -66,7 +71,7 @@ import {
 } from './lib/relations.mjs';
 import { handleAuthProfileAdmin, authorizeAdminOrBearer } from './lib/routes/authAdmin.mjs';
 import { handleBillingRoutes } from './lib/routes/billing.mjs';
-import { getDodoConfig, isDodoConfigured } from './lib/billing/dodo.mjs';
+import { getDodoConfig, isDodoConfigured, createDodoProduct } from './lib/billing/dodo.mjs';
 import {
   getR2Config,
   isR2Configured,
@@ -231,6 +236,7 @@ export function createStreamMochiServer({
   rootDir = DEFAULT_ROOT,
   publishToken = process.env.STREAMMOCHI_PUBLISH_TOKEN || '',
   downloadSecret = process.env.STREAMMOCHI_DOWNLOAD_SECRET || '',
+  indexNowKey = process.env.INDEXNOW_KEY || '',
   r2Config = getR2Config(process.env),
   dodoConfig = getDodoConfig(process.env),
   fetchImpl = fetch,
@@ -444,6 +450,56 @@ export function createStreamMochiServer({
         media: useR2Public ? 'r2' : 'local',
         product_count: count,
       });
+      return;
+    }
+
+    // ---- Protected Marketing / Etsy / Pinterest / Buyer PDF Kit API ----
+    const kitMatch = pathname.match(/^\/api\/products\/([a-z0-9][a-z0-9_-]{0,63})\/kit$/);
+    if (kitMatch && req.method === 'GET') {
+      const auth = await authorizeAdminOrBearer(req, {
+        publishToken,
+        permission: 'catalog:read',
+        dbReady: useDb && isDbConnected(),
+      });
+      if (!auth.ok) {
+        sendJson(res, auth.status, { error: auth.error });
+        return;
+      }
+      const site = getSite();
+      const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+      const raw = (await getAllRaw()).find((p) => p.slug === kitMatch[1]);
+      if (!raw) {
+        sendJson(res, 404, { error: 'Product not found' });
+        return;
+      }
+      sendJson(res, 200, generatePublishKit(raw, site, domain));
+      return;
+    }
+
+    // ---- Protected Storefront Content Completeness Auditor ----
+    if (pathname === '/api/admin/audit-content' && req.method === 'GET') {
+      const auth = await authorizeAdminOrBearer(req, {
+        publishToken,
+        permission: 'catalog:read',
+        dbReady: useDb && isDbConnected(),
+      });
+      if (!auth.ok) {
+        sendJson(res, auth.status, { error: auth.error });
+        return;
+      }
+      const products = await getAllRaw();
+      sendJson(res, 200, auditCatalogCompleteness(products));
+      return;
+    }
+
+    // ---- IndexNow ownership verification file (/<INDEXNOW_KEY>.txt) ----
+    if (
+      indexNowKey &&
+      /^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey) &&
+      pathname === `/${indexNowKey}.txt` &&
+      (req.method === 'GET' || req.method === 'HEAD')
+    ) {
+      sendText(res, 200, indexNowKey, 'text/plain; charset=utf-8');
       return;
     }
 
@@ -1170,8 +1226,26 @@ export function createStreamMochiServer({
         }
 
         // Upsert clean product JSON record (preserves explicit Dodo Product IDs + auto-enriched metadata)
-        const dodoMain = String(meta.dodo_product_id ?? existingFinal?.dodo_product_id ?? '').trim();
+        let dodoMain = String(meta.dodo_product_id ?? existingFinal?.dodo_product_id ?? '').trim();
         const dodoAddon = String(meta.dodo_addon_product_id ?? existingFinal?.dodo_addon_product_id ?? '').trim();
+        let dodoAutoNote = '';
+        if (!dodoMain && isDodoConfigured(dodoConfig) && priceUsd > 0 && meta.auto_create_dodo !== false) {
+          try {
+            const created = await createDodoProduct({
+              name: meta.name,
+              description: meta.seo?.meta_description || meta.subtitle || '',
+              priceUsd,
+              cfg: dodoConfig,
+              fetchImpl,
+            });
+            if (created.product_id) {
+              dodoMain = created.product_id;
+              autoFields.push('dodo_product_id');
+            }
+          } catch (dodoErr) {
+            dodoAutoNote = `Auto-create Dodo product skipped: ${dodoErr.message}`;
+          }
+        }
         const record = {
           ...(existingFinal || {}),
           ...meta,
@@ -1221,19 +1295,31 @@ export function createStreamMochiServer({
         }
 
         const publicView = formatPublicProduct(savedRecord, site, domain);
+        const publishKit = generatePublishKit(savedRecord, site, domain);
+        const indexNowResult = await notifyIndexNow({
+          urls: [publicView.product_url, `${domain}/${category}/`, `${domain}/`],
+          domain,
+          key: indexNowKey,
+          fetchImpl,
+        });
         const responsePayload = {
           status: 'published',
           slug,
           category,
           auto_generated_fields: autoFields,
           taxonomy: savedRecord.taxonomy || meta.taxonomy,
+          dodo_product_id: dodoMain || null,
           database: dbActive() ? 'mongodb' : 'local-json',
           storage: useR2Public ? 'r2' : 'local',
           product_url: publicView.product_url,
           setup_url: publicView.setup_url,
           demo_url: publicView.demo_url,
+          kit_url: `${domain}/api/products/${slug}/kit`,
           image_urls: publicView.image_urls,
+          indexnow: indexNowResult,
+          publish_kit: publishKit,
         };
+        if (dodoAutoNote) responsePayload.dodo_note = dodoAutoNote;
         if (publicView.video_url) {
           responsePayload.video_url = publicView.video_url;
         }
