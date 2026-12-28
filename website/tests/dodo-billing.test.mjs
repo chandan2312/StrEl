@@ -266,6 +266,9 @@ test('Live MongoDB Dodo Checkout -> Webhook Fulfillment -> Idempotency -> Downlo
     const meBilling = await (await fetch(`${base}/api/billing/me`, { headers: { Cookie: cookie } })).json();
     assert.equal(meBilling.subscription.is_active, true);
     assert.equal(meBilling.owned_product_slugs.includes('clover'), true);
+    assert.equal(Array.isArray(meBilling.owned_items) && meBilling.owned_items.some((it) => it.slug === 'clover' && it.name), true);
+    const paidOrd = meBilling.orders.find((o) => o.order_ref === createdOrderRef);
+    assert.equal(paidOrd.items[0].setup_url, '/p/clover/setup/');
 
     const whIdRef = `wh_ref_${uniq}`;
     whIds.push(whIdRef);

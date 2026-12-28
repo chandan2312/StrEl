@@ -1248,6 +1248,74 @@
     hoverCards.forEach(initCardPreview);
   }
 
+  // Gated Setup Hub delivery unlock (/p/<slug>/setup/) — never exposes paid URLs in public HTML
+  const setupPanel = document.getElementById('setup-delivery-panel');
+  if (setupPanel && window.fetch) {
+    const slug = setupPanel.getAttribute('data-setup-slug') || '';
+    const itemName = setupPanel.getAttribute('data-setup-name') || slug;
+    const msgEl = document.getElementById('setup-delivery-msg');
+    const actsEl = document.getElementById('setup-delivery-actions');
+    const safeUrl = (raw) => {
+      if (!raw) return '';
+      const t = String(raw).trim();
+      if (t.startsWith('/') || t.startsWith('#')) return t;
+      try {
+        const u = new URL(t, window.location.href);
+        return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : '';
+      } catch {
+        return '';
+      }
+    };
+    const mkLink = (href, label, cls, external = false) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.className = cls;
+      a.textContent = label;
+      if (external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      return a;
+    };
+
+    if (slug && msgEl && actsEl) {
+      fetch(`/api/billing/downloads/${encodeURIComponent(slug)}`, { credentials: 'same-origin' })
+        .then(async (res) => {
+          if (res.status === 401) return; // keep default Sign In prompt
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 403) {
+            msgEl.textContent = `We didn't find ${itemName} on this signed-in account yet. Check your Orders & Library, or use the direct 1-click link from your Etsy Download PDF.`;
+            actsEl.replaceChildren(
+              mkLink('/profile/?tab=library', 'View My Orders', 'btn btn-dark btn-lg'),
+              mkLink('#manual-install', 'Manual Setup Steps', 'btn btn-outline btn-lg'),
+            );
+            return;
+          }
+          if (!res.ok) return;
+          const seUrl = safeUrl(data.streamelements_share_url);
+          const dlUrl = data.has_private_zip ? safeUrl(data.download_url) : '';
+          const driveUrl = safeUrl(data.drive_zip_url);
+          const buttons = [];
+          if (seUrl) {
+            buttons.push(mkLink(seUrl, '1-Click StreamElements Install', 'btn btn-dark btn-lg', true));
+          }
+          if (dlUrl) {
+            buttons.push(mkLink(dlUrl, 'Download Files (.ZIP)', 'btn btn-strawberry btn-lg', false));
+          }
+          if (driveUrl) {
+            buttons.push(mkLink(driveUrl, dlUrl ? 'Backup .ZIP Mirror' : 'Download Files (.ZIP)', 'btn btn-outline btn-lg', true));
+          }
+          buttons.push(mkLink('/profile/?tab=library', 'All My Orders', 'btn btn-soft btn-lg', false));
+          setupPanel.classList.add('is-unlocked');
+          msgEl.textContent = seUrl || dlUrl || driveUrl
+            ? `Verified purchase — your install links and files for ${itemName} are unlocked below!`
+            : `Verified purchase! Your files for ${itemName} are being attached — use the manual steps below or email hello@streamochi.com for quick help.`;
+          actsEl.replaceChildren(...buttons);
+        })
+        .catch(() => {});
+    }
+  }
+
   // Silently sync header Account link when connected to MongoDB auth backend
   const navAcct = document.getElementById('nav-account-link');
   if (navAcct && window.fetch) {

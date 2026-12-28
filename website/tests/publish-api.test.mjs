@@ -233,12 +233,23 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     assert.equal(ld.image[0]['@type'], 'ImageObject');
     assert.equal(ld.image[0].url, `${domain}/p/${slug}/images/${slideName}`);
 
-    // 12. Verify /setup works without trailing slash & stays Etsy-policy clean
+    // 12. Verify /setup works without trailing slash, stays Etsy-policy clean, and gates raw SE/ZIP links
     const setupRes = await fetch(`${baseUrl}/p/${slug}/setup`);
     assert.equal(setupRes.status, 200);
     const setupHtml = await setupRes.text();
     assert.equal(/buy cheaper|avoid etsy|off etsy|etsy fee/i.test(setupHtml), false);
-    assert.equal(setupHtml.includes('1-Click StreamElements Install'), true);
+    assert.equal(setupHtml.includes('id="setup-delivery-panel"'), true);
+    assert.equal(setupHtml.includes('Sign In to Unlock Install Link'), true);
+    assert.equal(setupHtml.includes('overlays/share/YUZU'), false);
+
+    // 12b. Verify public product JSON omits raw SE share URL & Drive ZIP URL
+    const pubJsonRes = await fetch(`${baseUrl}/api/products/${slug}`);
+    assert.equal(pubJsonRes.status, 200);
+    const pubItem = await pubJsonRes.json();
+    assert.equal('streamelements_share_url' in pubItem, false);
+    assert.equal('drive_zip_url' in pubItem, false);
+    assert.equal(pubItem.has_se_install, true);
+    assert.equal(pubItem.has_backup_zip, true);
 
     // 13. Verify category page & sitemaps updated
     const catHtml = await (await fetch(`${baseUrl}/stream-villages/`)).text();

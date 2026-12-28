@@ -255,6 +255,9 @@ test('Mandatory legal/info pages, structured footer, and Add-on Quick View dialo
     assert.match(homeHtml, /\/assets\/css\/style\.css\?v=[0-9a-f]{8}/);
     assert.match(homeHtml, /\/assets\/js\/site\.js\?v=[0-9a-f]{8}/);
     assert.match(cloverHtml, /\/assets\/js\/checkout\.js\?v=[0-9a-f]{8}/);
+    assert.match(cloverHtml, /class="store-notice-bar"/);
+    assert.match(cloverHtml, /Work in Progress/);
+    assert.match(cloverHtml, /temporarily paused/i);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

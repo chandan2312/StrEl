@@ -2,6 +2,11 @@
   "brand_name": "Streamochi",
   "domain": "https://streamochi.com",
   "tagline": "Interactive StreamElements pets, stream villages, avatar armies, chat widgets, and cozy overlays — 1-click setup, zero coding or external hosting.",
+  "store_notice": {
+    "enabled": true,
+    "label": "Work in Progress",
+    "message": "Direct purchasing on this website is temporarily paused while we finalize setup. Feel free to browse — checkout will be ready soon!"
+  },
   "default_currency": "USD",
   "support_email": "hello@streamochi.com",
   "checkout": {

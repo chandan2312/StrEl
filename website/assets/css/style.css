@@ -891,6 +891,93 @@ dialog.sm-modal::backdrop {
   font-size: 0.92rem;
 }
 
+/* ---------- Sticky Product Page Work-in-Progress Notice ---------- */
+.store-notice-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 35;
+  background: #FFF4D1;
+  border-bottom: 1.5px solid #E5C158;
+  color: #3D2B00;
+  box-shadow: 0 4px 14px -8px rgba(61, 43, 0, 0.28);
+}
+
+.store-notice-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.store-notice-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: #3D2B00;
+  color: #FFF4D1;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.store-notice-text {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .store-notice-inner {
+    font-size: 0.8rem;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 5px 8px;
+  }
+}
+
+/* ---------- Gated Setup Hub Delivery Panel ---------- */
+.setup-delivery-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  border: 1.5px solid var(--line-strong);
+  width: 100%;
+}
+
+.setup-delivery-panel.is-unlocked {
+  background: var(--mint);
+  border-color: rgba(61, 166, 114, 0.45);
+}
+
+.setup-delivery-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.setup-delivery-panel.is-unlocked .setup-delivery-note {
+  color: #1A5C3B;
+  font-weight: 700;
+}
+
+.setup-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: 56px;

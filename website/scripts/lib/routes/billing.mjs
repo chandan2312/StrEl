@@ -567,7 +567,7 @@ export async function handleBillingRoutes(req, res, _parsedUrl, pathname, ctx) {
       return true;
     }
     const u = ctxSession.user;
-    const [orders, subscription] = await Promise.all([
+    const [orders, subscription, allProducts] = await Promise.all([
       Order.find({
         $or: [{ user_id: u._id }, { customer_email: u.email }],
       })
@@ -579,14 +579,45 @@ export async function handleBillingRoutes(req, res, _parsedUrl, pathname, ctx) {
       })
         .sort({ updatedAt: -1 })
         .lean(),
+      typeof getAllRaw === 'function' ? getAllRaw() : Promise.resolve([]),
     ]);
 
+    const prodBySlug = new Map((Array.isArray(allProducts) ? allProducts : []).map((p) => [p.slug, p]));
     const paidSlugs = new Set(Array.isArray(u.owned_product_slugs) ? u.owned_product_slugs : []);
     for (const o of orders) {
       if (o.status === 'paid') {
         for (const it of o.items || []) if (it.slug) paidSlugs.add(it.slug);
       }
     }
+
+    const buildOwnedDelivery = (slug) => {
+      const prod = prodBySlug.get(slug);
+      const firstSlide = prod && Array.isArray(prod.slides) ? prod.slides[0] : null;
+      const imageUrl =
+        firstSlide?.url ||
+        (firstSlide?.seo_filename ? `/p/${slug}/images/${firstSlide.seo_filename}` : '/favicon.svg');
+      const hasPrivateZip = Boolean(prod?.private_zip_storage);
+      const expUnix = Math.floor(Date.now() / 1000) + 15 * 60;
+      const downloadUrl =
+        downloadSecret && hasPrivateZip
+          ? `/api/download/${encodeURIComponent(slug)}?token=${signDownloadToken(slug, expUnix, downloadSecret)}`
+          : null;
+      return {
+        slug,
+        name: prod?.name || slug,
+        category: prod?.category || '',
+        image_url: imageUrl,
+        setup_url: `/p/${slug}/setup/`,
+        has_se_install: Boolean(prod?.streamelements_share_url),
+        has_private_zip: hasPrivateZip,
+        streamelements_share_url: prod?.streamelements_share_url || null,
+        drive_zip_url: prod?.drive_zip_url || null,
+        download_url: downloadUrl,
+      };
+    };
+
+    const ownedItems = [...paidSlugs].map(buildOwnedDelivery);
+    const ownedMap = new Map(ownedItems.map((it) => [it.slug, it]));
 
     const portalCustId =
       u.dodo_customer_id ||
@@ -601,7 +632,28 @@ export async function handleBillingRoutes(req, res, _parsedUrl, pathname, ctx) {
         total_usd: o.total_usd,
         discount_usd: o.discount_usd,
         currency: o.currency,
-        items: o.items,
+        items: (o.items || []).map((it) => {
+          const delivery = o.status === 'paid' && it.slug ? ownedMap.get(it.slug) || buildOwnedDelivery(it.slug) : null;
+          return {
+            slug: it.slug,
+            name: it.name || delivery?.name || it.slug,
+            category: it.category || delivery?.category || '',
+            is_addon: Boolean(it.is_addon),
+            unit_price_usd: it.unit_price_usd,
+            charged_price_usd: it.charged_price_usd,
+            ...(delivery
+              ? {
+                  image_url: delivery.image_url,
+                  setup_url: delivery.setup_url,
+                  has_se_install: delivery.has_se_install,
+                  has_private_zip: delivery.has_private_zip,
+                  streamelements_share_url: delivery.streamelements_share_url,
+                  drive_zip_url: delivery.drive_zip_url,
+                  download_url: delivery.download_url,
+                }
+              : {}),
+          };
+        }),
         paid_at: o.paid_at,
         created_at: o.createdAt,
       })),
@@ -615,6 +667,7 @@ export async function handleBillingRoutes(req, res, _parsedUrl, pathname, ctx) {
           }
         : null,
       owned_product_slugs: [...paidSlugs],
+      owned_items: ownedItems,
       can_open_portal: Boolean(portalCustId && isDodoConfigured(dodoConfig)),
     });
     return true;
@@ -722,6 +775,7 @@ export async function handleBillingRoutes(req, res, _parsedUrl, pathname, ctx) {
       slug,
       name: item.name,
       setup_url: `/p/${slug}/setup/`,
+      has_private_zip: Boolean(item.private_zip_storage),
       streamelements_share_url: item.streamelements_share_url || null,
       drive_zip_url: item.drive_zip_url || null,
       download_url: downloadUrl,

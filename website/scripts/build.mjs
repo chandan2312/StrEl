@@ -571,6 +571,19 @@ function renderHead({
 </head>`;
 }
 
+function renderStoreNotice(site) {
+  const notice = site?.store_notice;
+  if (!notice || notice.enabled !== true || !String(notice.message || '').trim()) return '';
+  const label = String(notice.label || 'Notice').trim();
+  return `
+  <div class="store-notice-bar" role="status" aria-live="polite">
+    <div class="container store-notice-inner">
+      <span class="store-notice-pill">${esc(label)}</span>
+      <span class="store-notice-text">${esc(notice.message)}</span>
+    </div>
+  </div>`;
+}
+
 function renderHeader(site, currentPath = '/') {
   const isHome = currentPath === '/';
   const isSetup = currentPath.includes('/setup');
@@ -1134,6 +1147,7 @@ export function buildProductPage(site, domain, item, allItems) {
       domain,
     }) +
     renderHeader(site, `/p/${item.slug}/`) +
+    renderStoreNotice(site) +
     `
   <main class="container" style="--product-accent:${safeHex(item.theme?.accent, '#FF6E8E')};--product-soft:${safeHex(item.theme?.soft, '#FFF4EC')};--product-dark:${safeHex(item.theme?.dark, '#1A1A22')}">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -1553,23 +1567,22 @@ export function buildSetupPage(site, domain, item, allItems) {
       <p style="margin:0;color:var(--ink-soft);max-width:680px">
         Thank you for supporting ${esc(site.brand_name)}! Use the quick actions below to add <strong>${esc(item.name)}</strong> to your free StreamElements account — zero coding or external hosting required.
       </p>
-      <div style="display:flex;flex-wrap:wrap;gap:12px">
-        ${
-          item.streamelements_share_url
-            ? `<a class="btn btn-dark btn-lg" href="${esc(item.streamelements_share_url)}" target="_blank" rel="noopener noreferrer">
-          1-Click StreamElements Install
-        </a>`
-            : ''
-        }
-        ${
-          item.drive_zip_url
-            ? `<a class="btn btn-outline btn-lg" href="${esc(item.drive_zip_url)}" target="_blank" rel="noopener noreferrer">
-          Download Files (.ZIP)
-        </a>`
-            : `<a class="btn btn-outline btn-lg" href="#manual-install">
-          View Manual Setup Steps
-        </a>`
-        }
+      <div
+        id="setup-delivery-panel"
+        class="setup-delivery-panel"
+        data-setup-slug="${esc(item.slug)}"
+        data-setup-name="${esc(item.name)}"
+        data-has-se="${item.streamelements_share_url ? '1' : '0'}"
+        data-has-zip="${item.drive_zip_url || item.private_zip_storage ? '1' : '0'}"
+      >
+        <p class="setup-delivery-note" id="setup-delivery-msg">
+          Purchased on ${esc(site.brand_name)}? Sign in to unlock your 1-click StreamElements install link and downloadable files. Purchased on Etsy? Use the direct install link inside your Etsy Download PDF and follow the 3-step guide below.
+        </p>
+        <div class="setup-delivery-actions" id="setup-delivery-actions">
+          <a class="btn btn-dark btn-lg" href="/login/?next=${encodeURIComponent(`/p/${item.slug}/setup/`)}">Sign In to Unlock Install Link</a>
+          <a class="btn btn-outline btn-lg" href="/profile/?tab=library">View My Orders</a>
+          <a class="btn btn-soft btn-lg" href="#manual-install">Manual Setup Steps</a>
+        </div>
       </div>
       <span style="font-size:.82rem;color:var(--ink-soft)">Need a hand? Email <a href="mailto:${esc(site.support_email)}" style="text-decoration:underline">${esc(site.support_email)}</a> and we'll help you get live quickly.</span>
     </section>

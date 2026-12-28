@@ -118,11 +118,13 @@
       };
 
       const params = new URLSearchParams(location.search);
+      const rawNext = params.get('next') || '';
+      const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.includes('\\') ? rawNext : '';
       if (params.get('error')) showMsg(`Sign-in error: ${params.get('error').replace(/_/g, ' ')}`, true);
 
       fetch('/api/auth/me').then((r) => r.json()).then((d) => {
         if (d.authenticated && d.user) {
-          location.replace(d.user.roles.includes('admin') || d.user.roles.includes('superadmin') ? '/admin/' : '/profile/');
+          location.replace(safeNext || (d.user.roles.includes('admin') || d.user.roles.includes('superadmin') ? '/admin/' : '/profile/'));
         }
       }).catch(() => {});
 
@@ -151,7 +153,7 @@
         const data = await res.json();
         if (!res.ok) return showMsg(data.error || 'Sign-in failed', true);
         const isAdmin = data.user.roles.includes('admin') || data.user.roles.includes('superadmin');
-        location.href = isAdmin ? '/admin/' : '/profile/';
+        location.href = safeNext || (isAdmin ? '/admin/' : '/profile/');
       };
 
       regForm.onsubmit = async (e) => {
@@ -170,7 +172,7 @@
         });
         const data = await res.json();
         if (!res.ok) return showMsg(data.error || 'Registration failed', true);
-        location.href = '/profile/';
+        location.href = safeNext || '/profile/';
       };
 
       forgotForm.onsubmit = async (e) => {

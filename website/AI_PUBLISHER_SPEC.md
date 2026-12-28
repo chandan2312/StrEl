@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.8` (Mandatory Legal/Info Pages + Footer Menu, Add-on Quick View Popup & Clean Product Pages)
+> **Version:** `2.9` (Gated Post-Purchase SE/ZIP Delivery, Upgraded Orders & Library UI & Toggleable Product-Page WIP Notice)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -75,8 +75,8 @@ Streamochi automatically generates:
 | `etsy_url` | `string` | Real Etsy listing URL *(never send `PLACEHOLDER` URLs!)* |
 | `gumroad_url` | `string` | Optional external checkout backup URL |
 | `india_upi_url` | `string` | Optional external UPI checkout URL |
-| `streamelements_share_url` | `string` | 1-click StreamElements duplicate/share overlay URL (shown on `/p/<slug>/setup/`) |
-| `drive_zip_url` | `string` | Optional backup `.ZIP` URL (shown on `/p/<slug>/setup/`) |
+| `streamelements_share_url` | `string` | 1-click StreamElements duplicate/share overlay URL (**gated** — stripped from public `/api/products*` & public `/p/<slug>/setup/`, unlocked strictly for verified buyers inside `/profile/` Orders & Library, `/api/billing/me`, `/api/billing/downloads/:slug`, and signed-in `/p/<slug>/setup/`) |
+| `drive_zip_url` | `string` | Optional backup `.ZIP` URL (**gated** strictly for verified buyers alongside `buyer_zip`) |
 | `dodo_product_id` | `string` | Optional Dodo Payments `pdt_...` ID. **If omitted and `DODO_PAYMENTS_API_KEY` is configured**, Streamochi auto-creates the product inside Dodo (`POST /products`) and saves its `pdt_...` ID! Pass `"auto_create_dodo": false` to skip. |
 | `dodo_addon_product_id` | `string` | Optional discounted Dodo `pdt_...` ID when purchased as an `#addons` bundle item |
 | `taxonomy` | `object` | Optional `{ themes: [], sub_tags: [], hidden_tags: [] }` (auto-inferred when omitted) |
@@ -177,6 +177,8 @@ curl -X POST https://streamochi.com/api/publish-product \
 7. **Never Upload Raw Widget Source for Public Preview (IP Protection):** Do **not** send real StreamElements `html`/`css`/`js`/`fields`/`data` files for public simulation. Keep full widget source strictly inside **`buyer_zip`**, and showcase listings via **10 slides**, **`promo_video` (pos 2)**, and **`promo_video_2` (pos 5)** inside the top product carousel.
 8. **FAQ Deduplication:** If `seo.description_markdown` includes a `FREQUENTLY ASKED QUESTIONS (FAQ)` section with `Q:` / `A:` pairs, Streamochi automatically extracts them out of `Details & what's included` (`#features`) and merges them cleanly into the single `#faq` accordion and `FAQPage` JSON-LD so questions never appear twice.
 9. **Quick View Readiness:** Every product linked inside `#addons` opens instantaneously in the responsive Quick View popup (desktop 2-column modal / mobile bottom sheet) and hydrates from `GET /api/products/:slug`. Supplying concise `subtitle`, `seo.meta_description`, `seo.highlights[]` (up to 6 shown), `seo.summary_bullets[]` (up to 6 shown), and high-res `slides[]` ensures high add-on conversion rates.
+10. **Gated Buyer Delivery (Zero Public Leaks):** Public `GET /api/products` and `GET /api/products/:slug` intentionally omit `streamelements_share_url` and `drive_zip_url` (returning `has_se_install` and `has_backup_zip` booleans instead). Always supply `streamelements_share_url` and/or private `buyer_zip` when publishing so buyers see side-by-side **1-Click SE Install** + **Download .ZIP** + **Setup Hub** buttons inside `/profile/` → **Orders & Library** and unlocked `/p/<slug>/setup/`.
+11. **Temporary Storefront Notice Toggle:** Set `store_notice.enabled` to `false` in `site.config.json` to remove the floating top Work-in-Progress banner across all product pages when checkout goes live.
 
 ---
 
@@ -203,6 +205,7 @@ Every successful `POST /api/publish-product` response automatically includes (an
 ---
 
 ## 9. Changelog
+- **v2.9 (2026-12-29):** Locked down paid delivery links — stripped `streamelements_share_url` & `drive_zip_url` from public `/api/products*` (exposing safe `has_se_install` & `has_backup_zip` booleans) and public `/p/<slug>/setup/` HTML (progressively unlocked via `/api/billing/downloads/:slug` for verified buyers); enriched `GET /api/billing/me` with `owned_items[]` and per-item delivery links strictly on `paid` orders; upgraded `/profile/` **Orders & Library** with thumbnails, names, side-by-side `1-Click SE Install` + `Download .ZIP` + `Setup Hub` buttons, and `?checkout=success` auto-tab focus; added safe `?next=` return redirects on `/login/`; added toggleable sticky floating Work-in-Progress alert banner (`site.config.json` `store_notice`) at the top of all product pages.
 - **v2.8 (2026-12-28):** Added 6 mandatory info & legal pages (`/about/`, `/faq/` with `FAQPage` JSON-LD, `/shipping/` Digital Delivery, `/dmca/`, `/cookies/`, `/disclaimer/`) alongside existing `/privacy/`, `/terms/`, `/refunds/`, `/license/`, `/contact/`; rebuilt the footer into a structured 4-column responsive menu linking every category, help, and legal page; added all new routes to `/sitemap.xml` & live SSR; upgraded `#addons` `View details` into a responsive native `<dialog closedby="any">` **Add-on Quick View popup** (desktop 2-column modal + mobile bottom sheet, mini slide gallery, `GET /api/products/:slug` live hydration with cache & XSS-safe DOM rendering, and two-way bundle checkbox sync).
 - **v2.7 (2026-12-28):** Removed Interactive Studio / mockup simulator completely (`scripts/lib/simulator.mjs`, `demo.html` route, `demo_html`/`demo_url` API fields, `#live-preview`, `#simulator-dialog`, Setup Hub iframe), removed the duplicate bottom `#gallery`/`#videos` section from product pages (keeping the unified top `#hero-carousel` with slides + videos at pos 2 & 5), and added `splitDescriptionAndFaqs()` so FAQs inside `seo.description_markdown` render once in `#faq` (matching `FAQPage` JSON-LD) instead of doubling inside `Details & what's included`.
 - **v2.6 (2026-12-28):** Removed the raw StreamElements widget runtime runner (`scripts/lib/seWidgetRuntime.mjs`, `/api/simulator/:slug/runtime`, `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` upload parts, and `has_se_widget`/`se_field_count`/`se_groups` schema fields) so real widget source code never leaves the server.

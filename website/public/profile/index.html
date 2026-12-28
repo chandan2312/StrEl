@@ -59,7 +59,7 @@
       <button type="button" role="tab" class="tab-btn" aria-selected="true" data-tab="tab-general">Profile &amp; Channel</button>
       <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-methods">Login Methods</button>
       <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-security">Security &amp; Devices</button>
-      <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-library">Wishlist &amp; Owned</button>
+      <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-library">Orders &amp; Library</button>
     </div>
 
     <section class="pf-card" id="tab-general">
@@ -114,13 +114,14 @@
 
     <section class="pf-card" id="tab-library" hidden>
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-        <h2 style="font-size:1.25rem">Purchases, Downloads &amp; Wishlist</h2>
+        <h2 style="font-size:1.25rem">Orders, Installs &amp; Wishlist</h2>
         <button type="button" class="btn btn-outline btn-sm" id="portal-btn" hidden>Manage Billing Portal</button>
       </div>
+      <div id="checkout-success-banner" class="alert" hidden></div>
       <div id="sub-box" class="item-row" hidden></div>
-      <div id="library-content" style="display:flex;flex-direction:column;gap:10px"></div>
-      <h3 style="font-size:1rem;margin-top:6px">Order History</h3>
-      <div id="orders-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="library-content" style="display:flex;flex-direction:column;gap:12px"></div>
+      <h3 style="font-size:1.05rem;margin-top:8px">Order History</h3>
+      <div id="orders-list" style="display:flex;flex-direction:column;gap:10px"></div>
     </section>
   </main>
 
@@ -246,117 +247,229 @@
           sBox.appendChild(row);
         });
 
-        // Wishlist & Owned + live billing orders / subscription / signed downloads
-        const lBox = document.getElementById('library-content');
-        lBox.replaceChildren();
-        const mkSec = (title, slugs, allowDownload = false) => {
-          const h = document.createElement('h3');
-          h.style.fontSize = '1rem';
-          h.textContent = `${title} (${slugs.length})`;
-          lBox.appendChild(h);
-          if (!slugs.length) {
-            const p = document.createElement('p');
-            p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
-            p.textContent = 'None saved yet.';
-            lBox.appendChild(p);
-          } else {
-            slugs.forEach((slug) => {
-              const r = document.createElement('div');
-              r.className = 'item-row';
-              const a = document.createElement('a');
-              a.href = `/p/${slug}/`;
-              a.style.fontWeight = '700';
-              a.textContent = slug;
-              const acts = document.createElement('div');
-              acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
-              if (allowDownload) {
-                const dlBtn = document.createElement('button');
-                dlBtn.type = 'button';
-                dlBtn.className = 'btn btn-strawberry btn-sm';
-                dlBtn.textContent = 'Get Files';
-                dlBtn.onclick = async () => {
-                  const dr = await fetch(`/api/billing/downloads/${encodeURIComponent(slug)}`);
-                  const dd = await dr.json();
-                  if (!dr.ok) return showMsg(dd.error || 'Download unavailable', true);
-                  if (dd.download_url) window.location.href = dd.download_url;
-                  else if (dd.streamelements_share_url) window.open(dd.streamelements_share_url, '_blank', 'noopener,noreferrer');
-                  else window.location.href = dd.setup_url;
-                };
-                acts.appendChild(dlBtn);
-              }
-              const s = document.createElement('a');
-              s.href = `/p/${slug}/setup/`;
-              s.className = 'btn btn-outline btn-sm';
-              s.textContent = 'Setup Hub';
-              acts.appendChild(s);
-              r.append(a, acts);
-              lBox.appendChild(r);
-            });
+      const urlParams = new URLSearchParams(location.search);
+      const activateTab = (tabId) => {
+        const targetBtn = document.querySelector(`[data-tab="${tabId}"]`);
+        if (!targetBtn) return;
+        document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === targetBtn ? 'true' : 'false'));
+        ['tab-general', 'tab-methods', 'tab-security', 'tab-library'].forEach((id) => {
+          document.getElementById(id).hidden = id !== tabId;
+        });
+      };
+      if (
+        urlParams.get('tab') === 'library' ||
+        urlParams.get('tab') === 'orders' ||
+        urlParams.get('checkout') === 'success' ||
+        urlParams.get('order')
+      ) {
+        activateTab('tab-library');
+      }
+      if (urlParams.get('checkout') === 'success') {
+        const bnr = document.getElementById('checkout-success-banner');
+        const ordRef = urlParams.get('order');
+        bnr.textContent = ordRef
+          ? `Thank you for your order (${ordRef})! Your 1-click StreamElements install links and downloads appear below once confirmed.`
+          : 'Thank you for your purchase! Your 1-click StreamElements install links and downloads appear below.';
+        bnr.hidden = false;
+      }
+
+      const safeHref = (raw) => {
+        if (!raw) return '';
+        const t = String(raw).trim();
+        if (t.startsWith('/') || t.startsWith('#')) return t;
+        try {
+          const u = new URL(t, location.href);
+          return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : '';
+        } catch {
+          return '';
+        }
+      };
+
+      const buildDeliveryBtns = (item) => {
+        const acts = document.createElement('div');
+        acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+        const mkA = (href, txt, cls, external = false) => {
+          const a = document.createElement('a');
+          a.href = href;
+          a.className = cls;
+          a.textContent = txt;
+          if (external) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
           }
+          return a;
         };
-        mkSec('Owned Products', u.owned_product_slugs || [], true);
-        mkSec('Wishlist', u.wishlist_slugs || [], false);
+        const seUrl = safeHref(item.streamelements_share_url);
+        const dlUrl = item.has_private_zip ? safeHref(item.download_url) : '';
+        const driveUrl = safeHref(item.drive_zip_url);
+        if (seUrl) acts.appendChild(mkA(seUrl, '1-Click SE Install', 'btn btn-dark btn-sm', true));
+        if (dlUrl) acts.appendChild(mkA(dlUrl, 'Download .ZIP', 'btn btn-strawberry btn-sm', false));
+        if (driveUrl) acts.appendChild(mkA(driveUrl, dlUrl ? 'Backup .ZIP' : 'Download .ZIP', 'btn btn-outline btn-sm', true));
+        acts.appendChild(mkA(safeHref(item.setup_url) || `/p/${item.slug}/setup/`, 'Setup Hub', 'btn btn-outline btn-sm', false));
+        return acts;
+      };
 
-        fetch('/api/billing/me').then(async (br) => {
-          if (!br.ok) return;
-          const bd = await br.json();
-          const portalBtn = document.getElementById('portal-btn');
-          portalBtn.hidden = !bd.can_open_portal;
-          portalBtn.onclick = async () => {
-            const pr = await fetch('/api/billing/portal', { method: 'POST' });
-            const pd = await pr.json();
-            if (pr.ok && pd.url) window.location.href = pd.url;
-            else showMsg(pd.error || 'Unable to open billing portal', true);
-          };
+      const renderOwnedAndWishlist = (lBox, ownedItems, wishlistSlugs) => {
+        lBox.replaceChildren();
+        const oh = document.createElement('h3');
+        oh.style.fontSize = '1.05rem';
+        oh.textContent = `Owned Products (${ownedItems.length})`;
+        lBox.appendChild(oh);
+        if (!ownedItems.length) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'No purchased products unlocked yet.';
+          lBox.appendChild(p);
+        } else {
+          ownedItems.forEach((it) => {
+            const r = document.createElement('div');
+            r.className = 'item-row';
+            r.style.cssText = 'flex-wrap:wrap;align-items:center';
+            const left = document.createElement('div');
+            left.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px';
+            if (it.image_url && safeHref(it.image_url)) {
+              const im = document.createElement('img');
+              im.src = safeHref(it.image_url);
+              im.alt = '';
+              im.style.cssText = 'width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex-shrink:0';
+              left.appendChild(im);
+            }
+            const meta = document.createElement('div');
+            const a = document.createElement('a');
+            a.href = `/p/${it.slug}/`;
+            a.style.fontWeight = '700';
+            a.textContent = it.name || it.slug;
+            meta.appendChild(a);
+            if (!it.streamelements_share_url && !it.download_url && !it.drive_zip_url) {
+              const note = document.createElement('div');
+              note.style.cssText = 'font-size:.76rem;color:var(--ink-soft)';
+              note.textContent = 'See Setup Hub for install steps';
+              meta.appendChild(note);
+            }
+            left.appendChild(meta);
+            r.append(left, buildDeliveryBtns(it));
+            lBox.appendChild(r);
+          });
+        }
 
-          const subBox = document.getElementById('sub-box');
-          subBox.replaceChildren();
-          if (bd.subscription) {
-            subBox.hidden = false;
+        const wh = document.createElement('h3');
+        wh.style.cssText = 'font-size:1.05rem;margin-top:8px';
+        wh.textContent = `Wishlist (${wishlistSlugs.length})`;
+        lBox.appendChild(wh);
+        if (!wishlistSlugs.length) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'None saved yet.';
+          lBox.appendChild(p);
+        } else {
+          wishlistSlugs.forEach((slug) => {
+            const r = document.createElement('div');
+            r.className = 'item-row';
+            const a = document.createElement('a');
+            a.href = `/p/${slug}/`;
+            a.style.fontWeight = '700';
+            a.textContent = slug;
+            const view = document.createElement('a');
+            view.href = `/p/${slug}/`;
+            view.className = 'btn btn-outline btn-sm';
+            view.textContent = 'View Product';
+            r.append(a, view);
+            lBox.appendChild(r);
+          });
+        }
+      };
+
+      const lBox = document.getElementById('library-content');
+      renderOwnedAndWishlist(
+        lBox,
+        (u.owned_product_slugs || []).map((slug) => ({ slug, name: slug, setup_url: `/p/${slug}/setup/` })),
+        u.wishlist_slugs || [],
+      );
+
+      fetch('/api/billing/me').then(async (br) => {
+        if (!br.ok) return;
+        const bd = await br.json();
+        const richOwned = Array.isArray(bd.owned_items)
+          ? bd.owned_items
+          : (bd.owned_product_slugs || []).map((slug) => ({ slug, name: slug, setup_url: `/p/${slug}/setup/` }));
+        renderOwnedAndWishlist(lBox, richOwned, u.wishlist_slugs || []);
+
+        const portalBtn = document.getElementById('portal-btn');
+        portalBtn.hidden = !bd.can_open_portal;
+        portalBtn.onclick = async () => {
+          const pr = await fetch('/api/billing/portal', { method: 'POST' });
+          const pd = await pr.json();
+          if (pr.ok && pd.url) window.location.href = pd.url;
+          else showMsg(pd.error || 'Unable to open billing portal', true);
+        };
+
+        const subBox = document.getElementById('sub-box');
+        subBox.replaceChildren();
+        if (bd.subscription) {
+          subBox.hidden = false;
+          const left = document.createElement('div');
+          const st = document.createElement('strong');
+          st.textContent = bd.subscription.plan_name || 'Streamochi Club';
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+          meta.textContent = bd.subscription.current_period_end
+            ? `Next renewal / end: ${new Date(bd.subscription.current_period_end).toLocaleDateString()}`
+            : 'Membership status synced via Dodo Payments';
+          left.append(st, meta);
+          const chip = document.createElement('span');
+          chip.className = 'chip ' + (bd.subscription.is_active ? 'mint' : 'berry');
+          chip.textContent = bd.subscription.status;
+          subBox.append(left, chip);
+        } else {
+          subBox.hidden = true;
+        }
+
+        const oBox = document.getElementById('orders-list');
+        oBox.replaceChildren();
+        const ords = bd.orders || [];
+        if (!ords.length) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'No orders placed yet.';
+          oBox.appendChild(p);
+        } else {
+          ords.forEach((o) => {
+            const card = document.createElement('div');
+            card.style.cssText = 'display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-size:.86rem';
+            if (urlParams.get('order') && urlParams.get('order') === o.order_ref) {
+              card.style.borderColor = '#3DA672';
+            }
+            const head = document.createElement('div');
+            head.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px';
             const left = document.createElement('div');
             const st = document.createElement('strong');
-            st.textContent = bd.subscription.plan_name || 'Streamochi Club';
-            const meta = document.createElement('div');
-            meta.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
-            meta.textContent = bd.subscription.current_period_end
-              ? `Next renewal / end: ${new Date(bd.subscription.current_period_end).toLocaleDateString()}`
-              : 'Membership status synced via Dodo Payments';
-            left.append(st, meta);
+            st.textContent = `${o.order_ref} · $${Number(o.total_usd || 0).toFixed(2)} ${o.currency || 'USD'}`;
+            const sub = document.createElement('div');
+            sub.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+            sub.textContent = `${new Date(o.created_at).toLocaleDateString()}${Number(o.discount_usd || 0) > 0 ? ` · Saved $${Number(o.discount_usd).toFixed(2)}` : ''}`;
+            left.append(st, sub);
             const chip = document.createElement('span');
-            chip.className = 'chip ' + (bd.subscription.is_active ? 'mint' : 'berry');
-            chip.textContent = bd.subscription.status;
-            subBox.append(left, chip);
-          } else {
-            subBox.hidden = true;
-          }
+            chip.className = 'chip ' + (o.status === 'paid' ? 'mint' : o.status === 'refunded' || o.status === 'failed' ? 'berry' : '');
+            chip.textContent = o.status;
+            head.append(left, chip);
+            card.appendChild(head);
 
-          const oBox = document.getElementById('orders-list');
-          oBox.replaceChildren();
-          const ords = bd.orders || [];
-          if (!ords.length) {
-            const p = document.createElement('p');
-            p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
-            p.textContent = 'No Dodo Payments orders yet.';
-            oBox.appendChild(p);
-          } else {
-            ords.forEach((o) => {
-              const row = document.createElement('div');
-              row.className = 'item-row';
-              const left = document.createElement('div');
-              const st = document.createElement('strong');
-              st.textContent = `${o.order_ref} · $${Number(o.total_usd || 0).toFixed(2)} ${o.currency || 'USD'}`;
-              const sub = document.createElement('div');
-              sub.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
-              sub.textContent = `${(o.items || []).map((i) => i.name).join(', ')} · ${new Date(o.created_at).toLocaleDateString()}`;
-              left.append(st, sub);
-              const chip = document.createElement('span');
-              chip.className = 'chip ' + (o.status === 'paid' ? 'mint' : o.status === 'refunded' ? 'berry' : '');
-              chip.textContent = o.status;
-              row.append(left, chip);
-              oBox.appendChild(row);
+            (o.items || []).forEach((it) => {
+              const line = document.createElement('div');
+              line.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed var(--line)';
+              const nm = document.createElement('span');
+              nm.style.fontWeight = '600';
+              nm.textContent = `${it.name || it.slug}${it.is_addon ? ' (Add-on)' : ''}`;
+              line.appendChild(nm);
+              if (o.status === 'paid' && it.slug) {
+                line.appendChild(buildDeliveryBtns(it));
+              }
+              card.appendChild(line);
             });
-          }
-        }).catch(() => {});
+            oBox.appendChild(card);
+          });
+        }
+      }).catch(() => {});
       }
 
       async function load() {
