@@ -136,7 +136,7 @@ export function generatePublishKit(item, site = {}, domain = 'https://streamochi
       dimensions: '1000x1500',
       board_name: boardName,
       pin_title: `${item.name} — ${titleCase(primaryTheme)} ${catLabel} for Twitch & OBS`,
-      pin_description: `${shortDesc} Runs free on StreamElements with zero coding — test the live interactive preview!`,
+      pin_description: `${shortDesc} Runs free on StreamElements with zero coding — 1-click install ready!`,
       destination_url: `${pinDest}&utm_content=hook-hero`,
     },
     {
@@ -199,12 +199,12 @@ export function generatePublishKit(item, site = {}, domain = 'https://streamochi
     },
     pinterest_pins: pinterestPins,
     social_posts: {
-      x_post: `New drop on ${brand}: ${item.name} (${priceLabel})!\n\n${bullets[0] || shortDesc}\n\nTry the live preview right in your browser: ${productUrl}?utm_source=x&utm_medium=social\n\n${hashtags.slice(0, 4).join(' ')}`,
+      x_post: `New drop on ${brand}: ${item.name} (${priceLabel})!\n\n${bullets[0] || shortDesc}\n\nSee details & preview slides: ${productUrl}?utm_source=x&utm_medium=social\n\n${hashtags.slice(0, 4).join(' ')}`,
       tiktok_hook: `POV: Your stream just got a ${primaryTheme} upgrade with ${item.name} — runs free inside StreamElements with zero coding!`,
-      discord_announcement: `**New ${catLabel} Drop: ${item.name}** (${priceLabel})\n${shortDesc}\n• Live Preview & Details: ${productUrl}?utm_source=discord&utm_medium=community\n• Works on Twitch, YouTube Live & Kick (OBS / Streamlabs / TikTok LIVE / Meld)`,
+      discord_announcement: `**New ${catLabel} Drop: ${item.name}** (${priceLabel})\n${shortDesc}\n• Details & Slides: ${productUrl}?utm_source=discord&utm_medium=community\n• Works on Twitch, YouTube Live & Kick (OBS / Streamlabs / TikTok LIVE / Meld)`,
       hashtags,
     },
-    // Strictly Etsy-policy compliant: onboarding, live demo, 1-click install, support ONLY
+    // Strictly Etsy-policy compliant: onboarding, 1-click install, support ONLY
     buyer_pdf_card: {
       heading: `Welcome to ${brand}! Let's get ${item.name} live.`,
       setup_hub_url: `${setupUrl}?utm_source=etsy_pdf&utm_medium=pdf`,

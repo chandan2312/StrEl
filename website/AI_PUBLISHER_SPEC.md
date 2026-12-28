@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.6` (Source-Free Storefront: Removed Raw SE Widget Runner — Showcase via Slides, Dual Videos & Safe Mockup Simulator Only)
+> **Version:** `2.7` (Clean Product Pages: Removed Interactive Studio/Simulator, Duplicate Bottom Gallery & Auto-Deduped FAQs)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -58,7 +58,6 @@ Streamochi automatically generates:
   - `/<category>/`
   - `/p/<slug>/` (with JSON-LD `Product`, `ImageObject[]` licensable metadata, `VideoObject[]`, `FAQPage`, Rich Pin tags)
   - `/p/<slug>/setup/` (strictly Etsy-compliant buyer onboarding hub)
-  - `/p/<slug>/demo.html` (custom uploaded demo OR auto-built StreamElements Split Studio Simulator)
   - `/sitemap.xml`, `/image-sitemap.xml` & `/video-sitemap.xml` (all listed in `/robots.txt`)
   - `/feeds/google-merchant.xml` & `/feeds/pinterest-catalog.xml`
 
@@ -79,7 +78,6 @@ Streamochi automatically generates:
 | `drive_zip_url` | `string` | Optional backup `.ZIP` URL (shown on `/p/<slug>/setup/`) |
 | `dodo_product_id` | `string` | Optional Dodo Payments `pdt_...` ID. **If omitted and `DODO_PAYMENTS_API_KEY` is configured**, Streamochi auto-creates the product inside Dodo (`POST /products`) and saves its `pdt_...` ID! Pass `"auto_create_dodo": false` to skip. |
 | `dodo_addon_product_id` | `string` | Optional discounted Dodo `pdt_...` ID when purchased as an `#addons` bundle item |
-| `demo_available` | `boolean` | Default `true` (auto-generates StreamElements Split Studio Simulator when no custom `demo_html` uploaded) |
 | `taxonomy` | `object` | Optional `{ themes: [], sub_tags: [], hidden_tags: [] }` (auto-inferred when omitted) |
 | `theme` | `object` | Optional `{ primary, accent, soft, sky, dark }` hex palette |
 | `seo` | `object` | Optional `{ title, short_title, meta_description, tags[], highlights[], summary_bullets[], description_markdown }` |
@@ -100,7 +98,6 @@ Streamochi automatically generates:
 | `promo_video_poster` | `.jpg`, `.jpeg`, `.png`, `.webp` | Optional pre-built sharp poster for **Video 1** (stored straight to R2/disk with XMP injected in `<2ms` — avoids VPS `ffmpeg`). |
 | `promo_video_2` | `.mp4`, `.webm` | **Gallery Position 5 (index 4)** + hover preview + Video Showcase (`preview-2.<ext>`). Automatically probed (`ffprobe`) + XMP-tagged poster (`preview-2-poster.jpg`) only when `VPS_MEDIA_PROCESSING=1`. |
 | `promo_video_2_poster` | `.jpg`, `.jpeg`, `.png`, `.webp` | Optional pre-built sharp poster for **Video 2** (stored straight to R2/disk with XMP injected in `<2ms` — avoids VPS `ffmpeg`). |
-| `demo_html` | `.html`, `.htm` | Standalone live simulator served verbatim at `/p/<slug>/demo.html` (same-origin). |
 | `buyer_zip` | `.zip` | **Strictly private!** Stored in `R2_PRIVATE_BUCKET` (or `/private_assets/<slug>/bundle.zip`), never exposed in `/public` or `/dist`. Delivered only via signed expiring `/api/download/:slug?token=...` links. |
 
 ---
@@ -116,7 +113,6 @@ curl -X POST https://streamochi.com/api/publish-product \
   -F "slides[]=@./03-obs-scene.jpg" \
   -F "promo_video=@./video-01.mp4" \
   -F "promo_video_2=@./video-02.mp4" \
-  -F "demo_html=@./simulator.html" \
   -F "buyer_zip=@./matcha-frog-pack.zip"
 ```
 
@@ -136,7 +132,6 @@ curl -X POST https://streamochi.com/api/publish-product \
   "storage": "local",
   "product_url": "https://streamochi.com/p/matcha-frog/",
   "setup_url": "https://streamochi.com/p/matcha-frog/setup",
-  "demo_url": "https://streamochi.com/p/matcha-frog/demo.html",
   "image_urls": [
     "https://streamochi.com/p/matcha-frog/images/matcha-frog-cozy-hero-streamelements.jpg"
   ],
@@ -178,7 +173,8 @@ curl -X POST https://streamochi.com/api/publish-product \
 4. **Video Slot Rules:** Always pass the main motion demo as `promo_video` (maps to **position 2**) and the secondary feature reel as `promo_video_2` (maps to **position 5**).
 5. **No Duplicate Uploads:** Use the same `slug` (or exact same `name`) when updating an existing listing — Streamochi updates cleanly without creating duplicates.
 6. **Before Pushing Real Media at Scale:** Enable Cloudflare R2 keys in `/var/www/streamochi/.env` so images/videos host off zero-egress R2 (`cdn.streamochi.com`) rather than VPS disk.
-7. **Never Upload Raw Widget Source for Public Preview (IP Protection):** Do **not** send real StreamElements `html`/`css`/`js`/`fields`/`data` files for public simulation (anything executed in a browser can be extracted via DevTools). Keep full widget source strictly inside **`buyer_zip`**, and showcase listings via **10 slides**, **`promo_video` (pos 2)**, **`promo_video_2` (pos 5)**, and Streamochi's built-in source-free mockup simulator.
+7. **Never Upload Raw Widget Source for Public Preview (IP Protection):** Do **not** send real StreamElements `html`/`css`/`js`/`fields`/`data` files for public simulation. Keep full widget source strictly inside **`buyer_zip`**, and showcase listings via **10 slides**, **`promo_video` (pos 2)**, and **`promo_video_2` (pos 5)** inside the top product carousel.
+8. **FAQ Deduplication:** If `seo.description_markdown` includes a `FREQUENTLY ASKED QUESTIONS (FAQ)` section with `Q:` / `A:` pairs, Streamochi automatically extracts them out of `Details & what's included` (`#features`) and merges them cleanly into the single `#faq` accordion and `FAQPage` JSON-LD so questions never appear twice.
 
 ---
 
@@ -205,7 +201,8 @@ Every successful `POST /api/publish-product` response automatically includes (an
 ---
 
 ## 9. Changelog
-- **v2.6 (2026-12-28):** Removed the raw StreamElements widget runtime runner (`scripts/lib/seWidgetRuntime.mjs`, `/api/simulator/:slug/runtime`, `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` upload parts, and `has_se_widget`/`se_field_count`/`se_groups` schema fields) so real widget source code never leaves the server. Kept the safe, source-free mockup simulator (`simulator.mjs`) with **1-tap Fullscreen Mobile Split Mode** (`Compact` / `Full 16:9` + search filter + `overscroll-behavior: contain` modal scroll lock).
+- **v2.7 (2026-12-28):** Removed Interactive Studio / mockup simulator completely (`scripts/lib/simulator.mjs`, `demo.html` route, `demo_html`/`demo_url` API fields, `#live-preview`, `#simulator-dialog`, Setup Hub iframe), removed the duplicate bottom `#gallery`/`#videos` section from product pages (keeping the unified top `#hero-carousel` with slides + videos at pos 2 & 5), and added `splitDescriptionAndFaqs()` so FAQs inside `seo.description_markdown` render once in `#faq` (matching `FAQPage` JSON-LD) instead of doubling inside `Details & what's included`.
+- **v2.6 (2026-12-28):** Removed the raw StreamElements widget runtime runner (`scripts/lib/seWidgetRuntime.mjs`, `/api/simulator/:slug/runtime`, `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` upload parts, and `has_se_widget`/`se_field_count`/`se_groups` schema fields) so real widget source code never leaves the server.
 - **v2.4 (2026-12-28):** Offloaded heavy media processing off the 2-core VPS: added Cloudflare Image Transformations edge `srcset` (`CF_IMAGE_TRANSFORMS=1`, `metadata=copyright,format=auto`), `VPS_MEDIA_PROCESSING=0` default in R2 mode, non-blocking `nice -n 19 ionice -c3` + `-threads 1` + serial queue fallback, pre-built `promo_video_poster` / `promo_video_2_poster` uploads + `promo_video_duration_ms`/`width`/`height` fields, and `media_processing` field in `/api/health` & publish responses.
 - **v2.3 (2026-12-28):** Added `scripts/lib/mediaSeo.mjs` + `scripts/lib/media_process.py`: pure-Node JPEG/PNG/WebP dimension detection, Adobe XMP/IPTC APP1 auto-embedding on uploaded JPEGs, automatic `480w`/`960w`/`1600w` WebP `srcset` variant generation (cards, hero carousel, gallery, `120px` thumbs, `ImageObject.thumbnailUrl`), `ffprobe`/`ffmpeg` exact video duration + resolution + XMP-tagged auto poster extraction for `promo_video` (pos 2) and `promo_video_2` (pos 5), official `/video-sitemap.xml` (listed in `/robots.txt`), and enriched `VideoObject`/`ImageObject` JSON-LD across Home, Category, and Product pages.
 - **v2.2 (2026-12-28):** Added `automation.mjs` (`publish_kit` with 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template), `GET /api/products/:slug/kit`, `GET /api/admin/audit-content`, real per-URL `<lastmod>` in `/sitemap.xml`, `IndexNow` auto-ping + `/<INDEXNOW_KEY>.txt`, opt-in Dodo Payments auto-product creation (`POST /products`), and VPS `scripts/health-watch.sh` cron watchdog.

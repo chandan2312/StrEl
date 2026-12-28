@@ -4,7 +4,7 @@
  *    and propagates them cleanly across internal links & checkout CTAs.
  *  - Powers homepage category filter pills (instant client-side filtering + category page link).
  *  - Powers hero cover image <-> promo MP4 video toggle when promo_video exists.
- *  - Powers native <dialog closedby="any"> Live Preview & Lightbox modals (with Safari fallback).
+ *  - Powers native <dialog closedby="any"> Lightbox & Checkout modals (with Safari fallback).
  *  - Powers accessible manual install tabs on /p/<slug>/setup/.
  */
 (() => {
@@ -107,52 +107,13 @@
     });
   }
 
-  // Live Interactive Preview modal (declared before carousels so auto-advance checks dialog state safely)
-  const simDialog = document.getElementById('simulator-dialog');
-  const simFrame = document.getElementById('simulator-frame');
+  // Lightbox modal (declared before carousels so auto-advance checks dialog state safely)
   const lbDialog = document.getElementById('lightbox-dialog');
   const lbImg = document.getElementById('lightbox-img');
   const lbCap = document.getElementById('lightbox-cap');
-  enableLightDismissFallback(simDialog);
   enableLightDismissFallback(lbDialog);
 
-  // Hero Carousel Slides <-> Interactive Studio Overlay toggle
-  // On mobile (<=780px), route "Interactive Studio" directly to the sticky-canvas #live-preview section!
-  const heroModeBtns = document.querySelectorAll('[data-hero-mode]');
-  const heroDemo = document.getElementById('hero-demo-frame');
-  const heroTrack = document.getElementById('hero-track');
-  if (heroModeBtns.length > 0 && heroDemo) {
-    heroModeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-hero-mode');
-        if (mode === 'demo' && window.innerWidth <= 780) {
-          const target = document.getElementById('live-preview');
-          if (target) {
-            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-          }
-          return;
-        }
-        heroModeBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-        if (mode === 'demo') {
-          if (heroTrack) heroTrack.querySelectorAll('video').forEach((v) => v.pause());
-          heroDemo.hidden = false;
-          if (!heroDemo.getAttribute('src')) {
-            const dataSrc = heroDemo.getAttribute('data-src');
-            if (dataSrc) {
-              const u = new URL(dataSrc, window.location.href);
-              for (const [k, v] of Object.entries(utms)) u.searchParams.set(k, v);
-              heroDemo.setAttribute('src', u.toString());
-            }
-          }
-        } else {
-          heroDemo.hidden = true;
-        }
-      });
-    });
-  }
-
-  // Accessible Auto-Forwarding Scroll-Snap Carousels (Hero Carousel & Sliding Gallery Strip)
+  // Accessible Auto-Forwarding Scroll-Snap Carousels (Hero Carousel)
   // - Image slides auto-advance every 4.5s
   // - Video slides (pos 2 & pos 5) hold until video 'ended' (or real video.duration, defaulting to 15s!)
   const reducedMotion = () =>
@@ -183,9 +144,6 @@
     let hoverPaused = false;
     let videoEndHandler = null;
     let activeVideo = null;
-
-    const isDemoOverlayOpen = () =>
-      Boolean(root.id === 'hero-carousel' && heroDemo && !heroDemo.hidden);
 
     const getSlideDuration = (slide) => {
       const kind = slide.getAttribute('data-slide-kind') || 'image';
@@ -225,10 +183,10 @@
 
     const scheduleAuto = () => {
       clearAuto();
-      if (!wantsAuto || userPaused || hoverPaused || document.hidden || reducedMotion() || isDemoOverlayOpen()) {
+      if (!wantsAuto || userPaused || hoverPaused || document.hidden || reducedMotion()) {
         return;
       }
-      if ((simDialog && simDialog.open) || (lbDialog && lbDialog.open)) return;
+      if (lbDialog && lbDialog.open) return;
 
       const slide = slides[currentIdx];
       if (!slide) return;
@@ -397,51 +355,6 @@
   }
 
   document.querySelectorAll('[data-carousel]').forEach(initCarousel);
-
-  // Smooth scroll to inline live preview section
-  const inlineFrame = document.getElementById('inline-demo-frame');
-  document.querySelectorAll('[data-scroll-preview]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      const target = document.getElementById('live-preview');
-      if (!target) return;
-      e.preventDefault();
-      if (inlineFrame && inlineFrame.loading === 'lazy') {
-        inlineFrame.loading = 'eager';
-      }
-      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    });
-  });
-
-  // Reset inline preview iframe in-place
-  document.querySelectorAll('[data-reload-preview]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!inlineFrame) return;
-      const current = inlineFrame.getAttribute('src');
-      if (current) inlineFrame.setAttribute('src', current);
-    });
-  });
-
-  // Live Interactive Preview modal handlers
-  document.querySelectorAll('[data-open-sim]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const src = btn.getAttribute('data-open-sim');
-      if (!simDialog || !simFrame || !src) return;
-      const u = new URL(src, window.location.href);
-      for (const [k, v] of Object.entries(utms)) {
-        u.searchParams.set(k, v);
-      }
-      simFrame.setAttribute('src', u.toString());
-      simDialog.showModal();
-    });
-  });
-
-  if (simDialog) {
-    simDialog.addEventListener('close', () => {
-      if (simFrame) simFrame.removeAttribute('src');
-    });
-  }
 
   // Slide Lightbox modal handlers
   document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {

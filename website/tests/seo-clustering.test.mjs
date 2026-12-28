@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSite } from '../scripts/build.mjs';
+import { buildSite, buildProductPage, splitDescriptionAndFaqs, enrichCatalog } from '../scripts/build.mjs';
 import { computeVisualCluster } from '../scripts/lib/seo.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -130,6 +130,85 @@ test('Generated pages emit full SEO/Rich Pin tags, connected JSON-LD @graph, /li
     const pFeed = fs.readFileSync(path.join(tmp, 'dist', 'feeds', 'pinterest-catalog.xml'), 'utf8');
     assert.match(pFeed, /utm_source=pinterest&amp;utm_medium=catalog/);
     assert.match(pFeed, /<g:item_group_id>sm-cluster-/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('Product and setup pages omit Interactive Studio, duplicate gallery/videos, and deduplicate FAQs', () => {
+  const tmp = buildFullTempSite();
+  try {
+    const cloverHtml = fs.readFileSync(path.join(tmp, 'dist', 'p', 'clover', 'index.html'), 'utf8');
+    const setupHtml = fs.readFileSync(path.join(tmp, 'dist', 'p', 'clover', 'setup', 'index.html'), 'utf8');
+    const homeHtml = fs.readFileSync(path.join(tmp, 'dist', 'index.html'), 'utf8');
+    assert.equal(fs.existsSync(path.join(tmp, 'dist', 'p', 'clover', 'demo.html')), false);
+
+    for (const [label, html] of [
+      ['home', homeHtml],
+      ['product', cloverHtml],
+      ['setup', setupHtml],
+    ]) {
+      assert.equal(/Interactive Studio|id="live-preview"|id="simulator-dialog"|data-open-sim|data-scroll-preview|hero-demo-frame|demo\.html|Try Live|Live Demo/i.test(html), false, `Found removed simulator marker on ${label}`);
+    }
+    assert.equal(/id="gallery"|id="gallery-carousel"|class="video-showcase"/.test(cloverHtml), false);
+    assert.match(cloverHtml, /id="hero-carousel"/);
+
+    // Embedded FAQ section in description_markdown is extracted out of #features and merged once into #faq
+    const site = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'site.config.json'), 'utf8'));
+    const mdWithFaq = [
+      'A cozy neon widget description.',
+      '',
+      "WHAT'S INCLUDED",
+      '- 1-Click StreamElements install link',
+      '',
+      'FREQUENTLY ASKED QUESTIONS (FAQ)',
+      'Q: Do I need to edit HTML, CSS, or JavaScript to set this up?',
+      'A: No, every switch lives in the sidebar.',
+      '',
+      'Q: Can I hide the top Live Chat header?',
+      'A: Yes, it has an independent toggle.',
+      '',
+      'Q: Does it work with OBS Studio, Streamlabs, TikTok LIVE Studio, and Meld Studio?',
+      'A: Yes, via Browser Source.',
+    ].join('\n');
+    const split = splitDescriptionAndFaqs(mdWithFaq);
+    assert.equal(split.faqs.length, 3);
+    assert.equal(/FREQUENTLY ASKED QUESTIONS|Q:\s*Can I hide/i.test(split.description), false);
+    assert.equal(/WHAT'S INCLUDED/.test(split.description), true);
+
+    const enriched = enrichCatalog([
+      {
+        slug: 'faq-test-widget',
+        category: 'chat-widgets',
+        name: 'FAQ Test Widget',
+        subtitle: 'Neon Chat Box',
+        price_usd: 11.99,
+        seo: {
+          title: 'FAQ Test Widget | Streamochi',
+          meta_description: 'Test widget for FAQ dedupe.',
+          tags: ['chat widget'],
+          summary_bullets: ['Clean chat'],
+          description_markdown: mdWithFaq,
+        },
+        slides: [{ rank: 1, seo_filename: 'hero.jpg', pin_title: 'Hero', alt_text: 'Hero image' }],
+      },
+    ], site, { domain: 'https://streamochi.com' });
+
+    const rendered = buildProductPage(site, 'https://streamochi.com', enriched[0], enriched);
+    const featuresSection = rendered.match(/<section class="section" id="features">([\s\S]*?)<\/section>/)?.[1] || '';
+    const faqSection = rendered.match(/<section class="section" id="faq">([\s\S]*?)<\/section>/)?.[1] || '';
+
+    assert.equal(/FREQUENTLY ASKED QUESTIONS|Can I hide the top Live Chat header/i.test(featuresSection), false);
+    assert.equal(/WHAT&#39;S INCLUDED/.test(featuresSection), true);
+    assert.equal((faqSection.match(/Can I hide the top Live Chat header/g) || []).length, 1);
+    assert.equal((faqSection.match(/Do I need to edit HTML, CSS, or JavaScript/g) || []).length, 1);
+    assert.equal(/without coding\?/i.test(faqSection), false);
+    assert.equal(/Twitch, YouTube Live, and Kick\?/i.test(faqSection), false);
+
+    const ld = extractJsonLdBlocks(rendered);
+    const faqNode = ld[1]['@graph'].find((n) => n['@type'] === 'FAQPage');
+    const summaryCount = (faqSection.match(/<summary>/g) || []).length;
+    assert.equal(faqNode.mainEntity.length, summaryCount);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

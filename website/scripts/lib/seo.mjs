@@ -667,7 +667,7 @@ ${extraImgs.map((u) => `      <g:additional_image_link>${xmlEsc(u)}</g:additiona
       <g:custom_label_0>${xmlEsc(item.category)}</g:custom_label_0>
       <g:custom_label_1>${xmlEsc(cluster.primaryTheme)}</g:custom_label_1>
       <g:custom_label_2>${xmlEsc(tax.themes[1] || tax.sub_tags[0] || 'kawaii')}</g:custom_label_2>
-      <g:custom_label_3>${xmlEsc(item.hasDemo ? 'live-demo' : 'static')}</g:custom_label_3>
+      <g:custom_label_3>${xmlEsc(item.hasVideo ? 'video-preview' : 'image-showcase')}</g:custom_label_3>
     </item>`;
     })
     .join('\n');

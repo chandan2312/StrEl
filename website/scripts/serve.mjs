@@ -8,7 +8,6 @@
  *      Body: multipart/form-data
  *        - metadata (JSON string)
  *        - slides[] (1-10 JPEG/PNG/WebP files -> public/p/<slug>/images/<seo_filename>)
- *        - demo_html (optional HTML file -> public/p/<slug>/demo.html)
  *        - promo_video (optional MP4 file -> public/p/<slug>/preview.mp4)
  *        - buyer_zip (optional ZIP file -> private_assets/<slug>/bundle.zip, NEVER in /public or /dist)
  *  - GET /api/download/:slug?token=<exp>.<sig>
@@ -27,7 +26,6 @@ import {
   buildCategoryPage,
   buildProductPage,
   buildSetupPage,
-  buildDemoHtml,
   buildLicensePage,
   buildPrivacyPage,
   buildTermsPage,
@@ -397,8 +395,6 @@ export function createStreamMochiServer({
       })
       .sort((a, b) => a.rank - b.rank);
 
-    const localDemo = fs.existsSync(path.join(publicDir, 'p', raw.slug, 'demo.html'));
-    const hasDemo = localDemo || raw.demo_available !== false;
     const localVideo = fs.existsSync(path.join(publicDir, 'p', raw.slug, 'preview.mp4'))
       ? `${defaultMediaBase ? `${defaultMediaBase}/${r2Prefix}/${raw.slug}/preview.mp4` : `${domain}/p/${raw.slug}/preview.mp4`}`
       : '';
@@ -415,7 +411,6 @@ export function createStreamMochiServer({
       media_base_url: defaultMediaBase || null,
       product_url: `${domain}/p/${raw.slug}/`,
       setup_url: `${domain}/p/${raw.slug}/setup`,
-      demo_url: hasDemo ? `${domain}/p/${raw.slug}/demo.html` : null,
       video_url: videoUrl,
       image_urls: slides.map((s) => s.url),
       streamelements_share_url: raw.streamelements_share_url || '',
@@ -1045,7 +1040,6 @@ export function createStreamMochiServer({
         }
 
         const slideUploads = files.filter((f) => /^slides(\[\d*\])?$/.test(f.fieldName));
-        const demoUpload = files.find((f) => f.fieldName === 'demo_html');
         const videoUpload = files.find((f) => f.fieldName === 'promo_video' || f.fieldName === 'promo_video_1');
         const videoPosterUpload = files.find((f) => f.fieldName === 'promo_video_poster' || f.fieldName === 'promo_video_1_poster');
         const videoUpload2 = files.find((f) => f.fieldName === 'promo_video_2');
@@ -1205,13 +1199,6 @@ export function createStreamMochiServer({
               variants: savedVariants,
             };
           }
-        }
-
-        // Save optional standalone demo_html (always served same-origin from site)
-        if (demoUpload) {
-          sanitizeFilename(demoUpload.filename, new Set(['.html', '.htm']), 'demo_html');
-          const dest = assertInsideDir(prodPubDir, path.join(prodPubDir, 'demo.html'));
-          fs.writeFileSync(dest, demoUpload.data);
         }
 
         // Save optional promo_video (position 2) + prefer pre-built poster/metadata (zero VPS CPU)
@@ -1507,7 +1494,6 @@ export function createStreamMochiServer({
                   : 'none',
           product_url: publicView.product_url,
           setup_url: publicView.setup_url,
-          demo_url: publicView.demo_url,
           kit_url: `${domain}/api/products/${slug}/kit`,
           image_urls: publicView.image_urls,
           indexnow: indexNowResult,
@@ -1705,7 +1691,7 @@ export function createStreamMochiServer({
             return;
           }
         }
-        const prodMatch = pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{0,63})(?:\/(setup|demo\.html))?\/?$/);
+        const prodMatch = pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{0,63})(?:\/(setup))?\/?$/);
         if (prodMatch) {
           const [, slug, subRoute] = prodMatch;
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
@@ -1716,19 +1702,6 @@ export function createStreamMochiServer({
           }
           if (subRoute === 'setup') {
             sendHtml(res, 200, buildSetupPage(site, domain, item, catalog));
-            return;
-          }
-          if (subRoute === 'demo.html') {
-            const customDemo = path.join(publicDir, 'p', slug, 'demo.html');
-            if (fs.existsSync(customDemo)) {
-              serveStaticFile(req, res, customDemo);
-              return;
-            }
-            if (!item.hasDemo) {
-              sendHtml(res, 404, build404(site, domain));
-              return;
-            }
-            sendHtml(res, 200, buildDemoHtml(item));
             return;
           }
           sendHtml(res, 200, buildProductPage(site, domain, item, catalog));

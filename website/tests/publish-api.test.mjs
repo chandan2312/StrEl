@@ -143,9 +143,8 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     });
     assert.equal(res.status, 400);
 
-    // 6. Valid full multipart publish with binary JPEG, custom demo_html, promo_video MP4, and private buyer_zip
+    // 6. Valid full multipart publish with binary JPEG, promo_video MP4, and private buyer_zip
     const fakeJpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
-    const fakeDemo = Buffer.from('<!doctype html><title>Custom Village Demo</title><body>CUSTOM-DEMO-OK</body>');
     const fakeMp4 = Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32, 0x00, 0x00, 0x00, 0x00]);
     const fakeZip = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x08, 0x00, 0xaa, 0xbb, 0xcc, 0xdd]);
 
@@ -176,7 +175,6 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     const payload = buildMultipart([
       { name: 'metadata', value: JSON.stringify(metadata) },
       { name: 'slides[]', filename: 'upload-hero.jpg', contentType: 'image/jpeg', value: fakeJpg },
-      { name: 'demo_html', filename: 'demo.html', contentType: 'text/html', value: fakeDemo },
       { name: 'promo_video', filename: 'preview.mp4', contentType: 'video/mp4', value: fakeMp4 },
       { name: 'buyer_zip', filename: 'yuzu-pack.zip', contentType: 'application/zip', value: fakeZip },
     ]);
@@ -193,7 +191,7 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     assert.equal(json.category, 'stream-villages');
     assert.equal(json.product_url, `${domain}/p/${slug}/`);
     assert.equal(json.setup_url, `${domain}/p/${slug}/setup`);
-    assert.equal(json.demo_url, `${domain}/p/${slug}/demo.html`);
+    assert.equal('demo_url' in json, false);
     assert.deepEqual(json.image_urls, [`${domain}/p/${slug}/images/${slideName}`]);
 
     // 7. Verify uploaded binary image preserved JPEG payload and auto-embedded XMP/IPTC ownership metadata
@@ -205,10 +203,9 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     assert.equal(savedImg.toString('utf8').includes(`${domain}/license/`), true);
     assert.deepEqual(savedImg.subarray(savedImg.length - (fakeJpg.length - 2)), fakeJpg.subarray(2));
 
-    // 8. Verify custom demo_html was preserved verbatim
+    // 8. Verify removed demo.html route returns 404
     const demoRes = await fetch(`${baseUrl}/p/${slug}/demo.html`);
-    assert.equal(demoRes.status, 200);
-    assert.match(await demoRes.text(), /CUSTOM-DEMO-OK/);
+    assert.equal(demoRes.status, 404);
 
     // 9. Verify promo video supports HTTP Range 206
     const vidRes = await fetch(`${baseUrl}/p/${slug}/preview.mp4`, { headers: { Range: 'bytes=0-7' } });

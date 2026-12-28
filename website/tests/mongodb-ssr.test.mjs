@@ -103,12 +103,12 @@ test('Zero-rebuild live SSR mode serves publish, add-ons update, sitemaps, and d
     assert.equal(fs.existsSync(path.join(tmp, 'dist')), false);
     assert.equal(fs.existsSync(path.join(tmp, 'catalog', 'sakura-fox.json')), false);
 
-    // 3. Immediately live on /, /stream-pets/, /p/sakura-fox/, /p/sakura-fox/setup, /p/sakura-fox/demo.html, sitemap & image-sitemap!
+    // 3. Immediately live on /, /stream-pets/, /p/sakura-fox/, /p/sakura-fox/setup, sitemap & image-sitemap (and /demo.html is 404)!
     assert.match(await (await fetch(`${base}/`)).text(), /Sakura Fox/);
     assert.match(await (await fetch(`${base}/stream-pets/`)).text(), /Sakura Fox/);
     assert.match(await (await fetch(`${base}/p/sakura-fox/`)).text(), /\$15\.99 USD/);
     assert.match(await (await fetch(`${base}/p/sakura-fox/setup`)).text(), /Let's get Sakura Fox live/);
-    assert.match(await (await fetch(`${base}/p/sakura-fox/demo.html`)).text(), /StreamElements Settings Panel/);
+    assert.equal((await fetch(`${base}/p/sakura-fox/demo.html`)).status, 404);
     assert.match(await (await fetch(`${base}/sitemap.xml`)).text(), /\/p\/sakura-fox\//);
     assert.match(await (await fetch(`${base}/image-sitemap.xml`)).text(), /sakura-fox-hero\.jpg/);
 

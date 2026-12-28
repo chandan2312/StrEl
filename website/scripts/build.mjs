@@ -6,7 +6,6 @@
  *  - /<category>/index.html        Auto-generated SEO category landing pages
  *  - /p/<slug>/index.html          Generalized product page (JSON-LD Product + ImageObject[])
  *  - /p/<slug>/setup/index.html    Post-Purchase Setup Hub (strictly Etsy-policy compliant)
- *  - /p/<slug>/demo.html           Interactive live preview (preserves custom uploaded demo.html)
  *  - /p/<slug>/preview.mp4         Optional promo video (copied from public/p/<slug>/preview.mp4)
  *  - /sitemap.xml                  Home + categories + product + setup pages
  *  - /image-sitemap.xml            All keyword-named showcase slides for Google Images
@@ -18,7 +17,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDotEnv } from './lib/env.mjs';
-import { buildStudioSimulatorHtml } from './lib/simulator.mjs';
 import { resolveProductAddons } from './lib/addons.mjs';
 import {
   computeVisualCluster,
@@ -139,6 +137,94 @@ function renderSafeMarkdown(md) {
   return out.join('\n');
 }
 
+const FAQ_HEADING_RE =
+  /^(?:#{1,4}\s*|\*\*\s*)?(?:frequently\s+asked\s+questions(?:\s*\(faq\))?|faqs?|buyer\s+questions)(?:\s*:|\s*\*\*)?$/i;
+
+const FAQ_TOPIC_RULES = [
+  ['setup_code', /\b(edit html|html,\s*css|no-code|without coding|need to code)\b/i],
+  ['platforms', /\b(obs studio|streamlabs|tiktok live|meld studio|twitch.*youtube.*kick)\b/i],
+  ['subscription', /\b(monthly|subscription|hosting fees)\b/i],
+  ['performance', /\b(slow down|stream fps|performance|cpu)\b/i],
+  ['updates', /\b(future updates|free updates)\b/i],
+];
+
+function detectFaqTopic(question) {
+  for (const [topic, re] of FAQ_TOPIC_RULES) {
+    if (re.test(String(question || ''))) return topic;
+  }
+  return null;
+}
+
+/**
+ * Extracts any embedded FAQ section (e.g. `FREQUENTLY ASKED QUESTIONS (FAQ)` or `## FAQ`)
+ * out of `seo.description_markdown` so FAQs render once in `#faq` instead of doubling inside `#features`.
+ */
+export function splitDescriptionAndFaqs(md) {
+  const raw = String(md ?? '').replace(/\r\n/g, '\n');
+  if (!raw.trim()) return { description: '', faqs: [] };
+
+  const lines = raw.split('\n');
+  let faqStart = -1;
+  for (let i = 0; i < lines.length; i += 1) {
+    if (FAQ_HEADING_RE.test(lines[i].trim())) {
+      faqStart = i;
+      break;
+    }
+  }
+  if (faqStart === -1) return { description: raw.trim(), faqs: [] };
+
+  const beforeLines = lines.slice(0, faqStart);
+  const afterLines = [];
+  const faqLines = [];
+  let inFaq = true;
+
+  for (let i = faqStart + 1; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    const isNextSection =
+      faqLines.length > 0 &&
+      ((/^#{1,2}\s+\S/.test(trimmed) && !FAQ_HEADING_RE.test(trimmed)) ||
+        (/^[A-Z0-9][A-Z0-9 &/()-]{4,}$/.test(trimmed) && !/^Q\s*:|^A\s*:/.test(trimmed)));
+    if (inFaq && isNextSection) {
+      inFaq = false;
+    }
+    if (inFaq) faqLines.push(lines[i]);
+    else afterLines.push(lines[i]);
+  }
+
+  const parsedFaqs = [];
+  let current = null;
+  for (const line of faqLines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const qMatch = trimmed.match(/^(?:\*\*|###\s*)?Q\s*:\s*(?:\*\*)?\s*(.+)$/i);
+    if (qMatch) {
+      if (current && current.q && current.a) parsedFaqs.push(current);
+      current = { q: qMatch[1].replace(/\*\*$/g, '').trim(), a: '' };
+      continue;
+    }
+    const aMatch = trimmed.match(/^(?:\*\*)?A\s*:\s*(?:\*\*)?\s*(.+)$/i);
+    if (aMatch && current) {
+      const cleaned = aMatch[1].replace(/\*\*$/g, '').trim();
+      current.a = current.a ? `${current.a} ${cleaned}` : cleaned;
+      continue;
+    }
+    if (current) {
+      current.a = current.a ? `${current.a} ${trimmed}` : trimmed;
+    }
+  }
+  if (current && current.q && current.a) parsedFaqs.push(current);
+
+  if (parsedFaqs.length === 0) {
+    return { description: raw.trim(), faqs: [] };
+  }
+
+  const keptDescription = [...beforeLines, ...(afterLines.length ? ['', ...afterLines] : [])]
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { description: keptDescription, faqs: parsedFaqs };
+}
+
 function copyDirRecursive(src, dest, { skipMedia = false } = {}) {
   if (!fs.existsSync(src)) return;
   fs.mkdirSync(dest, { recursive: true });
@@ -216,7 +302,7 @@ function normalizeProduct(raw, site) {
         .filter((v) => v && typeof v.url === 'string' && safeHref(v.url, ''))
         .map((v, idx) => ({
           title: String(v.title || `${raw.name} Video ${idx + 1}`),
-          caption: String(v.caption || `${raw.name} live preview clip`),
+          caption: String(v.caption || `${raw.name} preview clip`),
           url: safeHref(v.url, ''),
           poster: safeHref(v.poster || '', ''),
           duration_ms: Number(v.duration_ms || 15000),
@@ -244,7 +330,6 @@ function normalizeProduct(raw, site) {
     promo_video_url: safeHref(raw.promo_video_url, ''),
     videos,
     theme: { primary, accent, soft, sky, dark, ink: dark },
-    demo_available: raw.demo_available !== false,
     seo: {
       title: String(seo.title || `${raw.name} — ${raw.subtitle || 'StreamMochi'} | ${site.brand_name}`),
       short_title: String(seo.short_title || raw.name),
@@ -308,7 +393,6 @@ export function enrichCatalog(
 
   return normalized.map((item) => {
     const prodPubDir = publicDir ? path.join(publicDir, 'p', item.slug) : null;
-    const customDemo = Boolean(prodPubDir && fs.existsSync(path.join(prodPubDir, 'demo.html')));
     const hasLocalVideo = Boolean(prodPubDir && fs.existsSync(path.join(prodPubDir, 'preview.mp4')));
     const itemBase = item.media_base_url || cleanBase;
     const videoUrl =
@@ -319,7 +403,6 @@ export function enrichCatalog(
           : `/p/${item.slug}/preview.mp4`
         : '');
     const hasVideo = Boolean(videoUrl);
-    const hasDemo = customDemo || item.demo_available !== false;
     const resolvedSlides = item.slides.map((s) => {
       const resolvedUrl = getSlideMediaUrl(item, s, cleanBase, cleanPrefix);
       const absoluteUrl = toAbsoluteUrl(resolvedUrl, cleanDomain);
@@ -351,7 +434,7 @@ export function enrichCatalog(
         });
       }
     }
-    return { ...item, slides: resolvedSlides, resolvedVideos, customDemo, hasVideo, videoUrl, hasDemo };
+    return { ...item, slides: resolvedSlides, resolvedVideos, hasVideo, videoUrl };
   });
 }
 
@@ -618,11 +701,10 @@ function renderProductCard(item, site, idx, { isPrimaryGrid = false, clusterTag 
           ${quickHighlights
             .map((h, i) => `<span class="chip ${i === 1 ? 'berry' : ''}">${esc(h.value)}</span>`)
             .join('')}
-          ${item.hasDemo ? '<span class="chip mint">Live Demo</span>' : ''}
         </div>
         <div class="product-card-cta">
           <a class="btn btn-dark btn-sm" style="width:100%" href="/p/${esc(item.slug)}/" data-track-utm="true">
-            ${item.hasDemo ? 'View &amp; Try Demo' : 'View Details'}
+            View Details
           </a>
         </div>
       </div>
@@ -631,14 +713,6 @@ function renderProductCard(item, site, idx, { isPrimaryGrid = false, clusterTag 
 
 function renderModals() {
   return `
-  <dialog id="simulator-dialog" class="sm-modal" closedby="any" aria-label="Interactive Live Preview">
-    <div class="modal-bar">
-      <strong>Live Interactive Preview</strong>
-      <button type="button" class="btn btn-outline btn-sm" data-close-dialog>Close</button>
-    </div>
-    <iframe id="simulator-frame" class="modal-iframe" title="Streamochi Live Interactive Preview" allow="microphone; autoplay; fullscreen"></iframe>
-  </dialog>
-
   <dialog id="lightbox-dialog" class="sm-modal lightbox" closedby="any" aria-label="Slide preview">
     <div class="modal-bar">
       <strong>Showcase Slide</strong>
@@ -712,7 +786,7 @@ export function buildHomepage(site, domain, items) {
       <p class="hero-lead">${esc(site.tagline)}</p>
       <div class="hero-actions">
         <a class="btn btn-dark btn-lg" href="#catalog">Explore All ${items.length} Products</a>
-        <a class="btn btn-outline btn-lg" href="/p/clover/" data-track-utm="true">Try Clover Live Demo</a>
+        <a class="btn btn-outline btn-lg" href="/stream-pets/" data-track-utm="true">Browse Stream Pets</a>
       </div>
 
       <div class="compat-bar" id="compatibility">
@@ -725,7 +799,7 @@ export function buildHomepage(site, domain, items) {
       <div class="section-head">
         <div>
           <h2>Browse the full Streamochi catalog</h2>
-          <p id="catalog-status">Showing all ${items.length} products across ${(site.categories || []).length} categories. Click any card for slides and live previews.</p>
+          <p id="catalog-status">Showing all ${items.length} products across ${(site.categories || []).length} categories. Click any card for showcase slides, preview videos, and details.</p>
         </div>
         <a class="btn btn-outline btn-sm" id="category-page-link" href="/stream-pets/" hidden data-track-utm="true">Open Category Page</a>
       </div>
@@ -772,8 +846,8 @@ export function buildHomepage(site, domain, items) {
       <div class="steps-grid">
         <div class="step-card">
           <span class="step-num">1</span>
-          <h3>Test live in your browser</h3>
-          <p style="margin:6px 0 0;color:var(--ink-soft);font-size:.9rem">Open interactive previews for pets, villages, chat widgets, and scenes before you checkout.</p>
+          <h3>Preview slides &amp; videos</h3>
+          <p style="margin:6px 0 0;color:var(--ink-soft);font-size:.9rem">Inspect full showcase slides, specs, and motion clips for pets, villages, chat widgets, and scenes before you checkout.</p>
         </div>
         <div class="step-card">
           <span class="step-num">2</span>
@@ -856,30 +930,11 @@ function buildOrderedGalleryItems(imageSlides, videos, heroPoster, itemName) {
     index: i + 1,
   }));
 
-  const slot1 = vids[0] || {
-    kind: 'video-slot',
-    title: `${itemName} — Live Preview Reel`,
-    caption: '15s motion preview · tap to open interactive studio',
-    poster: imgs[0]?.resolvedUrl || heroPoster,
-    altPoster: imgs[2]?.resolvedUrl || imgs[1]?.resolvedUrl || heroPoster,
-    durationMs: 15000,
-    index: 1,
-  };
-  const slot2 = vids[1] || {
-    kind: 'video-slot',
-    title: `${itemName} — Feature Showcase Reel`,
-    caption: '15s feature reel · tap to test every setting live',
-    poster: imgs[1]?.resolvedUrl || heroPoster,
-    altPoster: imgs[4]?.resolvedUrl || imgs[3]?.resolvedUrl || heroPoster,
-    durationMs: 15000,
-    index: 2,
-  };
-
   const ordered = [...imgs];
-  // 1st video strictly at 2nd position (index 1)
-  ordered.splice(Math.min(1, ordered.length), 0, slot1);
-  // 2nd video strictly at 5th position (index 4)
-  ordered.splice(Math.min(4, ordered.length), 0, slot2);
+  // 1st uploaded video strictly at 2nd position (index 1)
+  if (vids[0]) ordered.splice(Math.min(1, ordered.length), 0, vids[0]);
+  // 2nd uploaded video strictly at 5th position (index 4)
+  if (vids[1]) ordered.splice(Math.min(4, ordered.length), 0, vids[1]);
   for (let i = 2; i < vids.length; i += 1) ordered.push(vids[i]);
   return ordered;
 }
@@ -890,8 +945,6 @@ export function buildProductPage(site, domain, item, allItems) {
   const heroRel = hero ? hero.resolvedUrl : '/favicon.svg';
   const heroUrl = hero ? hero.absoluteUrl : `${domain}/favicon.svg`;
   const canonical = `${domain}/p/${item.slug}/`;
-  const demoRel = `/p/${item.slug}/demo.html`;
-  const videoRel = item.videoUrl || `/p/${item.slug}/preview.mp4`;
   const cluster = computeVisualCluster(item, allItems, { maxCount: 6 });
   const related = cluster.related.map((r) => r.product);
   const seeAlso = related.slice(0, 3).map((r) => `${domain}/p/${r.slug}/`);
@@ -899,7 +952,10 @@ export function buildProductPage(site, domain, item, allItems) {
     item.features &&
     (item.features.outfits || item.features.animations || item.features.expressions || item.features.gags);
 
-  const faqs = [
+  const { description: cleanDescriptionMd, faqs: productFaqs } = splitDescriptionAndFaqs(
+    item.seo.description_markdown,
+  );
+  const defaultFaqs = [
     {
       q: 'Are there any monthly subscription or hosting fees?',
       a: `No. You pay once and own ${item.name} forever. Everything runs directly on StreamElements' free cloud servers — zero external software or hosting bills.`,
@@ -921,6 +977,18 @@ export function buildProductPage(site, domain, item, allItems) {
       a: `Yes. Every purchase includes free updates and full access to the ${item.name} Setup Hub whenever new refinements ship.`,
     },
   ];
+  const seenQuestions = new Set();
+  const seenTopics = new Set();
+  const faqs = [];
+  for (const f of [...productFaqs, ...defaultFaqs]) {
+    const qKey = String(f.q || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!qKey || seenQuestions.has(qKey)) continue;
+    const topic = detectFaqTopic(f.q);
+    if (topic && seenTopics.has(topic)) continue;
+    seenQuestions.add(qKey);
+    if (topic) seenTopics.add(topic);
+    faqs.push(f);
+  }
 
   const { productJsonLd, graphJsonLd } = buildProductJsonLdBundle(
     site,
@@ -940,7 +1008,6 @@ export function buildProductPage(site, domain, item, allItems) {
   const videoList = item.resolvedVideos || [];
   const heroItems = buildOrderedGalleryItems(item.slides, videoList, heroRel, item.name);
   const heroTotal = heroItems.length;
-  const galleryTotal = heroItems.length;
 
   return (
     renderHead({
@@ -1002,20 +1069,7 @@ export function buildProductPage(site, domain, item, allItems) {
                     ? `<div class="hero-slide video-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${heroTotal}" data-slide-kind="video" data-duration-ms="${entry.durationMs}" data-marker-name="Video ${entry.index}: ${esc(entry.title)}">
                 <video ${entry.index === 1 ? 'id="hero-promo-video"' : ''} src="${esc(entry.url)}" poster="${esc(entry.poster)}" controls muted playsinline preload="metadata"></video>
               </div>`
-                    : entry.kind === 'video-slot'
-                      ? `<div class="hero-slide video-slot-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${heroTotal}" data-slide-kind="video-slot" data-duration-ms="${entry.durationMs}" data-marker-name="Preview reel ${entry.index}: ${esc(entry.title)}">
-                <button type="button" class="video-slot-btn" data-scroll-preview aria-label="Open interactive preview for ${esc(entry.title)}">
-                  <img class="reel-img-a" src="${esc(entry.poster)}" alt="" width="2000" height="2000" loading="${idx < 2 ? 'eager' : 'lazy'}">
-                  <img class="reel-img-b" src="${esc(entry.altPoster)}" alt="" width="2000" height="2000" loading="lazy">
-                  <span class="video-slot-scrim">
-                    <span class="reel-pill">VIDEO ${entry.index} · 15s REEL</span>
-                    <span class="motion-play" aria-hidden="true">▶</span>
-                    <strong>${esc(entry.title)}</strong>
-                    <span class="reel-sub">${esc(entry.caption)}</span>
-                  </span>
-                </button>
-              </div>`
-                      : `<div class="hero-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${heroTotal}" data-slide-kind="image" data-duration-ms="${entry.durationMs}" data-marker-name="Go to slide ${idx + 1}: ${esc(entry.pin_title)}">
+                    : `<div class="hero-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${heroTotal}" data-slide-kind="image" data-duration-ms="${entry.durationMs}" data-marker-name="Go to slide ${idx + 1}: ${esc(entry.pin_title)}">
                 <button
                   type="button"
                   class="hero-slide-zoom"
@@ -1038,11 +1092,6 @@ export function buildProductPage(site, domain, item, allItems) {
                 .join('\n              ')}
             </div>
             <div class="carousel-progress" aria-hidden="true"><span class="carousel-progress-fill" data-carousel-progress></span></div>
-            ${
-              item.hasDemo
-                ? `<iframe id="hero-demo-frame" class="hero-demo-overlay" data-src="${esc(demoRel)}" title="${esc(item.name)} Interactive Live Preview" allow="microphone; autoplay" hidden></iframe>`
-                : ''
-            }
           </div>
 
           <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
@@ -1052,7 +1101,7 @@ export function buildProductPage(site, domain, item, allItems) {
               ? `<nav class="hero-thumbs" aria-label="Choose a slide" data-carousel-markers>
             ${heroItems
               .map((entry, idx) =>
-                entry.kind === 'video' || entry.kind === 'video-slot'
+                entry.kind === 'video'
                   ? `<button type="button" class="thumb-btn thumb-video" aria-label="Go to video ${entry.index}: ${esc(entry.title)}" aria-current="${idx === 0 ? 'true' : 'false'}" data-slide-to="${idx}">
               <img src="${esc(entry.poster)}" alt="" width="120" height="120" loading="${idx < 5 ? 'eager' : 'lazy'}">
               <span class="thumb-play" aria-hidden="true">▶<small>15s</small></span>
@@ -1066,21 +1115,11 @@ export function buildProductPage(site, domain, item, allItems) {
               : ''
           }
         </section>
-
-        ${
-          item.hasDemo
-            ? `<div class="hero-media-toggle" role="group" aria-label="Hero preview mode">
-            <button type="button" class="tab-btn" aria-pressed="true" data-hero-mode="slides">Carousel (${heroTotal})</button>
-            <button type="button" class="tab-btn" aria-pressed="false" data-hero-mode="demo">Interactive Studio</button>
-          </div>`
-            : ''
-        }
       </div>
 
       <div class="product-info">
         <div class="chip-row">
           <a class="chip" href="/${esc(cat.id)}/" data-track-utm="true">${esc(cat.label)}</a>
-          ${item.hasDemo ? '<span class="chip mint">Live Interactive Demo</span>' : ''}
           <span class="chip berry">Instant Digital Setup</span>
         </div>
         <h1>${esc(item.name)} — ${esc(item.subtitle)}</h1>
@@ -1121,31 +1160,19 @@ export function buildProductPage(site, domain, item, allItems) {
             Buy Now — $${Number(item.price_usd).toFixed(2)} USD
           </button>`
           }
-          <div class="cta-row-2 ${!item.etsy_url || !item.hasDemo ? 'single' : ''}">
-            ${
-              item.hasDemo
-                ? `<a class="btn btn-dark" href="#live-preview" data-scroll-preview>
-              Try Live Studio Preview
-            </a>`
-                : ''
-            }
-            ${
-              item.etsy_url
-                ? `<a class="btn btn-outline" href="${esc(item.etsy_url)}" target="_blank" rel="noopener noreferrer" data-track-utm="true">
+          ${
+            item.etsy_url
+              ? `<div class="cta-row-2 single">
+            <a class="btn btn-outline" href="${esc(item.etsy_url)}" target="_blank" rel="noopener noreferrer" data-track-utm="true">
               Buy on Etsy
-            </a>`
-                : ''
-            }
-          </div>
+            </a>
+          </div>`
+              : ''
+          }
           <div class="upi-note">
             ${
               item.india_upi_url
                 ? `Paying from India? <a href="${esc(item.india_upi_url)}" target="_blank" rel="noopener noreferrer" data-track-utm="true">Use India UPI checkout</a> · `
-                : ''
-            }
-            ${
-              item.hasDemo
-                ? `<button type="button" class="link-btn" data-open-sim="${esc(demoRel)}">Fullscreen preview</button> · `
                 : ''
             }
             <a href="/p/${esc(item.slug)}/setup/" data-track-utm="true">Already bought? Setup hub</a>
@@ -1158,36 +1185,6 @@ export function buildProductPage(site, domain, item, allItems) {
         </div>
       </div>
     </section>
-
-    ${
-      item.hasDemo
-        ? `<section class="section live-preview-section" id="live-preview" style="padding-top:14px">
-      <div class="section-head">
-        <div>
-          <h2>Try ${esc(item.name)} live right on this page</h2>
-          <p>Click controls directly below to test the interactive StreamElements preview — no account, no downloads, never leave ${esc(site.brand_name)}.</p>
-        </div>
-        <div class="live-preview-actions">
-          <button type="button" class="btn btn-outline btn-sm" data-open-sim="${esc(demoRel)}">Expand Full Screen</button>
-          <button type="button" class="btn btn-soft btn-sm" data-reload-preview>Reset</button>
-        </div>
-      </div>
-      <div class="live-stage-shell">
-        <div class="live-stage-bar">
-          <span class="live-stage-title"><span class="live-dot" aria-hidden="true"></span>Live Widget Preview · ${esc(cat.label)}</span>
-          <span class="live-stage-hint">Interactive sandbox</span>
-        </div>
-        <iframe
-          id="inline-demo-frame"
-          src="${esc(demoRel)}"
-          title="${esc(item.name)} Interactive StreamElements Widget Preview"
-          allow="microphone; autoplay; fullscreen"
-          loading="lazy"
-        ></iframe>
-      </div>
-    </section>`
-        : ''
-    }
 
     ${
       addonList.length > 0
@@ -1302,133 +1299,7 @@ export function buildProductPage(site, domain, item, allItems) {
     }
 
     ${
-      item.slides.length > 0
-        ? `<section class="section" id="gallery">
-      <div class="section-head">
-        <div>
-          <h2>Sliding showcase gallery (${galleryTotal} items)</h2>
-          <p>Swipe or use arrows to slide through every image and video clip. Click any slide to zoom full size.</p>
-        </div>
-      </div>
-
-      <section class="gallery-carousel carousel" id="gallery-carousel" data-carousel="strip" data-autoplay="true" aria-roledescription="carousel" aria-label="${esc(item.name)} detailed slides and videos">
-        <div class="carousel-stage strip-stage">
-          <div class="carousel-controls strip-controls">
-            <button type="button" class="carousel-btn" data-direction="previous" aria-label="Previous gallery slide">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button type="button" class="carousel-btn" data-direction="next" aria-label="Next gallery slide">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          </div>
-          <div class="carousel-track gallery-strip-track" tabindex="0" role="group" aria-label="Gallery slides">
-            ${heroItems
-              .map((entry, idx) =>
-                entry.kind === 'video'
-                  ? `<figure class="gallery-figure strip-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${galleryTotal}" data-slide-kind="video" data-duration-ms="${entry.durationMs}" data-marker-name="Go to video ${entry.index}">
-              <div class="gallery-video-frame">
-                <video src="${esc(entry.url)}" poster="${esc(entry.poster)}" controls muted playsinline preload="metadata"></video>
-              </div>
-              <figcaption><strong>Video ${String(entry.index).padStart(2, '0')} (pos ${idx + 1}):</strong> ${esc(entry.title)}</figcaption>
-            </figure>`
-                  : entry.kind === 'video-slot'
-                    ? `<figure class="gallery-figure strip-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${galleryTotal}" data-slide-kind="video-slot" data-duration-ms="${entry.durationMs}" data-marker-name="Go to preview reel ${entry.index}">
-              <button type="button" class="gallery-video-frame video-slot-btn" data-scroll-preview aria-label="Open interactive preview for ${esc(entry.title)}">
-                <img class="reel-img-a" src="${esc(entry.poster)}" alt="" width="2000" height="2000" loading="lazy">
-                <img class="reel-img-b" src="${esc(entry.altPoster)}" alt="" width="2000" height="2000" loading="lazy">
-                <span class="video-slot-scrim">
-                  <span class="reel-pill">VIDEO ${entry.index} · 15s REEL</span>
-                  <span class="motion-play" aria-hidden="true">▶</span>
-                  <strong>${esc(entry.title)}</strong>
-                </span>
-              </button>
-              <figcaption><strong>Video ${String(entry.index).padStart(2, '0')} (pos ${idx + 1}):</strong> ${esc(entry.title)}</figcaption>
-            </figure>`
-                    : `<figure class="gallery-figure strip-slide" role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${galleryTotal}" data-slide-kind="image" data-duration-ms="${entry.durationMs}" data-marker-name="Go to slide ${idx + 1}">
-              <button
-                type="button"
-                class="gallery-trigger"
-                data-lightbox-src="${esc(entry.resolvedUrl)}"
-                data-lightbox-alt="${esc(entry.alt_text)}"
-                data-lightbox-cap="${esc(entry.pin_title)}"
-                aria-label="Enlarge slide ${entry.rank}: ${esc(entry.pin_title)}"
-              >
-                <img
-                  src="${esc(entry.resolvedUrl)}"
-                  ${buildSrcsetAttr(entry, '(max-width: 520px) 90vw, (max-width: 820px) 78vw, 440px')}
-                  alt="${esc(entry.alt_text)}"
-                  width="${Number(entry.width || 2000)}"
-                  height="${Number(entry.height || 2000)}"
-                  loading="${entry.rank <= 2 ? 'eager' : 'lazy'}"
-                  decoding="async"
-                >
-              </button>
-              <figcaption><strong>Slide ${String(entry.rank).padStart(2, '0')}:</strong> ${esc(entry.pin_title)}</figcaption>
-            </figure>`,
-              )
-              .join('\n            ')}
-          </div>
-          <div class="carousel-progress strip-progress" aria-hidden="true"><span class="carousel-progress-fill" data-carousel-progress></span></div>
-        </div>
-        <div class="carousel-footer">
-          <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="carousel-pause-inline" data-carousel-pause aria-label="Pause gallery auto-advance" aria-pressed="false">❚❚ Pause</button>
-            <span class="carousel-counter-inline" data-carousel-counter>1 / ${galleryTotal}</span>
-          </div>
-          <nav class="carousel-dots" aria-label="Choose a gallery slide" data-carousel-markers>
-            ${heroItems
-              .map(
-                (entry, idx) => `<button type="button" class="dot-btn ${entry.kind !== 'image' ? 'dot-video' : ''}" aria-label="Go to ${entry.kind !== 'image' ? `video ${entry.index}` : `slide ${idx + 1}`}" aria-current="${idx === 0 ? 'true' : 'false'}" data-slide-to="${idx}"></button>`,
-              )
-              .join('')}
-          </nav>
-        </div>
-        <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
-      </section>
-
-      <div class="video-showcase" id="videos">
-        <div class="video-showcase-head">
-          <h3>Videos &amp; motion previews</h3>
-          <span class="chip ${videoList.length > 0 ? 'mint' : ''}">${videoList.length > 0 ? `${videoList.length} ${videoList.length === 1 ? 'Video Clip' : 'Video Clips'}` : 'Interactive Motion Slots'}</span>
-        </div>
-        ${
-          videoList.length > 0
-            ? `<div class="video-grid">
-          ${videoList
-            .map(
-              (v) => `<figure class="video-card">
-            <video src="${esc(v.url)}" poster="${esc(v.poster || heroRel)}" controls muted loop playsinline preload="metadata"></video>
-            <figcaption><strong>${esc(v.title)}</strong><span>${esc(v.caption)}</span></figcaption>
-          </figure>`,
-            )
-            .join('\n          ')}
-        </div>`
-            : `<div class="video-grid">
-          <button type="button" class="motion-card" data-scroll-preview>
-            <img src="${esc(heroRel)}" alt="" width="2000" height="2000" loading="lazy">
-            <span class="motion-scrim">
-              <span class="motion-play" aria-hidden="true">▶</span>
-              <strong>Watch ${esc(item.name)} Live on Stream</strong>
-              <span>Interactive StreamElements Studio Simulator</span>
-            </span>
-          </button>
-          <button type="button" class="motion-card" data-open-sim="${esc(demoRel)}">
-            <img src="${esc(item.slides[1]?.resolvedUrl || heroRel)}" alt="" width="2000" height="2000" loading="lazy">
-            <span class="motion-scrim">
-              <span class="motion-play" aria-hidden="true">▶</span>
-              <strong>Test Events, Alerts &amp; Settings</strong>
-              <span>Open Full-Screen Studio Preview</span>
-            </span>
-          </button>
-        </div>`
-        }
-      </div>
-    </section>`
-        : ''
-    }
-
-    ${
-      item.seo.description_markdown || hasPetFeatures
+      cleanDescriptionMd || hasPetFeatures
         ? `<section class="section" id="features">
       <div class="section-head">
         <div>
@@ -1438,8 +1309,8 @@ export function buildProductPage(site, domain, item, allItems) {
       </div>
 
       ${
-        item.seo.description_markdown
-          ? `<div class="prose-card prose">${renderSafeMarkdown(item.seo.description_markdown)}</div>`
+        cleanDescriptionMd
+          ? `<div class="prose-card prose">${renderSafeMarkdown(cleanDescriptionMd)}</div>`
           : ''
       }
 
@@ -1500,7 +1371,6 @@ export function buildProductPage(site, domain, item, allItems) {
         </div>
       </div>
       <div class="sticky-buy-actions">
-        ${item.hasDemo ? '<a class="btn btn-outline btn-sm hide-xs" href="#live-preview" data-scroll-preview>Try Live</a>' : ''}
         ${addonList.length > 0 ? '<a class="btn btn-soft btn-sm hide-xs" href="#addons">Add-ons</a>' : ''}
         ${primaryBuyHref ? `<a class="btn btn-strawberry btn-sm" href="${esc(primaryBuyHref)}" target="_blank" rel="noopener noreferrer" data-track-utm="true" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}" data-gumroad-fallback="${esc(primaryBuyHref)}">Buy Now</a>` : `<button type="button" class="btn btn-strawberry btn-sm" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}">Buy Now</button>`}
         <button type="button" class="sticky-dismiss" aria-label="Dismiss quick purchase bar" data-dismiss-sticky>×</button>
@@ -1514,7 +1384,7 @@ export function buildProductPage(site, domain, item, allItems) {
 
 /**
  * Post-Purchase Setup & Buyer Hub (`/p/<slug>/setup/index.html`)
- * STRICT Etsy Policy Guardrail: onboarding, demos, updates, and brand discovery only.
+ * STRICT Etsy Policy Guardrail: onboarding, updates, and brand discovery only.
  * Never add "buy cheaper off Etsy" or fee-avoidance copy.
  */
 export function buildSetupPage(site, domain, item, allItems) {
@@ -1522,14 +1392,13 @@ export function buildSetupPage(site, domain, item, allItems) {
   const hero = item.slides[0];
   const heroUrl = hero ? hero.absoluteUrl : `${domain}/favicon.svg`;
   const canonical = `${domain}/p/${item.slug}/setup/`;
-  const demoRel = `/p/${item.slug}/demo.html`;
   const related = selectRelated(item, allItems, 6);
 
   return (
     renderHead({
       site,
       title: `${item.name} Setup Hub — Quick StreamElements Install Guide | ${site.brand_name}`,
-      description: `Thank you for picking up ${item.name}! Follow this quick guide to install in StreamElements, access backup files, test the live preview, and go live on OBS, Streamlabs, TikTok LIVE Studio, or Meld Studio.`,
+      description: `Thank you for picking up ${item.name}! Follow this quick guide to install in StreamElements, access backup files, and go live on OBS, Streamlabs, TikTok LIVE Studio, or Meld Studio.`,
       canonical,
       ogImage: heroUrl,
       ogImageAlt: hero?.alt_text || `${item.name} StreamElements setup hub`,
@@ -1606,23 +1475,6 @@ export function buildSetupPage(site, domain, item, allItems) {
       </div>
     </section>
 
-    ${
-      item.hasDemo
-        ? `<section class="section">
-      <div class="section-head">
-        <div>
-          <h2>Preview ${esc(item.name)} live right here</h2>
-          <p>Test settings and visual themes before configuring your stream scene.</p>
-        </div>
-        <a class="btn btn-outline btn-sm" href="${esc(demoRel)}" target="_blank" rel="noopener noreferrer">Open Full Screen</a>
-      </div>
-      <div class="sim-embed-shell">
-        <iframe src="${esc(demoRel)}" title="${esc(item.name)} Live Interactive Preview" allow="microphone"></iframe>
-      </div>
-    </section>`
-        : ''
-    }
-
     <section class="section" id="manual-install">
       <div class="section-head">
         <div>
@@ -1689,357 +1541,6 @@ export function buildSetupPage(site, domain, item, allItems) {
   </main>` +
     renderFooter(site)
   );
-}
-
-/**
- * Generates an authentic StreamElements-style Split Studio Simulator (`demo.html`).
- * If a real custom `public/p/<slug>/demo.html` exists, buildSite() preserves it verbatim.
- */
-export function buildDemoHtml(item) {
-  return buildStudioSimulatorHtml(item);
-}
-
-function buildPetSimulatorHtml(item) {
-  const theme = item.theme;
-  const isBunny = ['clover', 'bao', 'ruby_hare'].includes(item.slug);
-  const hasHalo = item.slug === 'catangel';
-  const hasHeadphones = item.slug === 'beatcat';
-  const dataJson = safeJsonScript({
-    name: item.name,
-    subtitle: item.subtitle,
-    primary: theme.primary,
-    accent: theme.accent === theme.primary ? '#FF8FA8' : theme.accent,
-    soft: theme.soft,
-    sky: theme.sky,
-    ink: theme.dark,
-    isBunny,
-    hasHalo,
-    hasHeadphones,
-    outfits: item.features?.outfits || ['Lv.1 Starter', 'Lv.2 Cozy', 'Lv.3 Signature', 'Lv.4 Festive', 'Lv.5 Royal'],
-    animations: item.features?.animations || ['Idle', 'Bounce', 'Dance', 'Wave', 'Spin', 'Sleep'],
-    expressions: item.features?.expressions || ['Smile', 'Blink', 'Excited', 'Sleepy', 'Blush', 'Wink'],
-    gags: item.features?.gags || ['Hearts', 'Sip', 'Confetti', 'Stars', 'Petals', 'Level Up'],
-  });
-
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>${esc(item.name)} — Live Interactive Studio Simulator | StreamMochi</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#FFFBF7;color:#1A1A22;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,0.8fr)}
-  @media(max-width:780px){body{grid-template-columns:1fr}}
-  .stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;padding:24px;overflow:hidden;border-right:1px solid rgba(26,26,34,.1)}
-  .stage.bg-checker{background-color:#F4F2EE;background-image:linear-gradient(45deg,#E7E3DC 25%,transparent 25%),linear-gradient(-45deg,#E7E3DC 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#E7E3DC 75%),linear-gradient(-45deg,transparent 75%,#E7E3DC 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
-  .stage.bg-cream{background:linear-gradient(160deg,${theme.sky},${theme.soft})}
-  .stage.bg-dark{background:linear-gradient(160deg,#1B1D26,#101116);color:#FFF}
-  .stage.bg-green{background:#00B140}
-  .hud{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(26,26,34,.12);color:#1A1A22;font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08)}
-  .xp-track{width:92px;height:8px;border-radius:999px;background:rgba(26,26,34,.12);overflow:hidden}
-  .xp-fill{height:100%;background:${theme.primary};transition:width .35s ease}
-  .pet-wrap{position:relative;display:grid;place-items:center;margin-top:26px;transition:transform .2s ease}
-  .pet-wrap.anim-1{animation:bounce .55s ease-in-out infinite}
-  .pet-wrap.anim-2{animation:dance .65s ease-in-out infinite}
-  .pet-wrap.anim-3{animation:wave .9s ease-in-out infinite}
-  .pet-wrap.anim-4{animation:spin .9s ease-in-out infinite}
-  .pet-wrap.anim-5{animation:nap 2.8s ease-in-out infinite}
-  .pet-wrap.anim-0{animation:breathe 2.4s ease-in-out infinite}
-  .pet-wrap.talking{transform:scale(1.06) translateY(-10px)!important}
-  @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
-  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px) scale(.97,1.05)}}
-  @keyframes dance{0%,100%{transform:rotate(-6deg) translateX(-8px)}50%{transform:rotate(6deg) translateX(8px) translateY(-12px)}}
-  @keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(7deg)}75%{transform:rotate(-7deg)}}
-  @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-  @keyframes nap{0%,100%{transform:scale(1.06,.94)}50%{transform:scale(1.09,.91)}}
-  .toast-gag{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#1A1A22;color:#FFF;font-size:12px;font-weight:700;opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap}
-  .toast-gag.show{opacity:1}
-  .particle{position:absolute;font-size:24px;pointer-events:none;animation:pop 1.1s ease-out forwards}
-  @keyframes pop{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25)}}
-  .controls{padding:18px;overflow-y:auto;background:#FFFFFF;display:flex;flex-direction:column;gap:14px}
-  h1{font-family:'Fredoka',sans-serif;font-size:1.3rem;margin:0}
-  .sub{font-size:12px;color:#595566;margin:2px 0 0}
-  .grp-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#595566;font-weight:800;margin-bottom:6px}
-  .grid{display:flex;flex-wrap:wrap;gap:6px}
-  button{padding:7px 11px;border-radius:999px;border:1.5px solid rgba(26,26,34,.14);background:#FFFBF7;color:#1A1A22;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-  button:hover{background:${theme.sky}}
-  button.active{background:#1A1A22;color:#FFF;border-color:#1A1A22}
-  button.gag{background:${theme.soft};border-color:${theme.primary}}
-  .voice-box{padding:12px;border-radius:14px;background:${theme.sky};display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .bg-row{display:flex;gap:6px;flex-wrap:wrap}
-</style>
-</head>
-<body>
-  <section class="stage bg-cream" id="stage">
-    <div class="hud">
-      <span id="hud-name">${esc(item.name)} · <span id="hud-lv">Lv.1</span></span>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span id="hud-xp">20/100 XP</span>
-        <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:20%"></div></div>
-      </div>
-    </div>
-    <div class="pet-wrap anim-0" id="pet-wrap">
-      <svg id="pet-svg" viewBox="0 0 260 250" width="240" height="230" aria-label="${esc(item.name)} interactive preview"></svg>
-    </div>
-    <div class="toast-gag" id="gag-toast"></div>
-  </section>
-  <aside class="controls">
-    <div>
-      <h1>${esc(item.name)} Simulator</h1>
-      <p class="sub">${esc(item.subtitle)} · Try outfits, dances, gags &amp; voice mode</p>
-    </div>
-    <div><div class="grp-label">5 Evolving Rank Outfits</div><div class="grid" id="outfit-btns"></div></div>
-    <div><div class="grp-label">Animations &amp; Dances</div><div class="grid" id="anim-btns"></div></div>
-    <div><div class="grp-label">Expressions</div><div class="grid" id="expr-btns"></div></div>
-    <div><div class="grp-label">Visual Gags (+25 XP)</div><div class="grid" id="gag-btns"></div></div>
-    <div class="voice-box">
-      <div>
-        <div style="font-size:12px;font-weight:800">PNGTuber+ Voice Mode</div>
-        <div style="font-size:11px;color:#595566" id="voice-status">Off — click to simulate talking</div>
-      </div>
-      <button type="button" id="voice-toggle">Test Talk</button>
-    </div>
-    <div>
-      <div class="grp-label">Backdrop</div>
-      <div class="bg-row" id="bg-btns">
-        <button type="button" data-bg="bg-cream" class="active">Cream</button>
-        <button type="button" data-bg="bg-checker">Transparent</button>
-        <button type="button" data-bg="bg-dark">Dark Game</button>
-        <button type="button" data-bg="bg-green">Chroma Green</button>
-      </div>
-    </div>
-  </aside>
-<script>
-const CFG = ${dataJson};
-let outfit = 0, expr = 0, xp = 20, level = 1, talkTimer = null;
-const svg = document.getElementById('pet-svg');
-const wrap = document.getElementById('pet-wrap');
-const stage = document.getElementById('stage');
-
-function draw() {
-  const ears = CFG.isBunny
-    ? '<ellipse cx="92" cy="52" rx="22" ry="44" fill="#FFF" stroke="' + CFG.ink + '" stroke-width="6"/><ellipse cx="168" cy="52" rx="22" ry="44" fill="#FFF" stroke="' + CFG.ink + '" stroke-width="6"/><ellipse cx="92" cy="56" rx="10" ry="26" fill="' + CFG.accent + '"/><ellipse cx="168" cy="56" rx="10" ry="26" fill="' + CFG.accent + '"/>'
-    : '<polygon points="64,104 78,36 118,80" fill="#FFF" stroke="' + CFG.ink + '" stroke-width="6" stroke-linejoin="round"/><polygon points="196,104 182,36 142,80" fill="#FFF" stroke="' + CFG.ink + '" stroke-width="6" stroke-linejoin="round"/><polygon points="78,94 84,54 108,82" fill="' + CFG.accent + '"/><polygon points="182,94 176,54 152,82" fill="' + CFG.accent + '"/>';
-  const halo = CFG.hasHalo ? '<ellipse cx="130" cy="30" rx="44" ry="11" fill="none" stroke="#F6C453" stroke-width="7"/>' : '';
-  const crown = outfit === 4 ? '<path d="M98 76 L108 42 L130 62 L152 42 L162 76 Z" fill="#F6C453" stroke="' + CFG.ink + '" stroke-width="5" stroke-linejoin="round"/>'
-    : outfit === 2 ? '<ellipse cx="130" cy="70" rx="50" ry="18" fill="' + CFG.accent + '" stroke="' + CFG.ink + '" stroke-width="5"/>'
-    : outfit === 0 ? '<ellipse cx="116" cy="68" rx="16" ry="9" transform="rotate(-20 116 68)" fill="' + CFG.primary + '" stroke="' + CFG.ink + '" stroke-width="4"/><ellipse cx="144" cy="68" rx="16" ry="9" transform="rotate(20 144 68)" fill="' + CFG.primary + '" stroke="' + CFG.ink + '" stroke-width="4"/>' : '';
-  const cape = outfit >= 3 ? '<path d="M56 168 Q130 140 204 168 L216 216 Q130 228 44 216 Z" fill="' + CFG.accent + '" stroke="' + CFG.ink + '" stroke-width="5"/>' : '';
-  const scarf = outfit >= 1 ? '<rect x="64" y="164" width="132" height="28" rx="14" fill="' + CFG.primary + '" stroke="' + CFG.ink + '" stroke-width="5"/><rect x="112" y="176" width="26" height="44" rx="10" fill="' + CFG.accent + '" stroke="' + CFG.ink + '" stroke-width="4"/>' : '';
-  const phones = CFG.hasHeadphones ? '<path d="M56 130 C56 54 204 54 204 130" fill="none" stroke="' + CFG.ink + '" stroke-width="10" stroke-linecap="round"/><rect x="40" y="114" width="24" height="44" rx="12" fill="' + CFG.accent + '" stroke="' + CFG.ink + '" stroke-width="4"/><rect x="196" y="114" width="24" height="44" rx="12" fill="' + CFG.accent + '" stroke="' + CFG.ink + '" stroke-width="4"/>' : '';
-  const eyes = expr === 3
-    ? '<path d="M90 132 Q102 140 114 132" fill="none" stroke="' + CFG.ink + '" stroke-width="5" stroke-linecap="round"/><path d="M146 132 Q158 140 170 132" fill="none" stroke="' + CFG.ink + '" stroke-width="5" stroke-linecap="round"/>'
-    : expr === 5
-      ? '<circle cx="102" cy="130" r="9" fill="' + CFG.ink + '"/><circle cx="99" cy="126" r="3" fill="#FFF"/><path d="M146 130 Q158 118 170 130" fill="none" stroke="' + CFG.ink + '" stroke-width="5" stroke-linecap="round"/>'
-      : expr === 2
-        ? '<path d="M90 132 Q102 116 114 132" fill="none" stroke="' + CFG.ink + '" stroke-width="6" stroke-linecap="round"/><path d="M146 132 Q158 116 170 132" fill="none" stroke="' + CFG.ink + '" stroke-width="6" stroke-linecap="round"/>'
-        : '<circle cx="102" cy="130" r="' + (expr === 1 ? 3 : 9) + '" fill="' + CFG.ink + '"/><circle cx="99" cy="126" r="3" fill="#FFF"/><circle cx="158" cy="130" r="' + (expr === 1 ? 3 : 9) + '" fill="' + CFG.ink + '"/><circle cx="155" cy="126" r="3" fill="#FFF"/>';
-  const mouth = expr === 2 || wrap.classList.contains('talking')
-    ? '<ellipse cx="130" cy="154" rx="12" ry="10" fill="' + CFG.accent + '" stroke="' + CFG.ink + '" stroke-width="4"/>'
-    : '<path d="M116 148 Q130 164 144 148" fill="none" stroke="' + CFG.ink + '" stroke-width="4.5" stroke-linecap="round"/>';
-  svg.innerHTML = '<ellipse cx="130" cy="220" rx="76" ry="14" fill="rgba(26,26,34,.14)"/>' + halo + cape + ears + phones + '<rect x="54" y="72" width="152" height="132" rx="64" fill="#FFFFFF" stroke="' + CFG.ink + '" stroke-width="6"/>' + crown + '<ellipse cx="80" cy="146" rx="15" ry="9" fill="' + CFG.accent + '" opacity="' + (expr === 4 ? '.95' : '.6') + '"/><ellipse cx="180" cy="146" rx="15" ry="9" fill="' + CFG.accent + '" opacity="' + (expr === 4 ? '.95' : '.6') + '"/>' + eyes + mouth + scarf;
-}
-function syncActive(id, idx){ [...document.getElementById(id).children].forEach((b,i)=>b.classList.toggle('active', i===idx)); }
-function addXp(gain){
-  xp += gain;
-  while(xp >= 100){ xp -= 100; level = Math.min(5, level+1); outfit = level-1; syncActive('outfit-btns', outfit); }
-  document.getElementById('hud-lv').textContent = 'Lv.'+level;
-  document.getElementById('hud-xp').textContent = xp+'/100 XP';
-  document.getElementById('xp-fill').style.width = xp+'%';
-  draw();
-}
-function spawnGag(label){
-  const syms=['♥','✦','●','✿'];
-  for(let i=0;i<10;i++){
-    const el=document.createElement('span'); el.className='particle'; el.textContent=syms[i%syms.length];
-    el.style.color=i%2===0?CFG.accent:CFG.primary; el.style.left='50%'; el.style.top='48%';
-    el.style.setProperty('--dx', ((Math.random()-0.5)*260)+'px'); el.style.setProperty('--dy', (-60-Math.random()*140)+'px');
-    stage.appendChild(el); setTimeout(()=>el.remove(), 1150);
-  }
-  const t=document.getElementById('gag-toast'); t.textContent=label+' (+25 XP)'; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 1400); addXp(25);
-}
-CFG.outfits.forEach((lbl,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lbl; if(i===0)b.className='active'; b.onclick=()=>{ outfit=i; level=i+1; document.getElementById('hud-lv').textContent='Lv.'+level; syncActive('outfit-btns',i); draw(); }; document.getElementById('outfit-btns').appendChild(b); });
-CFG.animations.forEach((lbl,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lbl; if(i===0)b.className='active'; b.onclick=()=>{ wrap.className='pet-wrap anim-'+i; syncActive('anim-btns',i); }; document.getElementById('anim-btns').appendChild(b); });
-CFG.expressions.forEach((lbl,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lbl; if(i===0)b.className='active'; b.onclick=()=>{ expr=i; syncActive('expr-btns',i); draw(); }; document.getElementById('expr-btns').appendChild(b); });
-CFG.gags.forEach((lbl)=>{ const b=document.createElement('button'); b.type='button'; b.className='gag'; b.textContent=lbl; b.onclick=()=>spawnGag(lbl); document.getElementById('gag-btns').appendChild(b); });
-document.querySelectorAll('#bg-btns button').forEach((b)=>{ b.onclick=()=>{ stage.className='stage '+b.dataset.bg; document.querySelectorAll('#bg-btns button').forEach((x)=>x.classList.toggle('active',x===b)); }; });
-document.getElementById('voice-toggle').onclick=(e)=>{
-  if(talkTimer){ clearInterval(talkTimer); talkTimer=null; wrap.classList.remove('talking'); document.getElementById('voice-status').textContent='Off — click to simulate talking'; e.target.classList.remove('active'); draw(); }
-  else { document.getElementById('voice-status').textContent='Active — bouncing with speech!'; e.target.classList.add('active'); talkTimer=setInterval(()=>{ wrap.classList.toggle('talking'); draw(); }, 220); }
-};
-draw();
-</script>
-</body>
-</html>`;
-}
-
-function buildCategoryDemoHtml(item) {
-  const cfg = safeJsonScript({
-    name: item.name,
-    subtitle: item.subtitle,
-    category: item.category,
-    accent: item.theme.accent,
-    soft: item.theme.soft,
-    dark: item.theme.dark,
-  });
-
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>${esc(item.name)} — Live Interactive Preview | StreamMochi</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#FFFBF7;color:#1A1A22;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,0.7fr)}
-  @media(max-width:780px){body{grid-template-columns:1fr}}
-  .stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;padding:24px;overflow:hidden;background:linear-gradient(155deg,${item.theme.soft},#FFFFFF);border-right:1px solid rgba(26,26,34,.1)}
-  .stage.theme-dark{background:linear-gradient(155deg,#181A24,#11121A);color:#FFF}
-  .stage.theme-green{background:#00B140;color:#FFF}
-  .stage.theme-berry{background:linear-gradient(155deg,#FFE6EE,#FFF5F8)}
-  .controls{padding:18px;background:#FFF;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
-  h1{font-family:'Fredoka',sans-serif;font-size:1.28rem;margin:0}
-  .sub{font-size:12px;color:#595566;margin:2px 0 0}
-  .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#595566;font-weight:800;margin-bottom:6px}
-  .row{display:flex;flex-wrap:wrap;gap:6px}
-  button{padding:8px 12px;border-radius:999px;border:1.5px solid rgba(26,26,34,.14);background:#FFFBF7;color:#1A1A22;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-  button.active,button.primary{background:#1A1A22;color:#FFF;border-color:#1A1A22}
-  .hud-pill{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#1A1A22;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08)}
-  .card{width:min(94%,460px);border-radius:20px;padding:18px;background:rgba(255,255,255,.94);color:#1A1A22;border:2px solid rgba(26,26,34,.1);box-shadow:0 16px 40px -16px rgba(0,0,0,.2)}
-  .chat-msg{padding:9px 13px;margin:7px 0;border-radius:14px;background:${item.theme.soft};border:1px solid rgba(26,26,34,.08);font-size:13px;display:flex;gap:8px;align-items:center}
-  .badge{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:${item.theme.accent};color:#FFF}
-  .goal-track{height:18px;border-radius:999px;background:rgba(26,26,34,.1);overflow:hidden;margin-top:8px}
-  .goal-fill{height:100%;background:${item.theme.accent};transition:width .35s ease}
-  .crowd{width:100%;height:260px;position:relative;border-radius:20px;border:2px dashed rgba(26,26,34,.14);overflow:hidden;background:rgba(255,255,255,.45)}
-  .sprite{position:absolute;bottom:14px;display:flex;flex-direction:column;align-items:center;transition:left 1.1s ease,transform .25s ease}
-  .sprite .dot{width:42px;height:38px;border-radius:20px;background:#FFF;border:3px solid #1A1A22;display:grid;place-items:center;font-weight:800}
-  .sprite .nm{font-size:10px;font-weight:800;margin-top:3px;padding:2px 7px;border-radius:999px;background:#1A1A22;color:#FFF}
-  .sprite.hop{animation:hop .45s ease-in-out 2}
-  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-36px)}}
-  .scene-box{width:min(96%,520px);aspect-ratio:16/9;border-radius:18px;background:linear-gradient(145deg,#E3F4FF,#FFE6EE);border:3px solid #1A1A22;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center;color:#1A1A22;box-shadow:0 16px 36px -14px rgba(0,0,0,.25)}
-  .scene-box h2{font-family:'Fredoka',sans-serif;font-size:1.8rem;margin:0}
-  .toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#1A1A22;color:#FFF;font-size:12px;font-weight:700;opacity:0;transition:opacity .2s}
-  .toast.show{opacity:1}
-</style>
-</head>
-<body>
-  <section class="stage" id="stage">
-    <div class="hud-pill">
-      <span id="hud-left">${esc(item.name)}</span>
-      <span id="hud-right">Interactive Browser Preview</span>
-    </div>
-    <div id="mount" style="width:100%;display:flex;justify-content:center;align-items:center;margin-top:26px"></div>
-    <div class="toast" id="toast"></div>
-  </section>
-  <aside class="controls">
-    <div>
-      <h1>${esc(item.name)} Preview</h1>
-      <p class="sub">${esc(item.subtitle)}</p>
-    </div>
-    <div id="dynamic-controls"></div>
-    <div>
-      <div class="grp">Backdrop / Theme</div>
-      <div class="row" id="bg-row">
-        <button type="button" data-t="" class="active">Cream</button>
-        <button type="button" data-t="theme-berry">Berry</button>
-        <button type="button" data-t="theme-dark">Dark</button>
-        <button type="button" data-t="theme-green">Chroma</button>
-      </div>
-    </div>
-  </aside>
-<script>
-const CFG = ${cfg};
-const mount = document.getElementById('mount');
-const ctrls = document.getElementById('dynamic-controls');
-const stage = document.getElementById('stage');
-function flash(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1400); }
-function mkBtn(lbl, fn, cls){ const b=document.createElement('button'); b.type='button'; b.textContent=lbl; if(cls)b.className=cls; b.onclick=fn; return b; }
-function mkGroup(title, buttons){ const w=document.createElement('div'); const g=document.createElement('div'); g.className='grp'; g.textContent=title; const r=document.createElement('div'); r.className='row'; buttons.forEach(x=>r.appendChild(x)); w.appendChild(g); w.appendChild(r); ctrls.appendChild(w); }
-
-if (CFG.category === 'stream-villages') {
-  let villagers = 4, coins = 120, biome = 'Spring Blossom';
-  const biomes = { 'Spring Blossom': '#E9F9EF', 'Summer Breeze': '#E3F4FF', 'Autumn Maple': '#FFF0E0', 'Winter Snow': '#EEF3FF' };
-  const box = document.createElement('div'); box.className = 'scene-box';
-  function renderVillage(){
-    box.style.background = biomes[biome];
-    box.innerHTML = '<h2>' + biome + '</h2><p style="margin:6px 0 12px;font-weight:700">' + villagers + ' Villagers · ' + coins + ' Town Coins</p><div style="display:flex;gap:10px;font-size:24px">' + '🏠'.repeat(Math.min(5, villagers)) + '</div>';
-    document.getElementById('hud-right').textContent = biome + ' · ' + villagers + ' Residents';
-  }
-  mount.appendChild(box); renderVillage();
-  mkGroup('Biomes', Object.keys(biomes).map(b => mkBtn(b, ()=>{ biome=b; renderVillage(); flash('Switched to '+b); })));
-  mkGroup('Chat Commands', [
-    mkBtn('!join', ()=>{ villagers++; coins+=20; renderVillage(); flash('New villager joined!'); }, 'primary'),
-    mkBtn('!fish', ()=>{ coins+=35; renderVillage(); flash('Caught a golden koi! +35 coins'); }),
-    mkBtn('!build', ()=>{ coins+=50; renderVillage(); flash('Upgraded cozy cottage!'); }),
-    mkBtn('Raid Fireworks', ()=>{ coins+=100; renderVillage(); flash('Festival fireworks triggered!'); })
-  ]);
-} else if (CFG.category === 'avatars-army') {
-  const names = ['Mochi', 'Kiko', 'Yuzu', 'Pipo', 'Taro', 'Boba'];
-  const roles = ['VIP', 'MOD', 'SUB', 'VIEW'];
-  const arena = document.createElement('div'); arena.className = 'crowd';
-  let list = [];
-  function spawn(n){
-    const s = document.createElement('div'); s.className = 'sprite';
-    s.style.left = (8 + Math.random()*78) + '%';
-    const role = roles[list.length % roles.length];
-    s.innerHTML = '<div class="dot" style="border-color:'+CFG.accent+'">•‿•</div><span class="nm">'+role+' · '+n+'</span>';
-    arena.appendChild(s); list.push(s);
-    document.getElementById('hud-right').textContent = list.length + ' Active Avatars';
-  }
-  mount.appendChild(arena);
-  names.slice(0, 4).forEach(spawn);
-  mkGroup('Crowd Controls', [
-    mkBtn('Spawn Viewer', ()=>{ spawn(names[list.length%names.length]); flash('Viewer spawned!'); }, 'primary'),
-    mkBtn('!jump Wave', ()=>{ list.forEach(s=>{ s.classList.remove('hop'); void s.offsetWidth; s.classList.add('hop'); }); flash('Crowd jump!'); }),
-    mkBtn('!dance Shuffle', ()=>{ list.forEach(s=>s.style.left=(6+Math.random()*80)+'%'); flash('Crowd shuffled!'); }),
-    mkBtn('Raid Stampede', ()=>{ spawn('Raider1'); spawn('Raider2'); list.forEach(s=>s.classList.add('hop')); flash('Raid stampede!'); })
-  ]);
-} else if (CFG.category === 'chat-widgets') {
-  let goal = 38;
-  const card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = '<div style="font-weight:800;font-size:12px;margin-bottom:6px">FOLLOWER GOAL · <span id="g-num">38 / 50</span></div><div class="goal-track"><div class="goal-fill" id="g-fill" style="width:76%"></div></div><div id="feed" style="margin-top:12px"></div>';
-  mount.appendChild(card);
-  const feed = card.querySelector('#feed');
-  function addMsg(role, user, text){
-    const row = document.createElement('div'); row.className = 'chat-msg';
-    const b = document.createElement('span'); b.className = 'badge'; b.textContent = role;
-    const t = document.createElement('span'); const strong = document.createElement('strong'); strong.textContent = user + ': ';
-    t.appendChild(strong); t.appendChild(document.createTextNode(text));
-    row.appendChild(b); row.appendChild(t); feed.appendChild(row);
-    while(feed.children.length > 4) feed.firstChild.remove();
-  }
-  addMsg('MOD', 'MochiMod', 'Welcome to the cozy stream!');
-  addMsg('SUB', 'Strawberry', 'These new chat bubbles are super clean.');
-  mkGroup('Simulate Events', [
-    mkBtn('Send Chat', ()=>addMsg('VIEW', 'PixelFan', 'Hype for tonight!'), 'primary'),
-    mkBtn('New Follow (+1)', ()=>{ goal=Math.min(50, goal+1); card.querySelector('#g-num').textContent=goal+' / 50'; card.querySelector('#g-fill').style.width=(goal/50*100)+'%'; addMsg('ALERT', 'StreamMochi', 'Thanks for following!'); flash('Follow alert!'); }),
-    mkBtn('Sub Alert', ()=>addMsg('SUB', 'CloudKoi', 'Tier 1 Subscribed for 3 months!'))
-  ]);
-} else {
-  const scenes = CFG.category === 'bundles'
-    ? [['Clover Pet', '5 evolving outfits + Auto Voice Mode'], ['Sky Mochi Scenes', 'Starting Soon · BRB · Ending'], ['Strawberry Chat', 'Bubble chat, alerts & goal bar']]
-    : [['Starting Soon', 'Live in 04:58 · Grab tea & settle in'], ['Just Chatting', 'Cozy dual-frame cam & readable chat'], ['Gameplay HUD', 'Clean 16:9 & 4:3 webcam border'], ['Be Right Back', 'Taking a quick stretch break'], ['Stream Ending', 'Thank you for hanging out today!']];
-  const box = document.createElement('div'); box.className = 'scene-box';
-  function show(i){
-    box.innerHTML = '<div class="badge" style="margin-bottom:10px">'+CFG.name+'</div><h2>'+scenes[i][0]+'</h2><p style="margin:6px 0 0;font-weight:600;opacity:.8">'+scenes[i][1]+'</p>';
-    document.getElementById('hud-right').textContent = scenes[i][0];
-  }
-  mount.appendChild(box); show(0);
-  mkGroup(CFG.category === 'bundles' ? 'Explore Included Kits' : 'Switch Scene', scenes.map((s,i)=>mkBtn(s[0], ()=>show(i), i===0?'primary':'')));
-}
-document.querySelectorAll('#bg-row button').forEach(b=>b.onclick=()=>{
-  stage.className = 'stage ' + b.dataset.t;
-  document.querySelectorAll('#bg-row button').forEach(x=>x.classList.toggle('active', x===b));
-});
-</script>
-</body>
-</html>`;
 }
 
 function toIsoDate(val, fallback) {
@@ -2145,7 +1646,7 @@ export function buildLicensePage(site, domain) {
       <p style="margin:0;color:var(--ink-soft)">Every purchased ${esc(site.brand_name)} widget, stream pet, village, chat box, and overlay pack includes a personal &amp; monetized creator license for your own live streams and recorded videos (Twitch, YouTube Live, Kick, TikTok LIVE, and VODs).</p>
       <ul class="check-list">
         <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Allowed for buyers:</strong> Use purchased widgets on your personal or monetized creator channels, customize colors/settings inside StreamElements, and feature them in clips and thumbnails of your streams.</span></li>
-        <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Showcase &amp; preview images:</strong> All product gallery slides, preview clips, artwork, and demo layouts displayed on ${esc(site.brand_name)} remain the copyright of ${esc(site.brand_name)}.</span></li>
+        <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Showcase &amp; preview images:</strong> All product gallery slides, preview clips, artwork, and showcase layouts displayed on ${esc(site.brand_name)} remain the copyright of ${esc(site.brand_name)}.</span></li>
         <li><span class="check-icon" aria-hidden="true">✓</span><span><strong>Not permitted:</strong> Reselling, redistributing, repackaging, sharing download files, or scraping preview artwork for competing packs or stock redistribution.</span></li>
       </ul>
       <div style="display:flex;flex-wrap:wrap;gap:12px">
@@ -2279,7 +1780,7 @@ export function buildRefundsPage(site, domain) {
       <p style="margin:0;color:var(--ink-soft)">Because ${esc(site.brand_name)} sells instant-access digital files and StreamElements widget setups, purchases cannot be "returned" like physical goods once accessed — however, we stand behind every product and fix genuine issues fast.</p>
       <div class="prose" style="display:flex;flex-direction:column;gap:12px;font-size:.94rem;color:var(--ink-soft)">
         <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">1. One-Time Digital Downloads</h2>
-        <p style="margin:0">Once a digital product download link or 1-click StreamElements install link has been accessed, orders are generally non-refundable. We provide live interactive previews on product pages so you can test features before purchasing.</p>
+        <p style="margin:0">Once a digital product download link or 1-click StreamElements install link has been accessed, orders are generally non-refundable. We provide detailed showcase slides, specs, and preview clips on product pages so you can inspect every feature before purchasing.</p>
         <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">2. When We Issue a Full Refund or Fix</h2>
         <p style="margin:0">Contact us within <strong>14 days of purchase</strong> if you experienced any of the following:</p>
         <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
@@ -2459,7 +1960,7 @@ export function buildSite({
     fs.writeFileSync(path.join(catDir, 'index.html'), buildCategoryPage(site, domain, cat, catalog), 'utf8');
   }
 
-  // Product pages, setup hubs, and live demos under /p/<slug>/
+  // Product pages and setup hubs under /p/<slug>/
   let totalSlides = 0;
   for (const item of catalog) {
     const prodDir = path.join(distDir, 'p', item.slug);
@@ -2468,11 +1969,6 @@ export function buildSite({
 
     fs.writeFileSync(path.join(prodDir, 'index.html'), buildProductPage(site, domain, item, catalog), 'utf8');
     fs.writeFileSync(path.join(setupDir, 'index.html'), buildSetupPage(site, domain, item, catalog), 'utf8');
-
-    // Preserve uploaded/custom public/p/<slug>/demo.html verbatim!
-    if (!item.customDemo && item.hasDemo) {
-      fs.writeFileSync(path.join(prodDir, 'demo.html'), buildDemoHtml(item), 'utf8');
-    }
 
     totalSlides += item.slides.length;
   }
