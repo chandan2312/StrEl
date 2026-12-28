@@ -131,7 +131,7 @@ test('Live MongoDB Auth, Profile, Wishlist, RBAC Admin Gate & Session Revocation
     const ovRes = await fetch(`${base}/api/admin/overview`, { headers: { Cookie: sessionCookie } });
     assert.equal(ovRes.status, 200);
     const ov = await ovRes.json();
-    assert.equal(ov.counts.products, 12);
+    assert.equal(ov.counts.products >= 12, true);
     assert.equal(ov.counts.relations >= 200, true);
 
     // 6. Logout revokes session

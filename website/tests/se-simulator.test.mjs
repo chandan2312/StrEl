@@ -141,6 +141,7 @@ test('POST /api/publish-product stores SE widget pack privately and serves token
     assert.equal(rtRes.status, 200);
     assert.match(rtRes.headers.get('cache-control') || '', /no-store/);
     assert.equal(rtRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(rtRes.headers.get('x-runtime-cache'), 'MISS');
     const rt = await rtRes.json();
     assert.equal(rt.protected, true);
     assert.equal(rt.defaults.greeting, 'Welcome Cozy Friends!');
@@ -148,6 +149,37 @@ test('POST /api/publish-product stores SE widget pack privately and serves token
     assert.doesNotMatch(rt.css, /SECRET CSS/);
     assert.doesNotMatch(rt.js, /SECRET AUTHOR COMMENT/);
     assert.ok(rt.bootNonce && rt.bootNonce.length >= 16);
+
+    // Second request hits compiled in-memory cache while still rotating bootNonce
+    const rtRes2 = await fetch(`${base}/api/simulator/mochi-chat-widget/runtime?token=${tok}`);
+    assert.equal(rtRes2.status, 200);
+    assert.equal(rtRes2.headers.get('x-runtime-cache'), 'HIT');
+    const rt2 = await rtRes2.json();
+    assert.ok(rt2.bootNonce && rt2.bootNonce !== rt.bootNonce);
+    assert.equal(rt2.html, rt.html);
+
+    // Re-publishing updates the widget and invalidates the cached runtime immediately
+    const updateParts = [
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n\r\n` +
+          JSON.stringify({ slug: 'mochi-chat-widget', name: 'Mochi Chat Widget', price_usd: 9.99 }) +
+          `\r\n`,
+      ),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="widget_html"\r\nContent-Type: text/html\r\n\r\n<div id="box">UPDATED</div>\r\n`),
+      Buffer.from(`--${boundary}--\r\n`),
+    ];
+    const updRes = await fetch(`${base}/api/publish-product`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer se-tok-1', 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+      body: Buffer.concat(updateParts),
+    });
+    assert.equal(updRes.status, 200);
+
+    const rtRes3 = await fetch(`${base}/api/simulator/mochi-chat-widget/runtime?token=${tok}`);
+    assert.equal(rtRes3.status, 200);
+    assert.equal(rtRes3.headers.get('x-runtime-cache'), 'MISS');
+    const rt3 = await rtRes3.json();
+    assert.match(rt3.html, /UPDATED/);
   } finally {
     server.closeAllConnections?.();
     await new Promise((r) => server.close(r));

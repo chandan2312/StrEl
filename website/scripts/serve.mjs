@@ -279,6 +279,16 @@ export function createStreamMochiServer({
       : process.env.CF_IMAGE_TRANSFORMS === '1';
   const previewSecret = downloadSecret || crypto.randomBytes(32).toString('hex');
   const previewRateMap = new Map();
+  const seRuntimeCache = new Map(); // slug -> { mtimeMs, size, compiled }
+  const MAX_SE_CACHE = 100;
+  const setSeCache = (slug, entry) => {
+    seRuntimeCache.delete(slug);
+    seRuntimeCache.set(slug, entry);
+    if (seRuntimeCache.size > MAX_SE_CACHE) {
+      const oldestKey = seRuntimeCache.keys().next().value;
+      seRuntimeCache.delete(oldestKey);
+    }
+  };
   const checkPreviewRate = (ip) => {
     const now = Date.now();
     const bucket = (previewRateMap.get(ip) || []).filter((t) => now - t < 60000);
@@ -530,24 +540,37 @@ export function createStreamMochiServer({
         return;
       }
       try {
-        const rawPack = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
-        const site = getSite();
-        const compiled = buildProtectedRuntimePayload({
-          slug,
-          html: rawPack.html || '',
-          css: rawPack.css || '',
-          js: rawPack.js || '',
-          fields: rawPack.fields || {},
-          data: rawPack.data || {},
-          brandName: site.brand_name || 'Streamochi',
+        const st = fs.statSync(bundlePath);
+        let cached = seRuntimeCache.get(slug);
+        let cacheStatus = 'HIT';
+        if (!cached || cached.mtimeMs !== st.mtimeMs || cached.size !== st.size) {
+          cacheStatus = 'MISS';
+          const rawPack = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
+          const site = getSite();
+          const compiled = buildProtectedRuntimePayload({
+            slug,
+            html: rawPack.html || '',
+            css: rawPack.css || '',
+            js: rawPack.js || '',
+            fields: rawPack.fields || {},
+            data: rawPack.data || {},
+            brandName: site.brand_name || 'Streamochi',
+          });
+          delete compiled.bootNonce;
+          cached = { mtimeMs: st.mtimeMs, size: st.size, compiled };
+          setSeCache(slug, cached);
+        }
+        const body = JSON.stringify({
+          ...cached.compiled,
+          bootNonce: crypto.randomBytes(12).toString('hex'),
         });
-        const body = JSON.stringify(compiled);
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store, no-cache, must-revalidate',
           Pragma: 'no-cache',
           'X-Robots-Tag': 'noindex, nofollow',
           'X-Content-Type-Options': 'nosniff',
+          'X-Runtime-Cache': cacheStatus,
           'Content-Length': Buffer.byteLength(body),
         });
         res.end(body);
@@ -917,6 +940,7 @@ export function createStreamMochiServer({
         return;
       }
       invalidateCache();
+      seRuntimeCache.delete(slug);
       if (!dbActive()) {
         const site = getSite();
         const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
@@ -1570,6 +1594,7 @@ export function createStreamMochiServer({
           });
           fs.mkdirSync(seDir, { recursive: true });
           fs.writeFileSync(seBundlePath, JSON.stringify(packObj), 'utf8');
+          seRuntimeCache.delete(slug);
           if (useR2Private) {
             await uploadObjectToR2(r2Config, {
               bucket: r2Config.privateBucket,
