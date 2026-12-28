@@ -15,8 +15,10 @@ description: >-
 
 ## Publishing & Updating a Product
 Use `POST /api/publish-product` (authorized via **Admin/Moderator session cookie** OR `Authorization: Bearer <STREAMMOCHI_PUBLISH_TOKEN>`):
-- `metadata` (JSON string): `slug`, `category`, `name`, `subtitle`, `price_usd`, `price_inr`, checkout URLs (`etsy_url`, `gumroad_url`, `india_upi_url`, `streamelements_share_url`, `drive_zip_url`), `compatibility[]`, `theme`, `taxonomy` (`themes`, `sub_tags`, `hidden_tags`), `addons_config`, `specs`, `seo`, `slides[]`, `videos[]`.
-- File parts: `slides[]` (max 10 images), optional `demo_html` (custom override preserved verbatim), optional `promo_video` (`.mp4`/`.webm`), optional `buyer_zip` (stored privately).
+- **Zero-effort auto-classify (`scripts/lib/autoClassify.mjs`):** Caller only needs `{ name, price_usd }` (+ optional `description`). Streamochi automatically infers `slug`, `category`, `product_type`, `subtitle`, `price_inr`, `compatibility[]`, `taxonomy`, `theme` palette, `seo`, and slide SEO stubs (`seo_filename`, `pin_title`, `alt_text`), matching uploaded `.jpg/.png/.webp` extensions. Any explicit field overrides defaults.
+- **Keep `AI_PUBLISHER_SPEC.md` updated** whenever adding, renaming, or changing `POST /api/publish-product` fields, file slots, billing IDs, or endpoints so the external AI publisher agent always stays in sync.
+- File parts: `slides[]` (max 10 images), optional `demo_html` (custom override preserved verbatim), optional `promo_video` (pos 2 `.mp4`/`.webm`), optional `promo_video_2` (pos 5 `.mp4`/`.webm`), optional `buyer_zip` (stored privately).
+- Optional billing IDs: `dodo_product_id`, `dodo_addon_product_id`.
 - Public read APIs: `GET /api/products` (optional `?category=<id>`), `GET /api/products/:slug`.
 - Delete API: `DELETE /api/admin/products/:slug` (cascades relations & back-refs).
 

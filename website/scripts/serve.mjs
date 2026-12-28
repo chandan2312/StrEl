@@ -43,6 +43,7 @@ import {
 import { loadDotEnv } from './lib/env.mjs';
 import { parseMultipart } from './lib/multipart.mjs';
 import { resolveProductAddons, getTaxonomy } from './lib/addons.mjs';
+import { autoEnrichMetadata } from './lib/autoClassify.mjs';
 import {
   connectDb,
   isDbConnected,
@@ -931,18 +932,6 @@ export function createStreamMochiServer({
           return;
         }
         const validCategories = new Set((site.categories || []).map((c) => c.id));
-        const slug = String(meta.slug || '').trim();
-        if (!SLUG_RE.test(slug)) {
-          sendJson(res, 400, { error: 'Invalid "slug": use lowercase letters, numbers, hyphens, or underscores (max 64 chars)' });
-          return;
-        }
-        const category = String(meta.category || '').trim();
-        if (!validCategories.has(category)) {
-          sendJson(res, 400, {
-            error: `Invalid "category". Allowed values: ${[...validCategories].join(', ')}`,
-          });
-          return;
-        }
         if (!meta.name || typeof meta.name !== 'string') {
           sendJson(res, 400, { error: 'Missing required "name" string in metadata' });
           return;
@@ -953,9 +942,23 @@ export function createStreamMochiServer({
           return;
         }
 
+        // Validate explicit slug/category BEFORE auto-enrichment so invalid caller values still return 400
+        if (meta.slug != null && String(meta.slug).trim() !== '' && !SLUG_RE.test(String(meta.slug).trim())) {
+          sendJson(res, 400, { error: 'Invalid "slug": use lowercase letters, numbers, hyphens, or underscores (max 64 chars)' });
+          return;
+        }
+        const explicitCat = String(meta.category || '').trim().toLowerCase();
+        if (explicitCat && explicitCat !== 'auto' && !validCategories.has(explicitCat)) {
+          sendJson(res, 400, {
+            error: `Invalid "category". Allowed values: ${[...validCategories].join(', ')} (or omit/"auto" for auto-classification)`,
+          });
+          return;
+        }
+
         const slideUploads = files.filter((f) => /^slides(\[\d*\])?$/.test(f.fieldName));
         const demoUpload = files.find((f) => f.fieldName === 'demo_html');
-        const videoUpload = files.find((f) => f.fieldName === 'promo_video');
+        const videoUpload = files.find((f) => f.fieldName === 'promo_video' || f.fieldName === 'promo_video_1');
+        const videoUpload2 = files.find((f) => f.fieldName === 'promo_video_2');
         const zipUpload = files.find((f) => f.fieldName === 'buyer_zip');
 
         if (slideUploads.length > 10) {
@@ -963,12 +966,29 @@ export function createStreamMochiServer({
           return;
         }
 
-        const existing = await store.get(slug);
+        const existingLookupSlug = String(meta.slug || '').trim();
+        const existing = existingLookupSlug ? await store.get(existingLookupSlug) : null;
+
+        // Auto-infer slug, category, taxonomy (themes/sub_tags/hidden_tags), palette, SEO, highlights & slide stubs!
+        const enriched = autoEnrichMetadata(meta, {
+          site,
+          existing,
+          slideUploadCount: slideUploads.length,
+        });
+        meta = enriched.meta;
+        const slug = enriched.slug;
+        const category = enriched.category;
+        const autoFields = enriched.autoFields;
+        if (!SLUG_RE.test(slug)) {
+          sendJson(res, 400, { error: 'Invalid "slug": use lowercase letters, numbers, hyphens, or underscores (max 64 chars)' });
+          return;
+        }
+        const existingFinal = existing || (await store.get(slug));
 
         const metaSlides = Array.isArray(meta.slides)
           ? meta.slides.slice(0, 10)
-          : Array.isArray(existing?.slides)
-            ? existing.slides
+          : Array.isArray(existingFinal?.slides)
+            ? existingFinal.slides
             : [];
 
         const prodPubDir = assertInsideDir(path.join(publicDir, 'p'), path.join(publicDir, 'p', slug));
@@ -981,7 +1001,7 @@ export function createStreamMochiServer({
 
         // Save uploaded slide images to Cloudflare R2 (when configured) or local public/p/<slug>/images/
         const existingSlideMap = new Map(
-          (Array.isArray(existing?.slides) ? existing.slides : []).map((s) => [
+          (Array.isArray(existingFinal?.slides) ? existingFinal.slides : []).map((s) => [
             path.basename(String(s.seo_filename || '')),
             s,
           ]),
@@ -1006,14 +1026,19 @@ export function createStreamMochiServer({
           let slideMeta = slideIdx !== -1 ? finalSlides[slideIdx] : null;
           let seoFilename;
           if (slideMeta?.seo_filename) {
-            seoFilename = sanitizeFilename(slideMeta.seo_filename, IMAGE_EXTS, `metadata.slides[${i}].seo_filename`);
+            let candidate = slideMeta.seo_filename;
+            // If Streamochi auto-generated a .jpg stub but the caller uploaded .png/.webp, match real extension
+            if (autoFields.includes('slides') && path.extname(candidate).toLowerCase() !== uploadExt) {
+              candidate = candidate.replace(/\.[^.]+$/, '') + uploadExt;
+            }
+            seoFilename = sanitizeFilename(candidate, IMAGE_EXTS, `metadata.slides[${i}].seo_filename`);
           } else {
             seoFilename = `${slug}-slide-${String(i + 1).padStart(2, '0')}${uploadExt}`;
             slideMeta = {
               rank: i + 1,
               seo_filename: seoFilename,
               pin_title: `${meta.name} — Slide ${i + 1}`,
-              alt_text: `${meta.name} — ${meta.subtitle || 'StreamMochi overlay'}`,
+              alt_text: `${meta.name} — ${meta.subtitle || 'Streamochi overlay'}`,
             };
             slideIdx = finalSlides.length;
             finalSlides.push(slideMeta);
@@ -1049,10 +1074,10 @@ export function createStreamMochiServer({
           fs.writeFileSync(dest, demoUpload.data);
         }
 
-        // Save optional promo_video (MP4/WebM) to Cloudflare R2 (when configured) or local public/p/<slug>/preview.<ext>
+        // Save optional promo_video (position 2) to Cloudflare R2 or local public/p/<slug>/preview.<ext>
         let promoVideoUrl =
           (typeof meta.promo_video_url === 'string' && meta.promo_video_url.trim()) ||
-          existing?.promo_video_url ||
+          existingFinal?.promo_video_url ||
           '';
         if (videoUpload) {
           const cleanVid = sanitizeFilename(videoUpload.filename, VIDEO_EXTS, 'promo_video');
@@ -1065,7 +1090,7 @@ export function createStreamMochiServer({
               key: videoKey,
               body: videoUpload.data,
               contentType: MIME[vidExt] || 'video/mp4',
-              cacheControl: existing?.promo_video_url ? 'public, max-age=3600, must-revalidate' : 'public, max-age=604800',
+              cacheControl: existingFinal?.promo_video_url ? 'public, max-age=3600, must-revalidate' : 'public, max-age=604800',
             });
             promoVideoUrl = `${r2Config.publicBaseUrl}/${videoKey}`;
           } else {
@@ -1074,9 +1099,54 @@ export function createStreamMochiServer({
           }
         }
 
+        // Save optional promo_video_2 (position 5) into videos[] array
+        const videosList = Array.isArray(meta.videos)
+          ? [...meta.videos]
+          : Array.isArray(existingFinal?.videos)
+            ? [...existingFinal.videos]
+            : [];
+        if (videoUpload2) {
+          const cleanVid2 = sanitizeFilename(videoUpload2.filename, VIDEO_EXTS, 'promo_video_2');
+          const vidExt2 = path.extname(cleanVid2).toLowerCase();
+          const vidName2 = `preview-2${vidExt2}`;
+          let vid2Url = `/p/${slug}/${vidName2}`;
+          if (useR2Public) {
+            const videoKey2 = `${r2Prefix}/${slug}/${vidName2}`;
+            await uploadObjectToR2(r2Config, {
+              bucket: r2Config.bucket,
+              key: videoKey2,
+              body: videoUpload2.data,
+              contentType: MIME[vidExt2] || 'video/mp4',
+              cacheControl: 'public, max-age=604800',
+            });
+            vid2Url = `${r2Config.publicBaseUrl}/${videoKey2}`;
+          } else {
+            const dest2 = assertInsideDir(prodPubDir, path.join(prodPubDir, vidName2));
+            fs.writeFileSync(dest2, videoUpload2.data);
+          }
+          if (!videosList.some((v) => v?.url === vid2Url)) {
+            videosList.unshift({
+              title: `${meta.name} Feature Showcase Reel`,
+              caption: `Feature reel preview for ${meta.name}`,
+              url: vid2Url,
+              duration_ms: 15000,
+            });
+          }
+        } else if (typeof meta.promo_video_2_url === 'string' && meta.promo_video_2_url.trim()) {
+          const u2 = meta.promo_video_2_url.trim();
+          if (!videosList.some((v) => v?.url === u2)) {
+            videosList.unshift({
+              title: `${meta.name} Feature Showcase Reel`,
+              caption: `Feature reel preview for ${meta.name}`,
+              url: u2,
+              duration_ms: 15000,
+            });
+          }
+        }
+
         // Save optional buyer_zip STRICTLY inside R2_PRIVATE_BUCKET or local private_assets/ (never public/ or dist/)
-        let privateZipStorage = existing?.private_zip_storage || '';
-        let privateZipKey = existing?.private_zip_key || '';
+        let privateZipStorage = existingFinal?.private_zip_storage || '';
+        let privateZipKey = existingFinal?.private_zip_key || '';
         if (zipUpload) {
           sanitizeFilename(zipUpload.filename, new Set(['.zip']), 'buyer_zip');
           if (useR2Private) {
@@ -1099,13 +1169,18 @@ export function createStreamMochiServer({
           }
         }
 
-        // Upsert clean product JSON record
+        // Upsert clean product JSON record (preserves explicit Dodo Product IDs + auto-enriched metadata)
+        const dodoMain = String(meta.dodo_product_id ?? existingFinal?.dodo_product_id ?? '').trim();
+        const dodoAddon = String(meta.dodo_addon_product_id ?? existingFinal?.dodo_addon_product_id ?? '').trim();
         const record = {
-          ...(existing || {}),
+          ...(existingFinal || {}),
           ...meta,
           slug,
           category,
           price_usd: priceUsd,
+          ...(dodoMain ? { dodo_product_id: dodoMain } : {}),
+          ...(dodoAddon ? { dodo_addon_product_id: dodoAddon } : {}),
+          ...(videosList.length > 0 ? { videos: videosList } : {}),
           ...(useR2Public ? { media_base_url: r2Config.publicBaseUrl } : {}),
           ...(promoVideoUrl ? { promo_video_url: promoVideoUrl } : {}),
           ...(privateZipStorage ? { private_zip_storage: privateZipStorage } : {}),
@@ -1120,7 +1195,7 @@ export function createStreamMochiServer({
               rank: Number(s.rank || idx + 1),
               seo_filename: seoFilename,
               pin_title: String(s.pin_title || `${meta.name} — Slide ${idx + 1}`),
-              alt_text: String(s.alt_text || `${meta.name} — ${meta.subtitle || 'StreamMochi overlay'}`),
+              alt_text: String(s.alt_text || `${meta.name} — ${meta.subtitle || 'Streamochi overlay'}`),
             };
             if (typeof s.url === 'string' && s.url.trim()) {
               slideObj.url = s.url.trim();
@@ -1150,6 +1225,8 @@ export function createStreamMochiServer({
           status: 'published',
           slug,
           category,
+          auto_generated_fields: autoFields,
+          taxonomy: savedRecord.taxonomy || meta.taxonomy,
           database: dbActive() ? 'mongodb' : 'local-json',
           storage: useR2Public ? 'r2' : 'local',
           product_url: publicView.product_url,
@@ -1159,6 +1236,9 @@ export function createStreamMochiServer({
         };
         if (publicView.video_url) {
           responsePayload.video_url = publicView.video_url;
+        }
+        if (videosList.length > 0) {
+          responsePayload.videos = videosList;
         }
         sendJson(res, 200, responsePayload);
       } catch (err) {

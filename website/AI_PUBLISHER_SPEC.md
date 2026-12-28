@@ -1,0 +1,179 @@
+# Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
+
+> **Version:** `2.1` (Zero-Effort Auto-Classify + Dual Video Slots + Dodo Billing IDs)
+> **Live Base URL:** `https://streamochi.com`
+> **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
+
+---
+
+## 1. Zero-Effort Publishing Guarantee
+You do **NOT** need to manually manage categories, product types, tags, hidden tags, themes, color palettes, SEO meta descriptions, highlights, summary bullets, `price_inr`, slide SEO filenames, `alt_text`, related products, `#addons` bundles, sitemaps, or product feeds.
+
+Streamochi **auto-generates every omitted field upfront** on `POST /api/publish-product`, rebuilds the two-sided **Category ↔ Tag ↔ Product ↔ ProductRelation** graph immediately, and serves every page live from MongoDB Atlas with **zero rebuilds and zero restarts**.
+
+*(Anything you pass explicitly always overrides the auto-generated default.)*
+
+---
+
+## 2. Authentication
+Pass the Bearer token stored in `/var/www/streamochi/.env` (`STREAMMOCHI_PUBLISH_TOKEN`):
+
+```http
+Authorization: Bearer <STREAMMOCHI_PUBLISH_TOKEN>
+```
+
+*(Never commit or hardcode this token in public repos.)*
+
+---
+
+## 3. Publish or Update Any Listing (1 API Call)
+
+- **Endpoint:** `POST https://streamochi.com/api/publish-product`
+- **Content-Type:** `multipart/form-data`
+- **Max Total Upload:** `100 MB`
+- **Behavior:** Idempotent upsert (creates if new `slug`, updates cleanly if `slug` already exists while preserving existing R2/video/ZIP/Dodo fields unless overwritten).
+
+### A. Minimal Required Payload (Fastest Way!)
+Your AI agent only needs **2 required fields** inside `metadata`:
+
+```json
+{
+  "name": "Matcha Frog",
+  "price_usd": 14.99,
+  "description": "Cozy matcha frog stream pet with 5 evolving outfits, dances, and PNGTuber+ auto voice mode for Twitch, YouTube Live, and Kick."
+}
+```
+
+Streamochi automatically generates:
+- `slug` → `"matcha-frog"`
+- `category` & `product_type` → auto-detected (`stream-pets` | `stream-villages` | `avatars-army` | `chat-widgets` | `overlays` | `bundles`)
+- `price_inr` → automatic INR estimate (`Math.round(price_usd * 47)`)
+- `subtitle`, `compatibility[]`, `theme` (cluster hex palette)
+- `taxonomy` (`themes[]`, `sub_tags[]`, `hidden_tags[]`) → drives `#addons` cross-sells & Google Images visual clustering
+- `seo` (`title`, `short_title`, `meta_description`, up to 13 `tags[]`, `highlights[]`, `summary_bullets[]`, `description_markdown`)
+- `slides[]` SEO metadata (`seo_filename`, `pin_title`, natural `alt_text`) matching each uploaded image's real extension (`.jpg`, `.png`, `.webp`)
+- `Product.specs` typed schema validated for the detected category
+- Live routes & feeds updated instantly:
+  - `/` (homepage + lazy-on-hover card carousel)
+  - `/<category>/`
+  - `/p/<slug>/` (with JSON-LD `Product`, `ImageObject[]` licensable metadata, `VideoObject[]`, `FAQPage`, Rich Pin tags)
+  - `/p/<slug>/setup/` (strictly Etsy-compliant buyer onboarding hub)
+  - `/p/<slug>/demo.html` (custom uploaded demo OR auto-built StreamElements Split Studio Simulator)
+  - `/sitemap.xml` & `/image-sitemap.xml`
+  - `/feeds/google-merchant.xml` & `/feeds/pinterest-catalog.xml`
+
+### B. Full Optional Fields in `metadata` (Pass Only What You Have)
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | `string` *(required)* | Product display name (e.g., `"Clover"`) |
+| `price_usd` | `number` *(required)* | Non-negative USD price (e.g., `14.99`) |
+| `description` | `string` | Plain text description (used for auto-classification, SEO & markdown if `seo.*` omitted) |
+| `slug` | `string` | Optional (`a-z`, `0-9`, `-`, `_`, max 64). Auto-generated from `name` if omitted. |
+| `category` | `string` | Optional (`auto` or omit for auto-detection). Explicit values: `stream-pets`, `stream-villages`, `avatars-army`, `chat-widgets`, `overlays`, `bundles`. |
+| `subtitle` | `string` | Short tagline under title |
+| `price_inr` | `number` | Optional INR price |
+| `etsy_url` | `string` | Real Etsy listing URL *(never send `PLACEHOLDER` URLs!)* |
+| `gumroad_url` | `string` | Optional external checkout backup URL |
+| `india_upi_url` | `string` | Optional external UPI checkout URL |
+| `streamelements_share_url` | `string` | 1-click StreamElements duplicate/share overlay URL (shown on `/p/<slug>/setup/`) |
+| `drive_zip_url` | `string` | Optional backup `.ZIP` URL (shown on `/p/<slug>/setup/`) |
+| `dodo_product_id` | `string` | Dodo Payments `pdt_...` ID for on-site checkout |
+| `dodo_addon_product_id` | `string` | Optional discounted Dodo `pdt_...` ID when purchased as an `#addons` bundle item |
+| `demo_available` | `boolean` | Default `true` (auto-generates StreamElements Split Studio Simulator when no custom `demo_html` uploaded) |
+| `taxonomy` | `object` | Optional `{ themes: [], sub_tags: [], hidden_tags: [] }` (auto-inferred when omitted) |
+| `theme` | `object` | Optional `{ primary, accent, soft, sky, dark }` hex palette |
+| `seo` | `object` | Optional `{ title, short_title, meta_description, tags[], highlights[], summary_bullets[], description_markdown }` |
+| `slides` | `array` | Optional `[{ rank, seo_filename, pin_title, alt_text }]` (max 10; auto-generated when omitted) |
+| `videos` | `array` | Optional `[{ title, caption, url, poster, duration_ms }]` |
+| `promo_video_url` | `string` | Optional external URL for **Video 1 (gallery position 2)** |
+| `promo_video_2_url` | `string` | Optional external URL for **Video 2 (gallery position 5)** |
+| `features` | `object` | Optional pet lists `{ outfits[], animations[], expressions[], gags[] }` |
+| `is_published` | `boolean` | Default `true` (set `false` to stage without showing publicly) |
+
+### C. Multipart File Fields
+| Form Field | Accepted Types | Placement / Security |
+| --- | --- | --- |
+| `slides[]` (up to 10) | `.jpg`, `.jpeg`, `.png`, `.webp` | Public Cloudflare R2 (`R2_BUCKET`) when configured, else `/public/p/<slug>/images/`. Indexed in `/image-sitemap.xml`. |
+| `promo_video` | `.mp4`, `.webm` | **Gallery Position 2 (index 1)** + hover preview + Video Showcase (`preview.<ext>`). |
+| `promo_video_2` | `.mp4`, `.webm` | **Gallery Position 5 (index 4)** + hover preview + Video Showcase (`preview-2.<ext>`). |
+| `demo_html` | `.html`, `.htm` | Standalone live simulator served verbatim at `/p/<slug>/demo.html` (same-origin). |
+| `buyer_zip` | `.zip` | **Strictly private!** Stored in `R2_PRIVATE_BUCKET` (or `/private_assets/<slug>/bundle.zip`), never exposed in `/public` or `/dist`. Delivered only via signed expiring `/api/download/:slug?token=...` links. |
+
+---
+
+## 4. Example `curl` (Zero-Effort Publish)
+
+```bash
+curl -X POST https://streamochi.com/api/publish-product \
+  -H "Authorization: Bearer $STREAMMOCHI_PUBLISH_TOKEN" \
+  -F 'metadata={"name":"Matcha Frog","price_usd":14.99,"description":"Cozy matcha frog stream pet with 5 evolving outfits, cute dances, and PNGTuber+ auto voice mode.","etsy_url":"https://www.etsy.com/listing/1234567890","streamelements_share_url":"https://streamelements.com/dashboard?overlay=share-..."}' \
+  -F "slides[]=@./01-hero.jpg" \
+  -F "slides[]=@./02-outfits.jpg" \
+  -F "slides[]=@./03-obs-scene.jpg" \
+  -F "promo_video=@./video-01.mp4" \
+  -F "promo_video_2=@./video-02.mp4" \
+  -F "demo_html=@./simulator.html" \
+  -F "buyer_zip=@./matcha-frog-pack.zip"
+```
+
+### Example JSON Response (`200 OK`)
+```json
+{
+  "status": "published",
+  "slug": "matcha-frog",
+  "category": "stream-pets",
+  "auto_generated_fields": ["slug", "category", "product_type", "subtitle", "price_inr", "compatibility", "taxonomy", "theme", "seo", "slides"],
+  "taxonomy": {
+    "themes": ["cozy"],
+    "sub_tags": ["frog", "voice", "pngtuber", "outfits"],
+    "hidden_tags": ["streamelements", "no-code", "obs-studio", "twitch", "youtube-live", "kick", "stream-pets", "cozy"]
+  },
+  "database": "mongodb",
+  "storage": "local",
+  "product_url": "https://streamochi.com/p/matcha-frog/",
+  "setup_url": "https://streamochi.com/p/matcha-frog/setup",
+  "demo_url": "https://streamochi.com/p/matcha-frog/demo.html",
+  "image_urls": [
+    "https://streamochi.com/p/matcha-frog/images/matcha-frog-cozy-hero-streamelements.jpg"
+  ],
+  "video_url": "https://streamochi.com/p/matcha-frog/preview.mp4",
+  "videos": [
+    {
+      "title": "Matcha Frog Feature Showcase Reel",
+      "caption": "Feature reel preview for Matcha Frog",
+      "url": "/p/matcha-frog/preview-2.mp4",
+      "duration_ms": 15000
+    }
+  ]
+}
+```
+
+---
+
+## 5. Related Management Endpoints (All Automated)
+
+| Action | Method & Endpoint | Auth |
+| --- | --- | --- |
+| Health check | `GET /api/health` | Public |
+| List all products (JSON) | `GET /api/products` *(optional `?category=<id>`)* | Public |
+| Get single product (JSON) | `GET /api/products/:slug` | Public |
+| Delete product (cascades graph edges) | `DELETE /api/admin/products/:slug` | Bearer or Admin session |
+| Update Dodo Product IDs | `PUT /api/admin/billing/products/:slug` | Bearer or Admin session |
+| Override add-ons / taxonomy | `PUT /api/admin/products/:slug/addons` | Bearer or Admin session |
+| Force full relation graph rebuild | `POST /api/admin/relations/rebuild` | Bearer or Admin session |
+
+---
+
+## 6. Guardrails for Your AI Publisher Agent
+1. **Never send fake/placeholder URLs** (`PLACEHOLDER`, `example.com`, uncreated `gumroad.com/l/`). Omit the field until a real URL exists — Streamochi automatically hides unused buttons.
+2. **Etsy Policy:** Never include "buy cheaper off Etsy" or fee-avoidance copy inside descriptions, slides, or setup instructions.
+3. **Pinterest vs Website Images:** Keep clean `1:1` (`2000×2000`) & `16:9` (`1920×1080`) slides for Streamochi; generate separate `2:3` (`1000×1500`) graphics for Pinterest API pins so Pinterest doesn't outrank `streamochi.com` in Google Images.
+4. **Video Slot Rules:** Always pass the main motion demo as `promo_video` (maps to **position 2**) and the secondary feature reel as `promo_video_2` (maps to **position 5**).
+5. **No Duplicate Uploads:** Use the same `slug` (or exact same `name`) when updating an existing listing — Streamochi updates cleanly without creating duplicates.
+6. **Before Pushing Real Media at Scale:** Enable Cloudflare R2 keys in `/var/www/streamochi/.env` so images/videos host off zero-egress R2 (`cdn.streamochi.com`) rather than VPS disk.
+
+---
+
+## 7. Changelog
+- **v2.1 (2026-12-28):** Added zero-effort `autoClassify.mjs` (auto-generates `slug`, `category`, `product_type`, `subtitle`, `price_inr`, `compatibility`, `taxonomy`, `theme`, `seo`, and slide SEO stubs), `promo_video_2` upload for gallery **position 5**, `dodo_product_id` / `dodo_addon_product_id` passthrough, and `auto_generated_fields[]` response summary.
+- **v2.0:** MongoDB Atlas zero-rebuild live SSR, two-sided `ProductRelation` graph rebuild on publish, Cloudflare R2 SigV4 public/private buckets, SEO feeds, Dodo Payments billing.
