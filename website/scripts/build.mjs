@@ -601,7 +601,7 @@ function renderHeader(site, currentPath = '/') {
         <a href="/" ${isHome ? 'aria-current="page"' : ''} data-track-utm="true">Catalog</a>
         <a href="/stream-pets/" class="hide-xs" ${isPets ? 'aria-current="page"' : ''} data-track-utm="true">Pets</a>
         <a href="/overlays/" class="hide-xs" ${isOverlays ? 'aria-current="page"' : ''} data-track-utm="true">Overlays</a>
-        <a href="/p/clover/setup/" class="hide-xs" ${isSetup ? 'aria-current="page"' : ''} data-track-utm="true">Setup Hub</a>
+        <a href="/faq/" ${currentPath.startsWith('/faq/') ? 'aria-current="page"' : ''} class="hide-xs">Help &amp; FAQ</a>
         <a href="/login/" id="nav-account-link">Sign In</a>
         ${
           site.social?.etsy_shop
@@ -652,7 +652,7 @@ function renderFooter(site, { includeCheckout = false } = {}) {
           <a href="/faq/">Help &amp; FAQ</a>
           <a href="/contact/">Contact Us</a>
           <a href="/shipping/">Digital Delivery</a>
-          <a href="/p/clover/setup/" data-track-utm="true">Setup Hub Guide</a>
+          <a href="/profile/?tab=library">Orders &amp; Library</a>
           <a href="/sitemap.xml">Sitemap</a>
         </nav>
         <nav class="footer-col" aria-label="Legal and policies">
@@ -1981,7 +1981,7 @@ export function buildContactPage(site, domain) {
           <h3>Setup Guides &amp; Storefronts</h3>
           <p style="margin:0 0 10px;color:var(--ink-soft);font-size:.9rem">Already purchased? Jump into your step-by-step Setup Hub or browse our verified shop links.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <a class="btn btn-outline btn-sm" href="/p/clover/setup/">Setup Hub Example</a>
+            <a class="btn btn-outline btn-sm" href="/faq/">Help &amp; FAQ</a>
             ${site.social?.etsy_shop ? `<a class="btn btn-soft btn-sm" href="${esc(safeHref(site.social.etsy_shop))}" target="_blank" rel="noopener noreferrer">Etsy Shop</a>` : ''}
           </div>
         </div>
@@ -2393,8 +2393,8 @@ export function buildSite({
   copyDirRecursive(assetsDir, path.join(distDir, 'assets'));
 
   const rawCatalog = loadCatalog(catalogDir, site);
-  if (rawCatalog.length === 0) {
-    throw new Error(`No product JSON files found in ${catalogDir}.`);
+  if (rawCatalog.length === 0 && logger && typeof logger.log === 'function') {
+    logger.log(`[${site.brand_name}] Note: 0 static JSON files in ${catalogDir} (live SSR serves published products from DB).`);
   }
 
   // Enrich each product with resolved local or Cloudflare R2 media URLs (+ edge Transform srcset)
