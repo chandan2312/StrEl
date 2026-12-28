@@ -1425,43 +1425,46 @@ export function createStreamMochiServer({
   return server;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE)) {
+export async function startServer() {
   loadDotEnv(DEFAULT_ROOT);
   const port = Number(process.env.PORT || 4173);
   const host = process.env.HOST || '127.0.0.1';
   const r2Cfg = getR2Config(process.env);
   const mongoUri = String(process.env.MONGODB_URI || '').trim();
 
-  (async () => {
-    let dbReady = false;
-    if (mongoUri) {
-      try {
-        await connectDb(mongoUri);
-        dbReady = true;
-      } catch (err) {
-        console.error('[StreamMochi] MongoDB connection failed — falling back to local /catalog JSON:', err.message);
-      }
+  let dbReady = false;
+  if (mongoUri) {
+    try {
+      await connectDb(mongoUri);
+      dbReady = true;
+    } catch (err) {
+      console.error('[Streamochi] MongoDB connection failed — falling back to local /catalog JSON:', err.message);
     }
+  }
 
-    const server = createStreamMochiServer({
-      publishToken: process.env.STREAMMOCHI_PUBLISH_TOKEN || '',
-      downloadSecret: process.env.STREAMMOCHI_DOWNLOAD_SECRET || '',
-      r2Config: r2Cfg,
-      useDb: dbReady,
-    });
-    server.listen(port, host, () => {
-      console.log(`[StreamMochi] Live SSR & API ready at http://${host}:${port}`);
-      console.log(`[StreamMochi] Database: ${dbReady ? 'MongoDB Atlas (zero-rebuild live SSR!)' : 'local (/catalog JSON)'}`);
-      console.log(
-        `[StreamMochi] Media storage: ${isR2Configured(r2Cfg) ? `Cloudflare R2 (${r2Cfg.publicBaseUrl})` : 'local (/public)'}`,
-      );
-      const dodoBoot = getDodoConfig(process.env);
-      console.log(
-        `[StreamMochi] Billing: ${isDodoConfigured(dodoBoot) ? `Dodo Payments (${dodoBoot.mode})` : 'Dodo Payments (awaiting DODO_PAYMENTS_API_KEY in .env)'}`,
-      );
-      if (!process.env.STREAMMOCHI_PUBLISH_TOKEN) {
-        console.log('[StreamMochi] Note: STREAMMOCHI_PUBLISH_TOKEN not set (admin/publish APIs return 503).');
-      }
-    });
-  })();
+  const server = createStreamMochiServer({
+    publishToken: process.env.STREAMMOCHI_PUBLISH_TOKEN || '',
+    downloadSecret: process.env.STREAMMOCHI_DOWNLOAD_SECRET || '',
+    r2Config: r2Cfg,
+    useDb: dbReady,
+  });
+  server.listen(port, host, () => {
+    console.log(`[Streamochi] Live SSR & API ready at http://${host}:${port}`);
+    console.log(`[Streamochi] Database: ${dbReady ? 'MongoDB Atlas (zero-rebuild live SSR!)' : 'local (/catalog JSON)'}`);
+    console.log(
+      `[Streamochi] Media storage: ${isR2Configured(r2Cfg) ? `Cloudflare R2 (${r2Cfg.publicBaseUrl})` : 'local (/public)'}`,
+    );
+    const dodoBoot = getDodoConfig(process.env);
+    console.log(
+      `[Streamochi] Billing: ${isDodoConfigured(dodoBoot) ? `Dodo Payments (${dodoBoot.mode})` : 'Dodo Payments (awaiting DODO_PAYMENTS_API_KEY in .env)'}`,
+    );
+    if (!process.env.STREAMMOCHI_PUBLISH_TOKEN) {
+      console.log('[Streamochi] Note: STREAMMOCHI_PUBLISH_TOKEN not set (admin/publish APIs return 503).');
+    }
+  });
+  return server;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE)) {
+  startServer();
 }

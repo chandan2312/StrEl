@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'streamochi',
-      script: 'scripts/serve.mjs',
+      script: 'scripts/start.mjs',
       cwd: __dirname,
       instances: 1,
       exec_mode: 'fork',
