@@ -33,6 +33,7 @@ import {
   buildPinterestCatalogFeedXml,
   buildVideoSitemapXml,
 } from './lib/seo.mjs';
+import { buildCfVariantList } from './lib/mediaSeo.mjs';
 
 export { buildGoogleMerchantFeedXml, buildPinterestCatalogFeedXml, buildVideoSitemapXml };
 
@@ -292,11 +293,18 @@ function loadCatalog(catalogDir, site) {
   return sortAndNormalizeCatalog(rawItems, site);
 }
 
-export function enrichCatalog(rawItems, site, { publicDir, domain, mediaBaseUrl = '', r2Prefix = 'p' } = {}) {
+export function enrichCatalog(
+  rawItems,
+  site,
+  { publicDir, domain, mediaBaseUrl = '', r2Prefix = 'p', cfImageTransforms } = {},
+) {
   const normalized = sortAndNormalizeCatalog(rawItems, site);
   const cleanDomain = String(domain || site.domain).replace(/\/$/, '');
   const cleanBase = String(mediaBaseUrl || '').trim().replace(/\/+$/, '');
   const cleanPrefix = String(r2Prefix || site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, '');
+  const useCfTransforms = Boolean(
+    cfImageTransforms ?? (process.env.CF_IMAGE_TRANSFORMS === '1' || site.media?.cf_image_transforms === true),
+  );
 
   return normalized.map((item) => {
     const prodPubDir = publicDir ? path.join(publicDir, 'p', item.slug) : null;
@@ -314,7 +322,13 @@ export function enrichCatalog(rawItems, site, { publicDir, domain, mediaBaseUrl 
     const hasDemo = customDemo || item.demo_available !== false;
     const resolvedSlides = item.slides.map((s) => {
       const resolvedUrl = getSlideMediaUrl(item, s, cleanBase, cleanPrefix);
-      return { ...s, resolvedUrl, absoluteUrl: toAbsoluteUrl(resolvedUrl, cleanDomain) };
+      const absoluteUrl = toAbsoluteUrl(resolvedUrl, cleanDomain);
+      const variants = Array.isArray(s.variants) && s.variants.length > 0
+        ? s.variants
+        : useCfTransforms
+          ? buildCfVariantList(absoluteUrl, s.width || 2000)
+          : [];
+      return { ...s, resolvedUrl, absoluteUrl, variants };
     });
     const resolvedVideos = [];
     if (videoUrl) {
@@ -2393,6 +2407,7 @@ export function buildSite({
   domain: domainOverride,
   mediaBaseUrl: mediaBaseOverride,
   skipLocalMedia: skipLocalMediaOverride,
+  cfImageTransforms: cfTransformsOverride,
   logger = console,
 } = {}) {
   const catalogDir = path.join(rootDir, 'catalog');
@@ -2425,8 +2440,14 @@ export function buildSite({
     throw new Error(`No product JSON files found in ${catalogDir}.`);
   }
 
-  // Enrich each product with resolved local or Cloudflare R2 media URLs
-  const catalog = enrichCatalog(rawCatalog, site, { publicDir, domain, mediaBaseUrl, r2Prefix });
+  // Enrich each product with resolved local or Cloudflare R2 media URLs (+ edge Transform srcset)
+  const catalog = enrichCatalog(rawCatalog, site, {
+    publicDir,
+    domain,
+    mediaBaseUrl,
+    r2Prefix,
+    cfImageTransforms: cfTransformsOverride,
+  });
 
   // Homepage
   fs.writeFileSync(path.join(distDir, 'index.html'), buildHomepage(site, domain, catalog), 'utf8');

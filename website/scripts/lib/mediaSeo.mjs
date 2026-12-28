@@ -3,16 +3,19 @@
  *  - Pure-Node real image dimension detector (`readImageDimensions`) for JPEG, PNG, and WebP.
  *  - Pure-Node Adobe XMP APP1 metadata embedder (`embedJpegXmp`) — writes Creator, Credit,
  *    Copyright, License URL, Title, Description & Keywords straight into every uploaded JPEG.
- *  - Responsive WebP `srcset` variant generator (`generateWebpVariants`: 480w, 960w, 1600w)
- *    via `scripts/lib/media_process.py` (gracefully skips when Python/Pillow isn't installed).
- *  - Video metadata probe & sharp poster extraction (`probeVideoAndPoster`) via `ffprobe` & `ffmpeg`
- *    (gracefully falls back to 15000ms default if unavailable).
+ *  - Cloudflare Image Transformations URL builder (`buildCfTransformUrl` / `buildCfVariantList`)
+ *    for zero-VPS-CPU edge resizing (`480w`/`960w`/`1600w`, WebP/AVIF auto, `metadata=copyright`).
+ *  - Optional non-blocking async, CPU/IO-throttled fallback (`generateWebpVariantsAsync`,
+ *    `probeVideoAndPosterAsync`) gated off automatically in R2 mode or via `VPS_MEDIA_PROCESSING=0`.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PY_WORKER = path.join(THIS_DIR, 'media_process.py');
@@ -295,6 +298,175 @@ export function probeVideoAndPoster(videoBuf, ext = '.mp4') {
         if (fs.existsSync(posterFile)) {
           result.posterBuf = fs.readFileSync(posterFile);
         }
+      } catch {
+        // non-fatal
+      }
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+  return result;
+}
+
+/**
+ * Determines whether heavy VPS media encoding (Pillow/ffmpeg) should run.
+ * Defaults OFF when R2 is active so zero encoding load hits the VPS; can be forced with
+ * `VPS_MEDIA_PROCESSING=0` (always off) or `VPS_MEDIA_PROCESSING=1` (guarded async mode).
+ */
+export function isVpsMediaProcessingEnabled(env = process.env, { useR2Public = false } = {}) {
+  const raw = String(env.VPS_MEDIA_PROCESSING ?? '').trim().toLowerCase();
+  if (raw === '0' || raw === 'false' || raw === 'off' || raw === 'no') return false;
+  if (raw === '1' || raw === 'true' || raw === 'on' || raw === 'yes') return true;
+  return !useR2Public;
+}
+
+/**
+ * Rewrites a custom-domain public HTTPS image URL (e.g. `https://cdn.streamochi.com/p/slug/images/hero.jpg`)
+ * to a Cloudflare Image Transformations edge URL preserving copyright/XMP metadata.
+ * Safely returns `''` for SVGs, relative paths, already-transformed URLs, or `*.r2.dev` buckets.
+ */
+export function buildCfTransformUrl(rawUrl, { width, quality = 82, format = 'auto', metadata = 'copyright' } = {}) {
+  const s = String(rawUrl || '').trim();
+  const w = Math.round(Number(width || 0));
+  if (!s || w <= 0 || !/^https:\/\//i.test(s)) return '';
+  if (s.includes('/cdn-cgi/image/')) return '';
+  const cleanPath = s.split(/[?#]/)[0].toLowerCase();
+  if (cleanPath.endsWith('.svg')) return '';
+  let parsed;
+  try {
+    parsed = new URL(s);
+  } catch {
+    return '';
+  }
+  if (parsed.hostname.endsWith('.r2.dev')) return '';
+  const opts = `width=${w},quality=${Math.max(40, Math.min(95, Math.round(quality)))},format=${format},metadata=${metadata}`;
+  return `${parsed.origin}/cdn-cgi/image/${opts}${parsed.pathname}`;
+}
+
+/**
+ * Builds edge-transformed Cloudflare srcset entries strictly smaller than the original width.
+ */
+export function buildCfVariantList(rawUrl, origW = 2000, widths = [480, 960, 1600]) {
+  const maxW = Number(origW || 2000);
+  const out = [];
+  for (const w of widths) {
+    if (w >= maxW) continue;
+    const url = buildCfTransformUrl(rawUrl, { width: w });
+    if (url) out.push({ w, url });
+  }
+  return out;
+}
+
+let cachedNicePrefix = null;
+function getLowPriorityPrefix() {
+  if (cachedNicePrefix !== null) return cachedNicePrefix;
+  if (process.platform !== 'linux') {
+    cachedNicePrefix = [];
+    return cachedNicePrefix;
+  }
+  const hasNice = hasCmd('nice');
+  const hasIonice = hasCmd('ionice');
+  if (hasIonice && hasNice) cachedNicePrefix = ['ionice', '-c3', 'nice', '-n', '19'];
+  else if (hasNice) cachedNicePrefix = ['nice', '-n', '19'];
+  else cachedNicePrefix = [];
+  return cachedNicePrefix;
+}
+
+function wrapLowPriority(bin, args) {
+  const p = getLowPriorityPrefix();
+  if (p.length === 0) return { cmd: bin, args };
+  return { cmd: p[0], args: [...p.slice(1), bin, ...args] };
+}
+
+const SINGLE_THREAD_ENV = {
+  ...process.env,
+  OMP_NUM_THREADS: '1',
+  OPENBLAS_NUM_THREADS: '1',
+  MKL_NUM_THREADS: '1',
+  NUMEXPR_NUM_THREADS: '1',
+};
+
+/**
+ * Non-blocking, single-threaded, idle-priority (`nice -n 19 ionice -c3`) Pillow WebP worker.
+ */
+export async function generateWebpVariantsAsync(imageBuf, { widths = [480, 960, 1600], quality = 82 } = {}) {
+  if (!Buffer.isBuffer(imageBuf) || imageBuf.length < 32 || !fs.existsSync(PY_WORKER)) return [];
+  const py = findPython();
+  if (!py) return [];
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-img-'));
+  try {
+    const inFile = path.join(tmpDir, 'input.bin');
+    fs.writeFileSync(inFile, imageBuf);
+    const { cmd, args } = wrapLowPriority(py, [PY_WORKER, inFile, tmpDir, widths.join(','), String(quality)]);
+    const { stdout } = await execFileAsync(cmd, args, {
+      encoding: 'utf8',
+      timeout: 20000,
+      env: SINGLE_THREAD_ENV,
+    });
+    const meta = JSON.parse(String(stdout || '').trim() || '{}');
+    const variants = [];
+    for (const v of meta.variants || []) {
+      const f = path.join(tmpDir, v.filename);
+      if (fs.existsSync(f)) {
+        variants.push({ w: Number(v.w), ext: '.webp', data: fs.readFileSync(f) });
+      }
+    }
+    return variants;
+  } catch {
+    return [];
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Non-blocking, single-threaded (`-threads 1`), idle-priority (`nice -n 19 ionice -c3`)
+ * video probe & poster grabber so co-hosted apps never experience CPU/IO jitter.
+ */
+export async function probeVideoAndPosterAsync(videoBuf, ext = '.mp4') {
+  const result = { duration_ms: 15000, width: null, height: null, posterBuf: null };
+  if (!Buffer.isBuffer(videoBuf) || videoBuf.length < 64) return result;
+  if (cachedHasFfprobe === null) cachedHasFfprobe = hasCmd('ffprobe');
+  if (cachedHasFfmpeg === null) cachedHasFfmpeg = hasCmd('ffmpeg');
+  if (!cachedHasFfprobe && !cachedHasFfmpeg) return result;
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-vid-'));
+  try {
+    const inFile = path.join(tmpDir, `clip${ext}`);
+    fs.writeFileSync(inFile, videoBuf);
+
+    if (cachedHasFfprobe) {
+      try {
+        const { cmd, args } = wrapLowPriority('ffprobe', [
+          '-v', 'error', '-select_streams', 'v:0',
+          '-show_entries', 'stream=width,height:format=duration',
+          '-of', 'json', inFile,
+        ]);
+        const { stdout } = await execFileAsync(cmd, args, { encoding: 'utf8', timeout: 12000, env: SINGLE_THREAD_ENV });
+        const info = JSON.parse(String(stdout || '') || '{}');
+        const durSec = Number(info.format?.duration);
+        if (Number.isFinite(durSec) && durSec >= 0.5) result.duration_ms = Math.round(durSec * 1000);
+        const st = info.streams?.[0];
+        if (st?.width && st?.height) {
+          result.width = Number(st.width);
+          result.height = Number(st.height);
+        }
+      } catch {
+        // keep defaults
+      }
+    }
+
+    if (cachedHasFfmpeg) {
+      const seekSec = Math.max(0.1, Math.min(0.8, (result.duration_ms / 1000) * 0.15));
+      const posterFile = path.join(tmpDir, 'poster.jpg');
+      try {
+        const { cmd, args } = wrapLowPriority('ffmpeg', [
+          '-y', '-threads', '1', '-ss', seekSec.toFixed(2), '-i', inFile,
+          '-frames:v', '1', '-q:v', '3', posterFile,
+        ]);
+        await execFileAsync(cmd, args, { timeout: 20000, env: SINGLE_THREAD_ENV });
+        if (fs.existsSync(posterFile)) result.posterBuf = fs.readFileSync(posterFile);
       } catch {
         // non-fatal
       }

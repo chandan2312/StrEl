@@ -10,6 +10,9 @@ import {
   readImageDimensions,
   embedJpegXmp,
   generateWebpVariants,
+  buildCfTransformUrl,
+  buildCfVariantList,
+  isVpsMediaProcessingEnabled,
 } from '../scripts/lib/mediaSeo.mjs';
 import {
   buildVideoSitemapXml,
@@ -18,7 +21,7 @@ import {
   buildImageObject,
   buildVideoObjects,
 } from '../scripts/lib/seo.mjs';
-import { buildSite, buildRobotsTxt } from '../scripts/build.mjs';
+import { buildSite, buildRobotsTxt, enrichCatalog } from '../scripts/build.mjs';
 import { createStreamMochiServer } from '../scripts/serve.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -326,6 +329,106 @@ test('buildSite and POST /api/publish-product persist media SEO, srcset, XMP, an
     if (hasPythonPillow()) {
       assert.match(prodHtml, /srcset="[^"]*480w\.webp 480w/);
     }
+  } finally {
+    await new Promise((r) => server.close(r));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('Cloudflare Image Transformations build edge srcset and VPS encoding defaults off with R2', async () => {
+  const r2Hero = 'https://cdn.streamochi.com/p/clover/images/hero.jpg';
+  assert.equal(
+    buildCfTransformUrl(r2Hero, { width: 480 }),
+    'https://cdn.streamochi.com/cdn-cgi/image/width=480,quality=82,format=auto,metadata=copyright/p/clover/images/hero.jpg',
+  );
+  assert.equal(buildCfTransformUrl('https://pub-abc123.r2.dev/p/clover/images/hero.jpg', { width: 480 }), '');
+  assert.equal(buildCfTransformUrl('https://cdn.streamochi.com/p/clover/images/icon.svg', { width: 480 }), '');
+  assert.deepEqual(buildCfVariantList(r2Hero, 1000).map((v) => v.w), [480, 960]);
+
+  assert.equal(isVpsMediaProcessingEnabled({}, { useR2Public: true }), false);
+  assert.equal(isVpsMediaProcessingEnabled({ VPS_MEDIA_PROCESSING: '0' }, { useR2Public: false }), false);
+  assert.equal(isVpsMediaProcessingEnabled({ VPS_MEDIA_PROCESSING: '1' }, { useR2Public: true }), true);
+
+  const enriched = enrichCatalog(
+    [{
+      slug: 'clover-cf',
+      name: 'Clover CF',
+      category: 'stream-pets',
+      price_usd: 14.99,
+      media_base_url: 'https://cdn.streamochi.com',
+      slides: [{ rank: 1, seo_filename: 'hero.jpg', width: 2000, height: 2000 }],
+    }],
+    SITE,
+    { domain: 'https://streamochi.com', cfImageTransforms: true },
+  );
+  assert.deepEqual(enriched[0].slides[0].variants.map((v) => v.w), [480, 960, 1600]);
+  assert.match(enriched[0].slides[0].variants[0].url, /\/cdn-cgi\/image\/width=480,quality=82,format=auto,metadata=copyright\//);
+
+  // Verify VPS_MEDIA_PROCESSING disabled path accepts pre-built poster & metadata with zero encoding
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'streamochi-novps-'));
+  fs.mkdirSync(path.join(tmp, 'catalog'), { recursive: true });
+  fs.mkdirSync(path.join(tmp, 'public'), { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, 'site.config.json'), path.join(tmp, 'site.config.json'));
+  const mem = new Map();
+  const server = createStreamMochiServer({
+    rootDir: tmp,
+    publishToken: 'novps-tok-1',
+    vpsMediaProcessing: false,
+    cfImageTransforms: true,
+    siteBaseUrl: 'https://streamochi.com',
+    dataStore: {
+      list: async () => [...mem.values()],
+      get: async (s) => mem.get(s) || null,
+      upsert: async (r) => { mem.set(r.slug, structuredClone(r)); return mem.get(r.slug); },
+      remove: async (s) => mem.delete(s),
+    },
+    logger: { log() {}, error() {} },
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const health = await (await fetch(`${base}/api/health`)).json();
+    assert.equal(health.media_processing, 'r2-cf-transforms');
+
+    const boundary = '----StreamochiNoVps';
+    const fakeMp4 = Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32, 0x00, 0x00, 0x00, 0x00]);
+    const posterJpg = makeMinimalJpeg(1280, 720);
+    const body = Buffer.concat([
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n\r\n` +
+          JSON.stringify({
+            name: 'Cloud Bunny',
+            price_usd: 14.99,
+            promo_video_duration_ms: 9500,
+            promo_video_width: 1280,
+            promo_video_height: 720,
+          }) +
+          `\r\n`,
+      ),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="slides[]"; filename="hero.png"\r\nContent-Type: image/png\r\n\r\n`),
+      makeSolidPng(1000, 600),
+      Buffer.from(`\r\n--${boundary}\r\nContent-Disposition: form-data; name="promo_video"; filename="clip.mp4"\r\nContent-Type: video/mp4\r\n\r\n`),
+      fakeMp4,
+      Buffer.from(`\r\n--${boundary}\r\nContent-Disposition: form-data; name="promo_video_poster"; filename="poster.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`),
+      posterJpg,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const pubRes = await fetch(`${base}/api/publish-product`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer novps-tok-1', 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+      body,
+    });
+    assert.equal(pubRes.status, 200);
+    const pub = await pubRes.json();
+    assert.equal(pub.media_processing, 'r2-cf-transforms');
+    const saved = mem.get('cloud-bunny');
+    assert.deepEqual(saved.slides[0].variants, undefined);
+    assert.equal(saved.promo_video_poster, '/p/cloud-bunny/preview-poster.jpg');
+    assert.equal(saved.promo_video_duration_ms, 9500);
+    assert.equal(saved.promo_video_width, 1280);
+    assert.equal(saved.promo_video_height, 720);
+    const savedPoster = fs.readFileSync(path.join(tmp, 'public', 'p', 'cloud-bunny', 'preview-poster.jpg'));
+    assert.match(savedPoster.toString('utf8'), /https:\/\/streamochi\.com\/license\//);
   } finally {
     await new Promise((r) => server.close(r));
     fs.rmSync(tmp, { recursive: true, force: true });

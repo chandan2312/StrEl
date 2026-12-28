@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.3` (Automated Google Images & Video SEO: Real Dimensions + XMP/IPTC + WebP `srcset` + Auto Video Posters + `/video-sitemap.xml`)
+> **Version:** `2.4` (Zero-VPS-CPU R2 Offload + Cloudflare Image Transformations + Pre-Built Poster Support + Guarded Async Fallback)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -86,6 +86,8 @@ Streamochi automatically generates:
 | `slides` | `array` | Optional `[{ rank, seo_filename, pin_title, alt_text }]` (max 10; auto-generated when omitted) |
 | `videos` | `array` | Optional `[{ title, caption, url, poster, duration_ms }]` |
 | `promo_video_url` | `string` | Optional external URL for **Video 1 (gallery position 2)** |
+| `promo_video_poster` | `string` | Optional pre-built poster image URL for **Video 1** (zero VPS CPU) |
+| `promo_video_duration_ms` / `promo_video_width` / `promo_video_height` | `number` | Optional exact duration/resolution for **Video 1** (avoids VPS `ffprobe`) |
 | `promo_video_2_url` | `string` | Optional external URL for **Video 2 (gallery position 5)** |
 | `features` | `object` | Optional pet lists `{ outfits[], animations[], expressions[], gags[] }` |
 | `is_published` | `boolean` | Default `true` (set `false` to stage without showing publicly) |
@@ -95,7 +97,9 @@ Streamochi automatically generates:
 | --- | --- | --- |
 | `slides[]` (up to 10) | `.jpg`, `.jpeg`, `.png`, `.webp` | Automatically inspects real pixel `width`/`height`, embeds **Adobe XMP/IPTC ownership metadata** (`Streamochi`, copyright, `https://streamochi.com/license/`, keywords) inside JPEGs, generates responsive **WebP `srcset` variants (`480w`, `960w`, `1600w`, no upscale)** via Pillow when available, uploads to public Cloudflare R2 (`R2_BUCKET`) or `/public/p/<slug>/images/`, and indexes in `/image-sitemap.xml`. |
 | `promo_video` | `.mp4`, `.webm` | **Gallery Position 2 (index 1)** + hover preview + Video Showcase (`preview.<ext>`). Automatically runs `ffprobe` for exact `duration_ms`, `width`, `height` and `ffmpeg` to extract an XMP-tagged sharp poster (`preview-poster.jpg`), indexed in `/video-sitemap.xml` & `VideoObject` JSON-LD. |
-| `promo_video_2` | `.mp4`, `.webm` | **Gallery Position 5 (index 4)** + hover preview + Video Showcase (`preview-2.<ext>`). Automatically probed (`ffprobe`) + XMP-tagged poster (`preview-2-poster.jpg`), indexed in `/video-sitemap.xml` & `VideoObject` JSON-LD. |
+| `promo_video_poster` | `.jpg`, `.jpeg`, `.png`, `.webp` | Optional pre-built sharp poster for **Video 1** (stored straight to R2/disk with XMP injected in `<2ms` — avoids VPS `ffmpeg`). |
+| `promo_video_2` | `.mp4`, `.webm` | **Gallery Position 5 (index 4)** + hover preview + Video Showcase (`preview-2.<ext>`). Automatically probed (`ffprobe`) + XMP-tagged poster (`preview-2-poster.jpg`) only when `VPS_MEDIA_PROCESSING=1`. |
+| `promo_video_2_poster` | `.jpg`, `.jpeg`, `.png`, `.webp` | Optional pre-built sharp poster for **Video 2** (stored straight to R2/disk with XMP injected in `<2ms` — avoids VPS `ffmpeg`). |
 | `demo_html` | `.html`, `.htm` | Standalone live simulator served verbatim at `/p/<slug>/demo.html` (same-origin). |
 | `buyer_zip` | `.zip` | **Strictly private!** Stored in `R2_PRIVATE_BUCKET` (or `/private_assets/<slug>/bundle.zip`), never exposed in `/public` or `/dist`. Delivered only via signed expiring `/api/download/:slug?token=...` links. |
 
@@ -177,13 +181,14 @@ curl -X POST https://streamochi.com/api/publish-product \
 
 ---
 
-## 7. Automatic Media SEO Pipeline (v2.3 — Zero Manual Work)
-When `POST /api/publish-product` receives images or videos, Streamochi automatically runs `scripts/lib/mediaSeo.mjs`:
-- **Exact Dimensions:** Reads real pixel `width`/`height` for JPEG, PNG, and WebP (pure Node, zero deps) and emits accurate `<img>` attributes, `og:image:width`/`height`, and `ImageObject` JSON-LD on Home, Category, and Product pages (zero CLS).
-- **Embedded XMP/IPTC Metadata:** Injects/replaces Adobe XMP `APP1` packets directly inside uploaded JPEGs (`dc:creator`, `photoshop:Credit`, `photoshop:Headline`, `dc:description`, `dc:rights`, `dc:subject` keywords, `xmpRights:WebStatement: https://streamochi.com/license/`) for Google Images "Licensable" badges & Lens ownership attribution.
-- **Responsive WebP `srcset`:** Generates `480w`, `960w`, and `1600w` WebP variants (never upscaling) via `scripts/lib/media_process.py` (Python Pillow), serving `srcset`/`sizes` on cards, hero carousels, and galleries, and lightweight `480w` WebP thumbnails on `<img width="120">` pickers and `ImageObject.thumbnailUrl`. *(Gracefully skipped if Pillow is absent.)*
-- **Auto Video Probing & Posters:** Runs `ffprobe` for exact `duration_ms`, `width`, `height` and `ffmpeg` to extract an XMP-tagged poster JPG (`preview-poster.jpg` for `promo_video`, `preview-2-poster.jpg` for `promo_video_2`) around `0.15 × duration` (`0.1–0.8s`). *(Falls back cleanly to `15000ms` if `ffmpeg` is absent.)*
-- **Official Video Sitemap & Schema:** Serves `/video-sitemap.xml` (`xmlns:video`, with `<video:thumbnail_loc>`, `<video:title>`, `<video:description>`, `<video:content_loc>`, `<video:duration>`, `<video:publication_date>`, `<video:family_friendly>`, `<video:category>`, and up to 10 `<video:tag>` entries), lists it in `/robots.txt`, and emits enriched `VideoObject` JSON-LD (`encodingFormat`, full ISO 8601 `uploadDate`, `inLanguage`, `isFamilyFriendly`, real `width`/`height`).
+## 7. Automatic Zero-VPS-CPU Media SEO Pipeline (v2.4 — R2 + Cloudflare Edge)
+To keep the 2-core VPS completely free for co-hosted apps (`mt5-bridge`, `tradespace-web`), **heavy image/video encoding defaults OFF when R2 is active** (and can be explicitly pinned via `VPS_MEDIA_PROCESSING=0`):
+- **Exact Dimensions & XMP/IPTC (Always ON, pure Node `<2ms`, ~0% CPU):** Reads real pixel `width`/`height` for JPEG, PNG, and WebP, and embeds Adobe XMP `APP1` packets directly inside uploaded JPEGs (`dc:creator`, `photoshop:Credit`, `photoshop:Headline`, `dc:description`, `dc:rights`, `dc:subject` keywords, `xmpRights:WebStatement: https://streamochi.com/license/`) before streaming to R2.
+- **Cloudflare Image Transformations (`CF_IMAGE_TRANSFORMS=1`):** Rewrites custom-domain R2 image URLs (`https://cdn.streamochi.com/...`, skipping `.r2.dev` and `.svg`) into edge-cached `/cdn-cgi/image/width=480|960|1600,quality=82,format=auto,metadata=copyright/...` `srcset` URLs and `ImageObject.thumbnailUrl` — **0 VPS CPU, 0 extra R2 storage, WebP/AVIF auto, XMP copyright preserved.**
+- **Zero-VPS Video Posters:** Send optional `promo_video_poster` / `promo_video_2_poster` files plus `promo_video_duration_ms`/`promo_video_width`/`promo_video_height` from your AI publisher straight to R2.
+- **Guarded Async Fallback (`VPS_MEDIA_PROCESSING=1` only):** Non-blocking `execFile` + `nice -n 19 ionice -c3` + `-threads 1` + `OMP_NUM_THREADS=1` + 1-at-a-time publish lock queue so co-hosted apps never feel jitter.
+- **Official Video Sitemap & Schema:** Serves `/video-sitemap.xml` (`xmlns:video`), lists it in `/robots.txt`, and emits enriched `VideoObject`/`ImageObject` JSON-LD across Home, Category, and Product pages.
+- **Status Visibility:** Both `GET /api/health` and `POST /api/publish-product` return `"media_processing": "r2-cf-transforms" | "r2-direct" | "vps-guarded" | "none"`.
 
 ---
 
@@ -199,6 +204,7 @@ Every successful `POST /api/publish-product` response automatically includes (an
 ---
 
 ## 9. Changelog
+- **v2.4 (2026-12-28):** Offloaded heavy media processing off the 2-core VPS: added Cloudflare Image Transformations edge `srcset` (`CF_IMAGE_TRANSFORMS=1`, `metadata=copyright,format=auto`), `VPS_MEDIA_PROCESSING=0` default in R2 mode, non-blocking `nice -n 19 ionice -c3` + `-threads 1` + serial queue fallback, pre-built `promo_video_poster` / `promo_video_2_poster` uploads + `promo_video_duration_ms`/`width`/`height` fields, and `media_processing` field in `/api/health` & publish responses.
 - **v2.3 (2026-12-28):** Added `scripts/lib/mediaSeo.mjs` + `scripts/lib/media_process.py`: pure-Node JPEG/PNG/WebP dimension detection, Adobe XMP/IPTC APP1 auto-embedding on uploaded JPEGs, automatic `480w`/`960w`/`1600w` WebP `srcset` variant generation (cards, hero carousel, gallery, `120px` thumbs, `ImageObject.thumbnailUrl`), `ffprobe`/`ffmpeg` exact video duration + resolution + XMP-tagged auto poster extraction for `promo_video` (pos 2) and `promo_video_2` (pos 5), official `/video-sitemap.xml` (listed in `/robots.txt`), and enriched `VideoObject`/`ImageObject` JSON-LD across Home, Category, and Product pages.
 - **v2.2 (2026-12-28):** Added `automation.mjs` (`publish_kit` with 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template), `GET /api/products/:slug/kit`, `GET /api/admin/audit-content`, real per-URL `<lastmod>` in `/sitemap.xml`, `IndexNow` auto-ping + `/<INDEXNOW_KEY>.txt`, opt-in Dodo Payments auto-product creation (`POST /products`), and VPS `scripts/health-watch.sh` cron watchdog.
 - **v2.1 (2026-12-28):** Added zero-effort `autoClassify.mjs` (auto-generates `slug`, `category`, `product_type`, `subtitle`, `price_inr`, `compatibility`, `taxonomy`, `theme`, `seo`, and slide SEO stubs), `promo_video_2` upload for gallery **position 5**, `dodo_product_id` / `dodo_addon_product_id` passthrough, and `auto_generated_fields[]` response summary.
