@@ -252,6 +252,9 @@ test('Mandatory legal/info pages, structured footer, and Add-on Quick View dialo
     assert.equal(/id="addon-quickview-dialog"[^>]*role="dialog"|id="addon-quickview-dialog"[^>]*aria-modal/.test(cloverHtml), false);
     assert.match(cloverHtml, /data-addon-quickview/);
     assert.equal(/<label class="addon-row"/.test(cloverHtml), false);
+    assert.match(homeHtml, /\/assets\/css\/style\.css\?v=[0-9a-f]{8}/);
+    assert.match(homeHtml, /\/assets\/js\/site\.js\?v=[0-9a-f]{8}/);
+    assert.match(cloverHtml, /\/assets\/js\/checkout\.js\?v=[0-9a-f]{8}/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

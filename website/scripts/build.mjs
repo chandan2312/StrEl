@@ -15,6 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { loadDotEnv } from './lib/env.mjs';
 import { resolveProductAddons } from './lib/addons.mjs';
@@ -38,6 +39,27 @@ export { buildGoogleMerchantFeedXml, buildPinterestCatalogFeedXml, buildVideoSit
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const DEFAULT_ROOT = path.resolve(path.dirname(THIS_FILE), '..');
+const assetHashCache = new Map();
+
+/**
+ * Appends a short SHA-256 content hash (`?v=<8hex>`) to local CSS/JS assets so
+ * Cloudflare and browsers immediately load updated bundles after every deploy.
+ */
+function versionedAssetUrl(webPath) {
+  const rel = webPath.replace(/^\/+/, '');
+  const fullPath = path.join(DEFAULT_ROOT, rel);
+  try {
+    const stat = fs.statSync(fullPath);
+    const sig = `${stat.size}:${stat.mtimeMs}`;
+    const cached = assetHashCache.get(rel);
+    if (cached && cached.sig === sig) return `${webPath}?v=${cached.hash}`;
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex').slice(0, 8);
+    assetHashCache.set(rel, { sig, hash });
+    return `${webPath}?v=${hash}`;
+  } catch {
+    return webPath;
+  }
+}
 
 function esc(str) {
   return String(str ?? '')
@@ -543,7 +565,7 @@ function renderHead({
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="${fontsLink}" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="${versionedAssetUrl('/assets/css/style.css')}">
   ${jsonLd ? `<script type="application/ld+json">${safeJsonScript(jsonLd)}</script>` : ''}
   ${extraJsonLd ? `<script type="application/ld+json">${safeJsonScript(extraJsonLd)}</script>` : ''}
 </head>`;
@@ -637,8 +659,8 @@ function renderFooter(site, { includeCheckout = false } = {}) {
       </div>
     </div>
   </footer>
-  <script src="/assets/js/site.js" defer></script>
-  ${includeCheckout ? '<script src="/assets/js/checkout.js" defer></script>' : ''}
+  <script src="${versionedAssetUrl('/assets/js/site.js')}" defer></script>
+  ${includeCheckout ? `<script src="${versionedAssetUrl('/assets/js/checkout.js')}" defer></script>` : ''}
 </body>
 </html>`;
 }

@@ -211,10 +211,20 @@ function serveStaticFile(req, res, filePath) {
   const stat = fs.statSync(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const mime = MIME[ext] || 'application/octet-stream';
+  const isVersionedAsset = Boolean(
+    (ext === '.css' || ext === '.js') && (req.url || '').includes('?v='),
+  );
   const baseHeaders = {
     'Content-Type': mime,
     'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes',
+    ...(ext === '.css' || ext === '.js'
+      ? {
+          'Cache-Control': isVersionedAsset
+            ? 'public, max-age=31536000, immutable'
+            : 'public, max-age=300, must-revalidate',
+        }
+      : {}),
   };
 
   // Support HTTP byte ranges for smooth promo MP4/WebM video seeking
