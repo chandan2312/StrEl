@@ -62,29 +62,6 @@ export function buildStudioSimulatorHtml(item) {
   .mobile-canvas-toggle{display:none}
   .sb-search{width:100%;margin-top:7px;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:#12141C;color:var(--txt);font:inherit;font-size:12px}
   .se-acc[hidden],.fld[hidden]{display:none!important}
-  @media(max-width:780px){
-    html,body{overflow:hidden;height:100dvh}
-    .studio{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
-    /* Dedicated Mobile Fullscreen Split: desktop 16:9 canvas pinned at top, scrollable settings below */
-    .viewport-col{flex:0 0 auto;z-index:20;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-    .topbar{padding:6px 9px;gap:5px}
-    .scene-title{display:none}
-    .topbar-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-    .topbar-actions::-webkit-scrollbar{display:none}
-    .ev-btn{flex-shrink:0;padding:6px 10px;font-size:11px}
-    .mobile-canvas-toggle{display:inline-flex}
-    .canvas-wrap{padding:7px 9px;min-height:0}
-    .stream-frame{max-width:100%;border-radius:10px}
-    .stream-frame.vertical{max-width:140px;max-height:240px}
-    .studio.compact-canvas .canvas-wrap{padding:5px 8px}
-    .studio.compact-canvas .stream-frame{max-width:250px}
-    .bottom-status{display:none}
-    .sidebar{flex:1 1 auto;min-height:0;border-left:0;border-top:1px solid var(--line);height:auto}
-    .sb-head{padding:8px 10px}
-    .sb-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 24px}
-    .p-btn{padding:9px 11px;font-size:12px}
-    input[type=text],select,.sb-search{font-size:16px;padding:8px 10px}
-  }
 
   /* ---- Left Studio Canvas Column ---- */
   .viewport-col{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(circle at top,#1D2130,#0E1016)}
@@ -207,6 +184,30 @@ export function buildStudioSimulatorHtml(item) {
   .pos-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
   .color-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .sb-foot{padding:9px 12px;border-top:1px solid var(--line);background:#141720;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
+
+  @media(max-width:780px){
+    html,body{overflow:hidden;height:100dvh}
+    .studio{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+    /* Dedicated Mobile Fullscreen Split: desktop 16:9 canvas pinned at top, scrollable settings below */
+    .viewport-col{flex:0 0 auto;z-index:20;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+    .topbar{padding:6px 9px;gap:5px}
+    .scene-title{display:none}
+    .topbar-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+    .topbar-actions::-webkit-scrollbar{display:none}
+    .ev-btn{flex-shrink:0;padding:6px 10px;font-size:11px}
+    .mobile-canvas-toggle{display:inline-flex}
+    .canvas-wrap{flex:0 0 auto;padding:7px 9px;min-height:0}
+    .stream-frame{max-width:100%;border-radius:10px}
+    .stream-frame.vertical{max-width:140px;max-height:240px}
+    .studio.compact-canvas .canvas-wrap{padding:5px 8px}
+    .studio.compact-canvas .stream-frame{max-width:250px}
+    .bottom-status{display:none}
+    .sidebar{flex:1 1 auto;min-height:0;border-left:0;border-top:1px solid var(--line);height:auto}
+    .sb-head{padding:8px 10px}
+    .sb-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 24px}
+    .p-btn{padding:9px 11px;font-size:12px}
+    input[type=text],select,.sb-search{font-size:16px;padding:8px 10px}
+  }
 </style>
 </head>
 <body>
