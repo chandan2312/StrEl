@@ -27,6 +27,7 @@ import {
   buildSetupJsonLd,
   buildLicenseJsonLd,
   buildPolicyJsonLd,
+  buildFaqPageJsonLd,
   buildGoogleMerchantFeedXml,
   buildPinterestCatalogFeedXml,
   buildVideoSitemapXml,
@@ -578,25 +579,62 @@ function renderHeader(site, currentPath = '/') {
 }
 
 function renderFooter(site, { includeCheckout = false } = {}) {
+  const year = new Date().getUTCFullYear();
+  const etsyUrl = safeHref(site.social?.etsy_shop || '', '');
+  const pinUrl = safeHref(site.social?.pinterest || '', '');
+  const dribbbleUrl = safeHref(site.social?.dribbble || '', '');
   return `
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>${esc(site.brand_name)}</strong> · Interactive StreamElements pets, villages, widgets &amp; overlays
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="brand" href="/" data-track-utm="true">
+            <img class="brand-mark" src="/favicon.svg" alt="" width="30" height="30">
+            <span>${esc(site.brand_name)}</span>
+          </a>
+          <p class="footer-tagline">Cozy, chat-reactive StreamElements pets, villages, avatar armies, chat widgets, and overlay packs — zero coding or external hosting.</p>
+          <a class="footer-email" href="mailto:${esc(site.support_email)}">${esc(site.support_email)}</a>
+          ${
+            etsyUrl || pinUrl || dribbbleUrl
+              ? `<div class="footer-socials">
+            ${etsyUrl ? `<a href="${esc(etsyUrl)}" target="_blank" rel="noopener noreferrer">Etsy Shop</a>` : ''}
+            ${pinUrl ? `<a href="${esc(pinUrl)}" target="_blank" rel="noopener noreferrer">Pinterest</a>` : ''}
+            ${dribbbleUrl ? `<a href="${esc(dribbbleUrl)}" target="_blank" rel="noopener noreferrer">Dribbble</a>` : ''}
+          </div>`
+              : ''
+          }
+        </div>
+        <nav class="footer-col" aria-label="Shop categories">
+          <h2 class="footer-heading">Shop</h2>
+          <a href="/" data-track-utm="true">Full Catalog</a>
+          ${(site.categories || [])
+            .map((c) => `<a href="/${esc(c.id)}/" data-track-utm="true">${esc(c.label)}</a>`)
+            .join('\n          ')}
+        </nav>
+        <nav class="footer-col" aria-label="Company and help">
+          <h2 class="footer-heading">Help &amp; Info</h2>
+          <a href="/about/">About Us</a>
+          <a href="/faq/">Help &amp; FAQ</a>
+          <a href="/contact/">Contact Us</a>
+          <a href="/shipping/">Digital Delivery</a>
+          <a href="/p/clover/setup/" data-track-utm="true">Setup Hub Guide</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <nav class="footer-col" aria-label="Legal and policies">
+          <h2 class="footer-heading">Legal &amp; Policies</h2>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms &amp; Conditions</a>
+          <a href="/refunds/">Refund Policy</a>
+          <a href="/license/">License &amp; Rights</a>
+          <a href="/dmca/">DMCA Policy</a>
+          <a href="/cookies/">Cookie Policy</a>
+          <a href="/disclaimer/">Disclaimer</a>
+        </nav>
       </div>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="/" data-track-utm="true">Catalog</a>
-        ${(site.categories || [])
-          .slice(0, 4)
-          .map((c) => `<a href="/${esc(c.id)}/" data-track-utm="true">${esc(c.label)}</a>`)
-          .join('\n        ')}
-        <a href="/privacy/">Privacy</a>
-        <a href="/terms/">Terms</a>
-        <a href="/refunds/">Refunds</a>
-        <a href="/license/">License</a>
-        <a href="/contact/">Contact</a>
-        <a href="/sitemap.xml">Sitemap</a>
-      </nav>
+      <div class="footer-bottom">
+        <span>&copy; ${year} ${esc(site.brand_name)}. All rights reserved.</span>
+        <span>Instant digital downloads · Runs free on StreamElements · Works with Twitch, YouTube Live &amp; Kick</span>
+      </div>
     </div>
   </footer>
   <script src="/assets/js/site.js" defer></script>
@@ -720,6 +758,48 @@ function renderModals() {
     </div>
     <img id="lightbox-img" class="lightbox-img" src="" alt="">
     <div id="lightbox-cap" class="lightbox-cap"></div>
+  </dialog>
+
+  <dialog id="addon-quickview-dialog" class="sm-modal quickview-modal" closedby="any" aria-labelledby="quickview-title">
+    <div class="modal-bar quickview-bar">
+      <div class="quickview-bar-meta">
+        <span class="chip" id="qv-category">Add-on</span>
+        <span class="chip mint" id="qv-discount-badge" hidden></span>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-outline btn-sm" aria-label="Close quick view">Close ×</button>
+      </form>
+    </div>
+    <div class="quickview-body">
+      <div class="quickview-media">
+        <div class="qv-stage">
+          <img id="qv-img" src="" alt="" width="800" height="800">
+          <button type="button" class="qv-nav qv-prev" id="qv-prev" aria-label="Previous image" hidden>‹</button>
+          <button type="button" class="qv-nav qv-next" id="qv-next" aria-label="Next image" hidden>›</button>
+          <span class="qv-counter" id="qv-counter" hidden>1 / 1</span>
+        </div>
+        <div class="qv-thumbs" id="qv-thumbs" hidden></div>
+      </div>
+      <div class="quickview-info">
+        <h1 id="quickview-title" class="qv-title">Loading…</h1>
+        <p id="qv-subtitle" class="qv-subtitle" hidden></p>
+        <div class="qv-price-row">
+          <strong id="qv-price-now" class="qv-price-now"></strong>
+          <del id="qv-price-was" class="qv-price-was" hidden></del>
+          <span id="qv-price-inr" class="qv-price-inr" hidden></span>
+        </div>
+        <p id="qv-reason" class="qv-reason" hidden></p>
+        <p id="qv-desc" class="qv-desc"></p>
+        <p id="qv-status" class="qv-status" role="status" hidden></p>
+        <div class="qv-highlights" id="qv-highlights" hidden></div>
+        <ul class="qv-bullets" id="qv-bullets" hidden></ul>
+        <div class="qv-compat" id="qv-compat" hidden></div>
+      </div>
+    </div>
+    <div class="quickview-actions">
+      <button type="button" class="btn btn-strawberry" id="qv-toggle-bundle">Add to Bundle</button>
+      <a class="btn btn-outline" id="qv-full-link" href="#" data-track-utm="true" hidden>Open Full Page →</a>
+    </div>
   </dialog>
 
   <dialog id="checkout-dialog" class="sm-modal checkout-modal" closedby="any" aria-label="Secure checkout">
@@ -1216,8 +1296,10 @@ export function buildProductPage(site, domain, item, allItems) {
           </div>
 
           ${addonList
-            .map(
-              (a) => `<label class="addon-row" for="addon-${esc(a.id)}">
+            .map((a) => {
+              const catLabel = a.source === 'manual' ? 'Curated Add-on' : getCategoryMeta(site, a.category).label;
+              const buyUrl = a.buy_url || a.url || primaryBuyHref;
+              return `<div class="addon-row" data-addon-row="${esc(a.id)}">
             <input
               type="checkbox"
               class="addon-checkbox"
@@ -1226,23 +1308,44 @@ export function buildProductPage(site, domain, item, allItems) {
               data-addon-price="${Number(a.price_usd).toFixed(2)}"
               data-addon-discounted="${Number(a.addon_price_usd).toFixed(2)}"
               data-addon-title="${esc(a.title)}"
-              data-addon-buy="${esc(a.buy_url || a.url || primaryBuyHref)}"
+              data-addon-buy="${esc(buyUrl)}"
             >
-            <img class="addon-thumb" src="${esc(a.image_url)}" alt="${esc(`${a.title} — matching ${getCategoryMeta(site, a.category).label} add-on`)}" width="76" height="76" loading="lazy" decoding="async">
-            <div class="addon-meta">
-              <div class="addon-badges">
-                <span class="chip ${a.source === 'manual' ? 'berry' : ''}">${a.source === 'manual' ? 'Curated Add-on' : esc(getCategoryMeta(site, a.category).label)}</span>
-                ${a.discount_badge ? `<span class="chip mint">${esc(a.discount_badge)}</span>` : ''}
+            <label class="addon-row-main" for="addon-${esc(a.id)}">
+              <img class="addon-thumb" src="${esc(a.image_url)}" alt="${esc(`${a.title} — matching ${getCategoryMeta(site, a.category).label} add-on`)}" width="76" height="76" loading="lazy" decoding="async">
+              <span class="addon-meta">
+                <span class="addon-badges">
+                  <span class="chip ${a.source === 'manual' ? 'berry' : ''}">${esc(catLabel)}</span>
+                  ${a.discount_badge ? `<span class="chip mint">${esc(a.discount_badge)}</span>` : ''}
+                </span>
+                <strong>${esc(a.title)}</strong>
+                <span class="addon-reason">${esc(a.reason)}</span>
+              </span>
+            </label>
+            <div class="addon-side">
+              <div class="addon-price">
+                ${Number(a.addon_price_usd) < Number(a.price_usd) ? `<del>$${Number(a.price_usd).toFixed(2)}</del>` : ''}
+                <strong>$${Number(a.addon_price_usd).toFixed(2)}</strong>
               </div>
-              <strong>${esc(a.title)}</strong>
-              <span class="addon-reason">${esc(a.reason)}${a.url ? ` · <a href="${esc(a.url)}" data-track-utm="true">View details</a>` : ''}</span>
+              <button
+                type="button"
+                class="addon-view-btn"
+                data-addon-quickview
+                data-addon-id="${esc(a.id)}"
+                data-addon-slug="${esc(a.slug || '')}"
+                data-addon-title="${esc(a.title)}"
+                data-addon-cat="${esc(catLabel)}"
+                data-addon-badge="${esc(a.discount_badge || '')}"
+                data-addon-reason="${esc(a.reason || '')}"
+                data-addon-price="${Number(a.price_usd).toFixed(2)}"
+                data-addon-discounted="${Number(a.addon_price_usd).toFixed(2)}"
+                data-addon-img="${esc(a.image_url || '')}"
+                data-addon-url="${esc(a.url || '')}"
+                data-addon-buy="${esc(buyUrl)}"
+                aria-label="Quick view details for ${esc(a.title)}"
+              >View details</button>
             </div>
-            <div class="addon-price">
-              ${Number(a.addon_price_usd) < Number(a.price_usd) ? `<del>$${Number(a.price_usd).toFixed(2)}</del>` : ''}
-              <strong>$${Number(a.addon_price_usd).toFixed(2)}</strong>
-            </div>
-          </label>`,
-            )
+          </div>`;
+            })
             .join('\n          ')}
         </div>
 
@@ -1574,10 +1677,16 @@ export function buildSitemapXml(site, domain, items, today = new Date().toISOStr
         { loc: `${domain}/p/${i.slug}/setup/`, priority: '0.5', lastmod: lm },
       ];
     }),
+    { loc: `${domain}/about/`, priority: '0.4', lastmod: newestOverall },
+    { loc: `${domain}/faq/`, priority: '0.5', lastmod: newestOverall },
+    { loc: `${domain}/shipping/`, priority: '0.3', lastmod: newestOverall },
     { loc: `${domain}/license/`, priority: '0.3', lastmod: newestOverall },
     { loc: `${domain}/privacy/`, priority: '0.3', lastmod: newestOverall },
     { loc: `${domain}/terms/`, priority: '0.3', lastmod: newestOverall },
     { loc: `${domain}/refunds/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/dmca/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/cookies/`, priority: '0.3', lastmod: newestOverall },
+    { loc: `${domain}/disclaimer/`, priority: '0.3', lastmod: newestOverall },
     { loc: `${domain}/contact/`, priority: '0.4', lastmod: newestOverall },
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -1843,10 +1952,322 @@ export function buildContactPage(site, domain) {
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem;color:var(--ink-soft)">
+        <a href="/about/" style="text-decoration:underline">About Us</a>
+        <a href="/faq/" style="text-decoration:underline">Help &amp; FAQ</a>
+        <a href="/shipping/" style="text-decoration:underline">Digital Delivery</a>
         <a href="/privacy/" style="text-decoration:underline">Privacy Policy</a>
-        <a href="/terms/" style="text-decoration:underline">Terms of Service</a>
+        <a href="/terms/" style="text-decoration:underline">Terms &amp; Conditions</a>
         <a href="/refunds/" style="text-decoration:underline">Refund Policy</a>
-        <a href="/license/" style="text-decoration:underline">License &amp; Image Rights</a>
+        <a href="/license/" style="text-decoration:underline">License &amp; Rights</a>
+        <a href="/dmca/" style="text-decoration:underline">DMCA Policy</a>
+        <a href="/cookies/" style="text-decoration:underline">Cookie Policy</a>
+        <a href="/disclaimer/" style="text-decoration:underline">Disclaimer</a>
+      </div>
+    </article>
+  </main>` +
+    renderFooter(site)
+  );
+}
+
+export function buildAboutPage(site, domain) {
+  const canonical = `${domain}/about/`;
+  const year = new Date().getUTCFullYear();
+  return (
+    renderHead({
+      site,
+      title: `About Us | ${site.brand_name}`,
+      description: `Meet ${site.brand_name} — we design cozy, lightweight interactive StreamElements pets, stream villages, avatar armies, chat widgets, and overlay packs for creators.`,
+      canonical,
+      ogImage: `${domain}/favicon.svg`,
+      jsonLd: buildPolicyJsonLd(site, domain, { slug: 'about', title: 'About Us' }),
+      domain,
+    }) +
+    renderHeader(site, '/about/') +
+    `
+  <main class="container" style="padding:36px 20px 64px;max-width:860px">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">About Us</span>
+    </nav>
+    <article class="setup-hero-card">
+      <span class="hero-eyebrow">About ${esc(site.brand_name)} · Est. ${year}</span>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.45rem)">Built for cozy, expressive live streams</h1>
+      <p style="margin:0;color:var(--ink-soft)">${esc(site.brand_name)} is an independent digital studio creating interactive stream pets, community villages, chat avatar armies, chat widgets, alerts, and full scene overlays tuned for Twitch, YouTube Live, Kick, and TikTok LIVE creators.</p>
+      <div class="prose" style="display:flex;flex-direction:column;gap:12px;font-size:.94rem;color:var(--ink-soft)">
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">Zero Hosting Headaches, Zero Coding</h2>
+        <p style="margin:0">Every ${esc(site.brand_name)} asset runs directly on StreamElements' free cloud infrastructure. Instead of charging monthly hosting bills or making streamers install clunky desktop apps, we package clean 1-click install links and beginner-friendly visual settings panels so you can go live in minutes.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">Lightweight 60fps Craft</h2>
+        <p style="margin:0">We focus on crisp typography, expressive animation, high-contrast legibility, and minimal CPU/GPU overhead across OBS Studio, Streamlabs Desktop, TikTok LIVE Studio, and Meld Studio.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">Direct &amp; Marketplace Friendly</h2>
+        <p style="margin:0">Shop directly on ${esc(domain)} (with global VAT/tax handling via Dodo Payments and India UPI support) or through our official Etsy shop — every purchase receives free compatibility updates and full Setup Hub onboarding.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-dark" href="/">Explore Full Catalog</a>
+        <a class="btn btn-outline" href="/contact/">Contact Our Team</a>
+      </div>
+    </article>
+  </main>` +
+    renderFooter(site)
+  );
+}
+
+export function buildDmcaPage(site, domain) {
+  const canonical = `${domain}/dmca/`;
+  const year = new Date().getUTCFullYear();
+  return (
+    renderHead({
+      site,
+      title: `DMCA & Copyright Policy | ${site.brand_name}`,
+      description: `Copyright ownership, DMCA takedown notice requirements, and counter-notification procedures for ${site.brand_name}.`,
+      canonical,
+      ogImage: `${domain}/favicon.svg`,
+      jsonLd: buildPolicyJsonLd(site, domain, { slug: 'dmca', title: 'DMCA & Copyright Policy' }),
+      domain,
+    }) +
+    renderHeader(site, '/dmca/') +
+    `
+  <main class="container" style="padding:36px 20px 64px;max-width:860px">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">DMCA &amp; Copyright Policy</span>
+    </nav>
+    <article class="setup-hero-card">
+      <span class="hero-eyebrow">Intellectual Property · Effective ${year}</span>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.45rem)">DMCA &amp; Copyright Policy</h1>
+      <p style="margin:0;color:var(--ink-soft)">${esc(site.brand_name)} respects the intellectual property rights of creators and artists, and responds promptly to valid notices under the Digital Millennium Copyright Act (17 U.S.C. &sect; 512) and equivalent international copyright laws.</p>
+      <div class="prose" style="display:flex;flex-direction:column;gap:12px;font-size:.94rem;color:var(--ink-soft)">
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">1. Filing a Takedown Notice</h2>
+        <p style="margin:0">If you believe content hosted on ${esc(domain)} infringes your copyright, email <a href="mailto:${esc(site.support_email)}" style="text-decoration:underline;color:var(--ink)">${esc(site.support_email)}</a> with the subject line <strong>"DMCA Notice"</strong> and include:</p>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+          <li>Your full legal name, contact email, and physical or electronic signature.</li>
+          <li>Identification of the copyrighted work claimed to have been infringed.</li>
+          <li>The exact URL(s) on ${esc(domain)} containing the allegedly infringing material.</li>
+          <li>A good-faith statement that use of the material is not authorized by the owner, agent, or law.</li>
+          <li>A statement, under penalty of perjury, that the information in your notice is accurate and you are authorized to act on behalf of the copyright owner.</li>
+        </ul>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">2. Counter-Notification</h2>
+        <p style="margin:0">If content you believe was removed in error or misidentification was taken down, you may submit a written counter-notice to <a href="mailto:${esc(site.support_email)}" style="text-decoration:underline;color:var(--ink)">${esc(site.support_email)}</a> identifying the removed URL, your contact details, and a statement consenting to jurisdiction and affirming good-faith belief under penalty of perjury.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">3. Unauthorized Redistribution of ${esc(site.brand_name)} Assets</h2>
+        <p style="margin:0">All showcase slides, preview videos, artwork, widget layouts, and digital downloads created by ${esc(site.brand_name)} are protected by copyright. Unauthorized reselling, leaking, scraping, or redistribution may result in immediate license termination and formal takedown action. Review our <a href="/license/" style="text-decoration:underline;color:var(--ink)">License &amp; Image Rights</a> page for details.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-dark" href="mailto:${esc(site.support_email)}?subject=DMCA%20Notice">Email Copyright Agent</a>
+        <a class="btn btn-outline" href="/license/">License &amp; Rights</a>
+      </div>
+    </article>
+  </main>` +
+    renderFooter(site)
+  );
+}
+
+export function buildCookiesPage(site, domain) {
+  const canonical = `${domain}/cookies/`;
+  const year = new Date().getUTCFullYear();
+  return (
+    renderHead({
+      site,
+      title: `Cookie Policy | ${site.brand_name}`,
+      description: `How ${site.brand_name} uses essential session cookies and lightweight browser storage — no invasive third-party ad tracking.`,
+      canonical,
+      ogImage: `${domain}/favicon.svg`,
+      jsonLd: buildPolicyJsonLd(site, domain, { slug: 'cookies', title: 'Cookie Policy' }),
+      domain,
+    }) +
+    renderHeader(site, '/cookies/') +
+    `
+  <main class="container" style="padding:36px 20px 64px;max-width:860px">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">Cookie Policy</span>
+    </nav>
+    <article class="setup-hero-card">
+      <span class="hero-eyebrow">Privacy &amp; Storage · Effective ${year}</span>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.45rem)">Cookie Policy</h1>
+      <p style="margin:0;color:var(--ink-soft)">${esc(site.brand_name)} keeps cookies minimal and transparent. We do <strong>not</strong> sell personal data or run cross-site advertising trackers.</p>
+      <div class="prose" style="display:flex;flex-direction:column;gap:12px;font-size:.94rem;color:var(--ink-soft)">
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">1. Essential Authentication Cookie</h2>
+        <p style="margin:0">When you sign in to a ${esc(site.brand_name)} account (to manage purchases, wishlist items, or profile settings), we set a strictly necessary, HTTP-only session cookie so your browser stays authenticated securely. Blocking this cookie prevents signing in.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">2. Referral Attribution (Session Storage)</h2>
+        <p style="margin:0">We temporarily store basic referral parameters (<code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>) in your browser's <code>sessionStorage</code> so we know which catalog channels (for example Pinterest, Dribbble, or a Setup Hub PDF) led to a visit. It clears automatically when your browser tab closes.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">3. Third-Party Infrastructure &amp; Checkout</h2>
+        <p style="margin:0">Security/performance proxying (Cloudflare) and checkout popups (Dodo Payments or Etsy when you click out) may set their own strictly necessary security, fraud-prevention, or billing cookies under their respective privacy policies.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">4. Managing Cookies</h2>
+        <p style="margin:0">You can clear or block cookies anytime inside your browser settings (Privacy &amp; Security). Browsing the public ${esc(site.brand_name)} catalog works cleanly without signing in.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-dark" href="/privacy/">Privacy Policy</a>
+        <a class="btn btn-outline" href="/contact/">Contact Support</a>
+      </div>
+    </article>
+  </main>` +
+    renderFooter(site)
+  );
+}
+
+export function buildDisclaimerPage(site, domain) {
+  const canonical = `${domain}/disclaimer/`;
+  const year = new Date().getUTCFullYear();
+  return (
+    renderHead({
+      site,
+      title: `Disclaimer | ${site.brand_name}`,
+      description: `Third-party trademark, platform compatibility, and digital product disclaimers for ${site.brand_name}.`,
+      canonical,
+      ogImage: `${domain}/favicon.svg`,
+      jsonLd: buildPolicyJsonLd(site, domain, { slug: 'disclaimer', title: 'Disclaimer' }),
+      domain,
+    }) +
+    renderHeader(site, '/disclaimer/') +
+    `
+  <main class="container" style="padding:36px 20px 64px;max-width:860px">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">Disclaimer</span>
+    </nav>
+    <article class="setup-hero-card">
+      <span class="hero-eyebrow">Legal Notice · Effective ${year}</span>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.45rem)">Platform &amp; Product Disclaimer</h1>
+      <p style="margin:0;color:var(--ink-soft)">Please review the following notices regarding third-party platforms, trademarks, and digital asset usage.</p>
+      <div class="prose" style="display:flex;flex-direction:column;gap:12px;font-size:.94rem;color:var(--ink-soft)">
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">1. No Third-Party Affiliation</h2>
+        <p style="margin:0">${esc(site.brand_name)} is an independent creative studio and is <strong>not affiliated with, endorsed by, or sponsored by</strong> Twitch Interactive, YouTube (Google LLC), Kick, StreamElements, OBS Project, Streamlabs, TikTok, Meld Studio, Etsy, or Dodo Payments. All product names, logos, and trademarks belong to their respective owners and are used purely to describe compatibility.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">2. Third-Party Service Changes</h2>
+        <p style="margin:0">Our widgets run inside third-party services such as StreamElements and Browser Source plugins. While we ship free compatibility updates whenever practical, we cannot guarantee uninterrupted uptime of third-party APIs or external streaming platforms.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">3. Display Variations &amp; INR Estimates</h2>
+        <p style="margin:0">Colors may vary slightly depending on your monitor calibration, OBS color space, or chroma-key settings. Approximate INR prices displayed alongside USD listings are informational estimates; final currency conversion and applicable taxes are confirmed at checkout.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-dark" href="/terms/">Terms &amp; Conditions</a>
+        <a class="btn btn-outline" href="/license/">License &amp; Rights</a>
+      </div>
+    </article>
+  </main>` +
+    renderFooter(site)
+  );
+}
+
+export function buildDeliveryPage(site, domain) {
+  const canonical = `${domain}/shipping/`;
+  const year = new Date().getUTCFullYear();
+  return (
+    renderHead({
+      site,
+      title: `Digital Delivery Policy | ${site.brand_name}`,
+      description: `How instant digital delivery works for ${site.brand_name} StreamElements widgets, overlays, and download packs — zero physical shipping fees.`,
+      canonical,
+      ogImage: `${domain}/favicon.svg`,
+      jsonLd: buildPolicyJsonLd(site, domain, { slug: 'shipping', title: 'Digital Delivery Policy' }),
+      domain,
+    }) +
+    renderHeader(site, '/shipping/') +
+    `
+  <main class="container" style="padding:36px 20px 64px;max-width:860px">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">Digital Delivery Policy</span>
+    </nav>
+    <article class="setup-hero-card">
+      <span class="hero-eyebrow">Instant Digital Access · Effective ${year}</span>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.45rem)">Digital Delivery Policy</h1>
+      <p style="margin:0;color:var(--ink-soft)">All ${esc(site.brand_name)} listings are <strong>100% digital products</strong>. No physical boxes are shipped, and there are zero shipping charges worldwide.</p>
+      <div class="prose" style="display:flex;flex-direction:column;gap:12px;font-size:.94rem;color:var(--ink-soft)">
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">1. Delivery Timeframe</h2>
+        <p style="margin:0">Delivery is typically <strong>instant</strong> once payment is confirmed by Dodo Payments or Etsy. On rare occasions, bank or fraud-review checks may delay confirmation by a few minutes.</p>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">2. What You Receive</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+          <li><strong>Setup Hub Link:</strong> Dedicated onboarding page at <code>${esc(domain)}/p/&lt;product&gt;/setup/</code> with 3-step OBS/Streamlabs/TikTok LIVE/Meld setup instructions.</li>
+          <li><strong>1-Click StreamElements Install Link:</strong> Clones the widget directly into your free StreamElements account (when provided for that product).</li>
+          <li><strong>Downloadable Backup Pack (.ZIP / PDF):</strong> Available via your account library or marketplace receipt email where included.</li>
+        </ul>
+        <h2 style="color:var(--ink);font-size:1.18rem;margin:6px 0 0">3. Didn't Receive Your Download?</h2>
+        <p style="margin:0">Check your spam/promotions folder first, and make sure you entered the right email at checkout. If you still can't find your link, email <a href="mailto:${esc(site.support_email)}" style="text-decoration:underline;color:var(--ink)">${esc(site.support_email)}</a> with your order ID or receipt email and we'll resend access promptly.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-dark" href="/faq/">Help &amp; FAQ</a>
+        <a class="btn btn-outline" href="/refunds/">Refund Policy</a>
+      </div>
+    </article>
+  </main>` +
+    renderFooter(site)
+  );
+}
+
+export function buildFaqPage(site, domain) {
+  const canonical = `${domain}/faq/`;
+  const faqs = [
+    {
+      q: 'Are there any monthly subscription or hosting fees?',
+      a: `No. Every ${site.brand_name} item is a one-time purchase you own forever. Widgets run on StreamElements' free cloud servers with zero external software or hosting bills.`,
+    },
+    {
+      q: 'How do I receive my files after purchasing?',
+      a: 'Delivery is instant once payment clears. You receive access to your product Setup Hub, 1-click StreamElements install link (where included), and backup downloadable files.',
+    },
+    {
+      q: 'Do I need to know HTML, CSS, or JavaScript?',
+      a: 'No coding required! Every setting—colors, scale, layouts, alerts, commands, and toggles—lives in StreamElements\' visual no-code sidebar panel.',
+    },
+    {
+      q: 'Which streaming platforms and apps are supported?',
+      a: 'Products work on Twitch, YouTube Live, and Kick through StreamElements, and drop into OBS Studio, Streamlabs Desktop, TikTok LIVE Studio, or Meld Studio as a standard Browser Source.',
+    },
+    {
+      q: 'Can I use these on monetized channels and VODs?',
+      a: 'Yes! Each purchase includes a personal and monetized creator license for one creator channel across live streams, clips, and recorded videos. Reselling or redistributing files is not permitted.',
+    },
+    {
+      q: 'Will widgets slow down my games or stream FPS?',
+      a: 'No. Every overlay and pet is built with lightweight HTML, CSS, and JavaScript tuned for smooth 60fps Browser Source rendering.',
+    },
+    {
+      q: 'What is your refund policy on digital items?',
+      a: 'Once digital download files or install links are accessed, orders are generally non-refundable. However, we issue fixes or full refunds within 14 days for duplicate accidental charges, unauthorized transactions, or unresolved defective files.',
+    },
+    {
+      q: 'Do I get future updates?',
+      a: `Yes! Compatibility refinements and bug fixes are included free via your product's Setup Hub on ${site.brand_name}.`,
+    },
+  ];
+  return (
+    renderHead({
+      site,
+      title: `Help & FAQ | ${site.brand_name}`,
+      description: `Answers to common questions about ${site.brand_name} digital delivery, StreamElements setup, compatibility, licensing, refunds, and free updates.`,
+      canonical,
+      ogImage: `${domain}/favicon.svg`,
+      jsonLd: buildFaqPageJsonLd(site, domain, faqs),
+      domain,
+    }) +
+    renderHeader(site, '/faq/') +
+    `
+  <main class="container" style="padding:36px 20px 64px;max-width:860px">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">Help &amp; FAQ</span>
+    </nav>
+    <article class="setup-hero-card">
+      <span class="hero-eyebrow">Support Center · Instant Answers</span>
+      <h1 style="font-size:clamp(1.8rem,3.4vw,2.45rem)">Help &amp; Frequently Asked Questions</h1>
+      <p style="margin:0;color:var(--ink-soft)">Everything creators ask about ${esc(site.brand_name)} downloads, StreamElements setup, licensing, and orders.</p>
+      <div class="faq-list" style="width:100%;max-width:none">
+        ${faqs
+          .map(
+            (f) => `<details>
+          <summary>${esc(f.q)}</summary>
+          <p>${esc(f.a)}</p>
+        </details>`,
+          )
+          .join('\n        ')}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-dark" href="/contact/">Still Have a Question? Contact Us</a>
+        <a class="btn btn-outline" href="/">Browse Catalog</a>
       </div>
     </article>
   </main>` +
@@ -1975,10 +2396,16 @@ export function buildSite({
 
   // Legal/trust pages, product feeds, sitemaps, robots.txt & 404
   for (const [slug, html] of [
+    ['about', buildAboutPage(site, domain)],
+    ['faq', buildFaqPage(site, domain)],
+    ['shipping', buildDeliveryPage(site, domain)],
     ['license', buildLicensePage(site, domain)],
     ['privacy', buildPrivacyPage(site, domain)],
     ['terms', buildTermsPage(site, domain)],
     ['refunds', buildRefundsPage(site, domain)],
+    ['dmca', buildDmcaPage(site, domain)],
+    ['cookies', buildCookiesPage(site, domain)],
+    ['disclaimer', buildDisclaimerPage(site, domain)],
     ['contact', buildContactPage(site, domain)],
   ]) {
     fs.mkdirSync(path.join(distDir, slug), { recursive: true });
@@ -1996,7 +2423,7 @@ export function buildSite({
   const summary = {
     products: catalog.length,
     categories: (site.categories || []).length,
-    pages: 6 + (site.categories || []).length + catalog.length * 2,
+    pages: 12 + (site.categories || []).length + catalog.length * 2,
     slides: totalSlides,
   };
   if (logger && typeof logger.log === 'function') {

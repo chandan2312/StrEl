@@ -26,10 +26,16 @@ import {
   buildCategoryPage,
   buildProductPage,
   buildSetupPage,
+  buildAboutPage,
+  buildFaqPage,
+  buildDeliveryPage,
   buildLicensePage,
   buildPrivacyPage,
   buildTermsPage,
   buildRefundsPage,
+  buildDmcaPage,
+  buildCookiesPage,
+  buildDisclaimerPage,
   buildContactPage,
   buildGoogleMerchantFeedXml,
   buildPinterestCatalogFeedXml,
@@ -1645,6 +1651,30 @@ export function createStreamMochiServer({
         }
         if (pathname === '/robots.txt') {
           sendText(res, 200, buildRobotsTxt(domain), 'text/plain; charset=utf-8');
+          return;
+        }
+        if (pathname === '/about' || pathname === '/about/' || pathname === '/about/index.html') {
+          sendHtml(res, 200, buildAboutPage(site, domain));
+          return;
+        }
+        if (pathname === '/faq' || pathname === '/faq/' || pathname === '/faq/index.html') {
+          sendHtml(res, 200, buildFaqPage(site, domain));
+          return;
+        }
+        if (pathname === '/shipping' || pathname === '/shipping/' || pathname === '/shipping/index.html') {
+          sendHtml(res, 200, buildDeliveryPage(site, domain));
+          return;
+        }
+        if (pathname === '/dmca' || pathname === '/dmca/' || pathname === '/dmca/index.html') {
+          sendHtml(res, 200, buildDmcaPage(site, domain));
+          return;
+        }
+        if (pathname === '/cookies' || pathname === '/cookies/' || pathname === '/cookies/index.html') {
+          sendHtml(res, 200, buildCookiesPage(site, domain));
+          return;
+        }
+        if (pathname === '/disclaimer' || pathname === '/disclaimer/' || pathname === '/disclaimer/index.html') {
+          sendHtml(res, 200, buildDisclaimerPage(site, domain));
           return;
         }
         if (pathname === '/license' || pathname === '/license/' || pathname === '/license/index.html') {

@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.7` (Clean Product Pages: Removed Interactive Studio/Simulator, Duplicate Bottom Gallery & Auto-Deduped FAQs)
+> **Version:** `2.8` (Mandatory Legal/Info Pages + Footer Menu, Add-on Quick View Popup & Clean Product Pages)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -56,8 +56,9 @@ Streamochi automatically generates:
 - Live routes & feeds updated instantly:
   - `/` (homepage + lazy-on-hover card carousel)
   - `/<category>/`
-  - `/p/<slug>/` (with JSON-LD `Product`, `ImageObject[]` licensable metadata, `VideoObject[]`, `FAQPage`, Rich Pin tags)
+  - `/p/<slug>/` (with JSON-LD `Product`, `ImageObject[]` licensable metadata, `VideoObject[]`, `FAQPage`, Rich Pin tags, and `#addons` Quick View popup hydrated via `GET /api/products/:slug`)
   - `/p/<slug>/setup/` (strictly Etsy-compliant buyer onboarding hub)
+  - Storefront legal & help pages (all linked in the 4-column footer and indexed in `/sitemap.xml`): `/about/`, `/faq/` (with `FAQPage` JSON-LD), `/shipping/`, `/license/`, `/privacy/`, `/terms/`, `/refunds/`, `/dmca/`, `/cookies/`, `/disclaimer/`, `/contact/`
   - `/sitemap.xml`, `/image-sitemap.xml` & `/video-sitemap.xml` (all listed in `/robots.txt`)
   - `/feeds/google-merchant.xml` & `/feeds/pinterest-catalog.xml`
 
@@ -155,7 +156,7 @@ curl -X POST https://streamochi.com/api/publish-product \
 | --- | --- | --- |
 | Health check | `GET /api/health` | Public |
 | List all products (JSON) | `GET /api/products` *(optional `?category=<id>`)* | Public |
-| Get single product (JSON) | `GET /api/products/:slug` | Public |
+| Get single product (JSON + Quick View popup) | `GET /api/products/:slug` | Public |
 | Get Etsy / Pinterest / Social / PDF / IPTC Kit | `GET /api/products/:slug/kit` | Bearer or Admin session |
 | Audit entire catalog readiness (0–100%) | `GET /api/admin/audit-content` | Bearer or Admin session |
 | IndexNow ownership key file | `GET /<INDEXNOW_KEY>.txt` | Public |
@@ -175,6 +176,7 @@ curl -X POST https://streamochi.com/api/publish-product \
 6. **Before Pushing Real Media at Scale:** Enable Cloudflare R2 keys in `/var/www/streamochi/.env` so images/videos host off zero-egress R2 (`cdn.streamochi.com`) rather than VPS disk.
 7. **Never Upload Raw Widget Source for Public Preview (IP Protection):** Do **not** send real StreamElements `html`/`css`/`js`/`fields`/`data` files for public simulation. Keep full widget source strictly inside **`buyer_zip`**, and showcase listings via **10 slides**, **`promo_video` (pos 2)**, and **`promo_video_2` (pos 5)** inside the top product carousel.
 8. **FAQ Deduplication:** If `seo.description_markdown` includes a `FREQUENTLY ASKED QUESTIONS (FAQ)` section with `Q:` / `A:` pairs, Streamochi automatically extracts them out of `Details & what's included` (`#features`) and merges them cleanly into the single `#faq` accordion and `FAQPage` JSON-LD so questions never appear twice.
+9. **Quick View Readiness:** Every product linked inside `#addons` opens instantaneously in the responsive Quick View popup (desktop 2-column modal / mobile bottom sheet) and hydrates from `GET /api/products/:slug`. Supplying concise `subtitle`, `seo.meta_description`, `seo.highlights[]` (up to 6 shown), `seo.summary_bullets[]` (up to 6 shown), and high-res `slides[]` ensures high add-on conversion rates.
 
 ---
 
@@ -201,6 +203,7 @@ Every successful `POST /api/publish-product` response automatically includes (an
 ---
 
 ## 9. Changelog
+- **v2.8 (2026-12-28):** Added 6 mandatory info & legal pages (`/about/`, `/faq/` with `FAQPage` JSON-LD, `/shipping/` Digital Delivery, `/dmca/`, `/cookies/`, `/disclaimer/`) alongside existing `/privacy/`, `/terms/`, `/refunds/`, `/license/`, `/contact/`; rebuilt the footer into a structured 4-column responsive menu linking every category, help, and legal page; added all new routes to `/sitemap.xml` & live SSR; upgraded `#addons` `View details` into a responsive native `<dialog closedby="any">` **Add-on Quick View popup** (desktop 2-column modal + mobile bottom sheet, mini slide gallery, `GET /api/products/:slug` live hydration with cache & XSS-safe DOM rendering, and two-way bundle checkbox sync).
 - **v2.7 (2026-12-28):** Removed Interactive Studio / mockup simulator completely (`scripts/lib/simulator.mjs`, `demo.html` route, `demo_html`/`demo_url` API fields, `#live-preview`, `#simulator-dialog`, Setup Hub iframe), removed the duplicate bottom `#gallery`/`#videos` section from product pages (keeping the unified top `#hero-carousel` with slides + videos at pos 2 & 5), and added `splitDescriptionAndFaqs()` so FAQs inside `seo.description_markdown` render once in `#faq` (matching `FAQPage` JSON-LD) instead of doubling inside `Details & what's included`.
 - **v2.6 (2026-12-28):** Removed the raw StreamElements widget runtime runner (`scripts/lib/seWidgetRuntime.mjs`, `/api/simulator/:slug/runtime`, `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` upload parts, and `has_se_widget`/`se_field_count`/`se_groups` schema fields) so real widget source code never leaves the server.
 - **v2.4 (2026-12-28):** Offloaded heavy media processing off the 2-core VPS: added Cloudflare Image Transformations edge `srcset` (`CF_IMAGE_TRANSFORMS=1`, `metadata=copyright,format=auto`), `VPS_MEDIA_PROCESSING=0` default in R2 mode, non-blocking `nice -n 19 ionice -c3` + `-threads 1` + serial queue fallback, pre-built `promo_video_poster` / `promo_video_2_poster` uploads + `promo_video_duration_ms`/`width`/`height` fields, and `media_processing` field in `/api/health` & publish responses.

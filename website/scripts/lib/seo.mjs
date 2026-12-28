@@ -632,6 +632,42 @@ export function buildLicenseJsonLd(site, domain) {
   return buildPolicyJsonLd(site, domain, { slug: 'license', title: 'License & Image Rights' });
 }
 
+export function buildFaqPageJsonLd(site, domain, faqs = []) {
+  const canonical = `${domain}/faq/`;
+  const graph = [
+    buildOrganizationNode(site, domain),
+    buildWebSiteNode(site, domain),
+    buildBreadcrumbNode(
+      [
+        { name: 'Home', url: `${domain}/` },
+        { name: 'Help & FAQ', url: canonical },
+      ],
+      canonical,
+    ),
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: `Help & FAQ | ${site.brand_name}`,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': `${domain}/#website` },
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+  ];
+  if (Array.isArray(faqs) && faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonical}#faq`,
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    });
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
 function buildProductFeedXml(site, domain, items, { channelTitle, channelDesc, utmSuffix = '' }) {
   const currency = site.default_currency || 'USD';
   const catLabel = (catId) =>

@@ -54,15 +54,22 @@
 
   function enableLightDismissFallback(dialog) {
     if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-    dialog.addEventListener('click', (event) => {
-      if (event.target !== dialog) return;
+    const isOutside = (event) => {
       const rect = dialog.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (!inside) dialog.close();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => {
+      pressedOutside = isOutside(event);
+    });
+    dialog.addEventListener('pointerup', (event) => {
+      if (pressedOutside && isOutside(event)) dialog.close();
+      pressedOutside = false;
     });
   }
 
@@ -107,11 +114,13 @@
     });
   }
 
-  // Lightbox modal (declared before carousels so auto-advance checks dialog state safely)
+  // Lightbox & Add-on Quick View modals (declared before carousels so auto-advance checks dialog state safely)
   const lbDialog = document.getElementById('lightbox-dialog');
   const lbImg = document.getElementById('lightbox-img');
   const lbCap = document.getElementById('lightbox-cap');
+  const qvDialog = document.getElementById('addon-quickview-dialog');
   enableLightDismissFallback(lbDialog);
+  enableLightDismissFallback(qvDialog);
 
   // Accessible Auto-Forwarding Scroll-Snap Carousels (Hero Carousel)
   // - Image slides auto-advance every 4.5s
@@ -186,7 +195,7 @@
       if (!wantsAuto || userPaused || hoverPaused || document.hidden || reducedMotion()) {
         return;
       }
-      if (lbDialog && lbDialog.open) return;
+      if ((lbDialog && lbDialog.open) || (qvDialog && qvDialog.open)) return;
 
       const slide = slides[currentIdx];
       if (!slide) return;
@@ -495,6 +504,304 @@
       });
     }
     updateBundle();
+  }
+
+  // Add-on Quick View popup (opens details right on page without navigation; works on desktop & mobile)
+  if (qvDialog) {
+    const qvCat = document.getElementById('qv-category');
+    const qvBadge = document.getElementById('qv-discount-badge');
+    const qvTitle = document.getElementById('quickview-title');
+    const qvSub = document.getElementById('qv-subtitle');
+    const qvImg = document.getElementById('qv-img');
+    const qvPrev = document.getElementById('qv-prev');
+    const qvNext = document.getElementById('qv-next');
+    const qvCounter = document.getElementById('qv-counter');
+    const qvThumbs = document.getElementById('qv-thumbs');
+    const qvPriceNow = document.getElementById('qv-price-now');
+    const qvPriceWas = document.getElementById('qv-price-was');
+    const qvPriceInr = document.getElementById('qv-price-inr');
+    const qvReason = document.getElementById('qv-reason');
+    const qvDesc = document.getElementById('qv-desc');
+    const qvStatus = document.getElementById('qv-status');
+    const qvHighlights = document.getElementById('qv-highlights');
+    const qvBullets = document.getElementById('qv-bullets');
+    const qvCompat = document.getElementById('qv-compat');
+    const qvToggleBtn = document.getElementById('qv-toggle-bundle');
+    const qvFullLink = document.getElementById('qv-full-link');
+
+    const productCache = new Map();
+    let qvSeq = 0;
+    let qvSlides = [];
+    let qvSlideIdx = 0;
+    let qvActiveCheckbox = null;
+    let qvActivePrice = 0;
+
+    const safeClientHref = (raw) => {
+      if (!raw) return '';
+      const t = String(raw).trim();
+      if (t.startsWith('/') || t.startsWith('#')) return t;
+      try {
+        const u = new URL(t, window.location.href);
+        return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : '';
+      } catch {
+        return '';
+      }
+    };
+
+    const syncQvBundleBtn = () => {
+      if (!qvToggleBtn) return;
+      if (!qvActiveCheckbox) {
+        qvToggleBtn.hidden = true;
+        return;
+      }
+      qvToggleBtn.hidden = false;
+      const checked = qvActiveCheckbox.checked;
+      qvToggleBtn.classList.toggle('btn-strawberry', !checked);
+      qvToggleBtn.classList.toggle('btn-dark', checked);
+      qvToggleBtn.textContent = checked
+        ? '✓ Added to Bundle (Remove)'
+        : `Add to Bundle — $${qvActivePrice.toFixed(2)}`;
+    };
+
+    const renderQvSlide = (idx) => {
+      if (!qvImg || qvSlides.length === 0) return;
+      qvSlideIdx = ((idx % qvSlides.length) + qvSlides.length) % qvSlides.length;
+      const s = qvSlides[qvSlideIdx];
+      qvImg.setAttribute('src', s.url || '');
+      qvImg.setAttribute('alt', s.alt || qvTitle?.textContent || '');
+      const multi = qvSlides.length > 1;
+      if (qvPrev) qvPrev.hidden = !multi;
+      if (qvNext) qvNext.hidden = !multi;
+      if (qvCounter) {
+        qvCounter.hidden = !multi;
+        qvCounter.textContent = `${qvSlideIdx + 1} / ${qvSlides.length}`;
+      }
+      if (qvThumbs) {
+        qvThumbs.querySelectorAll('button').forEach((b, i) => {
+          b.setAttribute('aria-current', i === qvSlideIdx ? 'true' : 'false');
+        });
+      }
+    };
+
+    const renderQvThumbs = () => {
+      if (!qvThumbs) return;
+      qvThumbs.replaceChildren();
+      if (qvSlides.length <= 1) {
+        qvThumbs.hidden = true;
+        return;
+      }
+      qvThumbs.hidden = false;
+      qvSlides.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qv-thumb-btn';
+        b.setAttribute('aria-label', `View image ${i + 1}`);
+        b.setAttribute('aria-current', i === qvSlideIdx ? 'true' : 'false');
+        const im = document.createElement('img');
+        im.src = s.url || '';
+        im.alt = '';
+        im.loading = 'lazy';
+        b.appendChild(im);
+        b.addEventListener('click', () => renderQvSlide(i));
+        qvThumbs.appendChild(b);
+      });
+    };
+
+    if (qvPrev) qvPrev.addEventListener('click', () => renderQvSlide(qvSlideIdx - 1));
+    if (qvNext) qvNext.addEventListener('click', () => renderQvSlide(qvSlideIdx + 1));
+
+    if (qvToggleBtn) {
+      qvToggleBtn.addEventListener('click', () => {
+        if (!qvActiveCheckbox) return;
+        qvActiveCheckbox.checked = !qvActiveCheckbox.checked;
+        qvActiveCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+        syncQvBundleBtn();
+      });
+    }
+
+    qvDialog.addEventListener('close', () => {
+      qvDialog.returnValue = '';
+      qvSeq += 1;
+    });
+
+    const applyHydratedDetails = (data) => {
+      if (qvSub) {
+        const sub = data.subtitle || '';
+        qvSub.textContent = sub;
+        qvSub.hidden = !sub;
+      }
+      if (qvPriceInr) {
+        if (data.price_inr != null && Number(data.price_usd) > 0 && qvActivePrice > 0) {
+          const estInr = Math.round(qvActivePrice * (Number(data.price_inr) / Number(data.price_usd)));
+          qvPriceInr.textContent = `≈ ₹${estInr} INR`;
+          qvPriceInr.hidden = false;
+        } else {
+          qvPriceInr.hidden = true;
+        }
+      }
+      if (qvDesc) {
+        qvDesc.textContent = data.seo?.meta_description || data.subtitle || '';
+      }
+      if (qvHighlights) {
+        qvHighlights.replaceChildren();
+        const hs = Array.isArray(data.seo?.highlights) ? data.seo.highlights.slice(0, 6) : [];
+        if (hs.length > 0) {
+          hs.forEach((h) => {
+            const box = document.createElement('div');
+            box.className = 'qv-spec';
+            const lbl = document.createElement('span');
+            lbl.textContent = h.label || '';
+            const val = document.createElement('strong');
+            val.textContent = h.value || '';
+            box.appendChild(lbl);
+            box.appendChild(val);
+            qvHighlights.appendChild(box);
+          });
+          qvHighlights.hidden = false;
+        } else {
+          qvHighlights.hidden = true;
+        }
+      }
+      if (qvBullets) {
+        qvBullets.replaceChildren();
+        const bs = Array.isArray(data.seo?.summary_bullets) ? data.seo.summary_bullets.slice(0, 6) : [];
+        if (bs.length > 0) {
+          bs.forEach((txt) => {
+            const li = document.createElement('li');
+            li.textContent = txt;
+            qvBullets.appendChild(li);
+          });
+          qvBullets.hidden = false;
+        } else {
+          qvBullets.hidden = true;
+        }
+      }
+      if (qvCompat) {
+        qvCompat.replaceChildren();
+        const cs = Array.isArray(data.compatibility) ? data.compatibility : [];
+        if (cs.length > 0) {
+          cs.forEach((c) => {
+            const pill = document.createElement('span');
+            pill.className = 'compat-tag';
+            pill.textContent = c;
+            qvCompat.appendChild(pill);
+          });
+          qvCompat.hidden = false;
+        } else {
+          qvCompat.hidden = true;
+        }
+      }
+      const apiSlides = Array.isArray(data.slides)
+        ? data.slides
+            .filter((s) => s && s.url && safeClientHref(s.url))
+            .map((s) => ({ url: safeClientHref(s.url), alt: s.alt_text || s.pin_title || data.name || '' }))
+        : [];
+      if (apiSlides.length > 0) {
+        qvSlides = apiSlides;
+        renderQvThumbs();
+        renderQvSlide(0);
+      }
+    };
+
+    document.querySelectorAll('[data-addon-quickview]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const reqId = (qvSeq += 1);
+        const id = btn.getAttribute('data-addon-id') || '';
+        const slug = btn.getAttribute('data-addon-slug') || '';
+        const title = btn.getAttribute('data-addon-title') || 'Add-on Item';
+        const cat = btn.getAttribute('data-addon-cat') || 'Add-on';
+        const badge = btn.getAttribute('data-addon-badge') || '';
+        const reason = btn.getAttribute('data-addon-reason') || '';
+        const regular = Number(btn.getAttribute('data-addon-price') || 0);
+        const discounted = Number(btn.getAttribute('data-addon-discounted') || regular);
+        const imgUrl = safeClientHref(btn.getAttribute('data-addon-img') || '');
+        const fullUrl = safeClientHref(btn.getAttribute('data-addon-url') || (slug ? `/p/${slug}/` : ''));
+
+        qvActiveCheckbox = id ? document.getElementById(`addon-${id}`) : null;
+        qvActivePrice = discounted;
+
+        if (qvCat) qvCat.textContent = cat;
+        if (qvBadge) {
+          qvBadge.textContent = badge;
+          qvBadge.hidden = !badge;
+        }
+        if (qvTitle) qvTitle.textContent = title;
+        if (qvSub) {
+          qvSub.textContent = '';
+          qvSub.hidden = true;
+        }
+        if (qvPriceNow) qvPriceNow.textContent = `$${discounted.toFixed(2)} USD`;
+        if (qvPriceWas) {
+          const hasDisc = discounted < regular - 0.005;
+          qvPriceWas.textContent = `$${regular.toFixed(2)}`;
+          qvPriceWas.hidden = !hasDisc;
+        }
+        if (qvPriceInr) qvPriceInr.hidden = true;
+        if (qvReason) {
+          qvReason.textContent = reason;
+          qvReason.hidden = !reason;
+        }
+        if (qvDesc) qvDesc.textContent = '';
+        if (qvHighlights) {
+          qvHighlights.replaceChildren();
+          qvHighlights.hidden = true;
+        }
+        if (qvBullets) {
+          qvBullets.replaceChildren();
+          qvBullets.hidden = true;
+        }
+        if (qvCompat) {
+          qvCompat.replaceChildren();
+          qvCompat.hidden = true;
+        }
+        if (qvFullLink) {
+          if (fullUrl) {
+            const u = new URL(fullUrl, window.location.href);
+            for (const [k, v] of Object.entries(utms)) {
+              if (!u.searchParams.has(k)) u.searchParams.set(k, v);
+            }
+            qvFullLink.setAttribute('href', u.toString());
+            qvFullLink.hidden = false;
+          } else {
+            qvFullLink.hidden = true;
+          }
+        }
+        qvSlides = imgUrl ? [{ url: imgUrl, alt: title }] : [];
+        renderQvThumbs();
+        renderQvSlide(0);
+        syncQvBundleBtn();
+
+        if (!qvDialog.open) qvDialog.showModal();
+
+        if (!slug) {
+          if (qvStatus) qvStatus.hidden = true;
+          return;
+        }
+        if (productCache.has(slug)) {
+          if (qvStatus) qvStatus.hidden = true;
+          applyHydratedDetails(productCache.get(slug));
+          return;
+        }
+        if (qvStatus) {
+          qvStatus.textContent = 'Loading full details…';
+          qvStatus.hidden = false;
+        }
+        fetch(`/api/products/${encodeURIComponent(slug)}`)
+          .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+          .then((data) => {
+            productCache.set(slug, data);
+            if (reqId !== qvSeq) return;
+            if (qvStatus) qvStatus.hidden = true;
+            applyHydratedDetails(data);
+          })
+          .catch(() => {
+            if (reqId !== qvSeq) return;
+            if (qvStatus) qvStatus.hidden = true;
+          });
+      });
+    });
   }
 
   // Sticky bottom purchase bar (shows once hero scrolls out of view)

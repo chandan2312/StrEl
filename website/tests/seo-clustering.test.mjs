@@ -213,3 +213,46 @@ test('Product and setup pages omit Interactive Studio, duplicate gallery/videos,
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('Mandatory legal/info pages, structured footer, and Add-on Quick View dialog render cleanly', () => {
+  const tmp = buildFullTempSite();
+  try {
+    const homeHtml = fs.readFileSync(path.join(tmp, 'dist', 'index.html'), 'utf8');
+    const footerHtml = homeHtml.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1] || '';
+    const sitemap = fs.readFileSync(path.join(tmp, 'dist', 'sitemap.xml'), 'utf8');
+
+    const mandatoryPages = [
+      ['about', /Built for cozy, expressive live streams/],
+      ['faq', /Help &amp; Frequently Asked Questions/],
+      ['shipping', /Digital Delivery Policy/],
+      ['license', /Digital Product License &amp; Image Rights/],
+      ['privacy', /Privacy Policy/],
+      ['terms', /Terms of Service/],
+      ['refunds', /Refund &amp; Cancellation Policy/],
+      ['dmca', /DMCA &amp; Copyright Policy/],
+      ['cookies', /Cookie Policy/],
+      ['disclaimer', /Platform &amp; Product Disclaimer/],
+      ['contact', /Contact Streamochi/],
+    ];
+
+    for (const [slug, heading] of mandatoryPages) {
+      const pageHtml = fs.readFileSync(path.join(tmp, 'dist', slug, 'index.html'), 'utf8');
+      assert.match(pageHtml, heading, `Missing heading on /${slug}/`);
+      assert.match(footerHtml, new RegExp(`href="/${slug}/"`), `Missing footer link to /${slug}/`);
+      assert.match(sitemap, new RegExp(`https://streamochi\\.com/${slug}/`), `Missing sitemap entry for /${slug}/`);
+    }
+
+    const faqPageHtml = fs.readFileSync(path.join(tmp, 'dist', 'faq', 'index.html'), 'utf8');
+    const faqLd = extractJsonLdBlocks(faqPageHtml)[0]['@graph'].find((n) => n['@type'] === 'FAQPage');
+    const faqSummaries = (faqPageHtml.match(/<summary>/g) || []).length;
+    assert.equal(faqLd.mainEntity.length, faqSummaries);
+
+    const cloverHtml = fs.readFileSync(path.join(tmp, 'dist', 'p', 'clover', 'index.html'), 'utf8');
+    assert.match(cloverHtml, /<dialog id="addon-quickview-dialog" class="sm-modal quickview-modal" closedby="any" aria-labelledby="quickview-title">/);
+    assert.equal(/id="addon-quickview-dialog"[^>]*role="dialog"|id="addon-quickview-dialog"[^>]*aria-modal/.test(cloverHtml), false);
+    assert.match(cloverHtml, /data-addon-quickview/);
+    assert.equal(/<label class="addon-row"/.test(cloverHtml), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
