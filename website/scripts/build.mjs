@@ -1211,9 +1211,15 @@ export function buildProductPage(site, domain, item, allItems) {
             <div class="math-row total"><span>Your total</span><strong data-bundle-total>$${Number(item.price_usd).toFixed(2)} USD</strong></div>
             <div class="math-inr" data-bundle-inr>≈ ₹${Math.round(Number(item.price_usd) * inrRate)} INR for India UPI</div>
           </div>
-          <a class="btn btn-strawberry btn-lg" style="width:100%" href="${esc(primaryBuyHref || '#')}" target="_blank" rel="noopener noreferrer" data-bundle-cta data-track-utm="true" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}" data-gumroad-fallback="${esc(primaryBuyHref)}">
+          ${
+            primaryBuyHref
+              ? `<a class="btn btn-strawberry btn-lg" style="width:100%" href="${esc(primaryBuyHref)}" target="_blank" rel="noopener noreferrer" data-bundle-cta data-track-utm="true" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}" data-gumroad-fallback="${esc(primaryBuyHref)}">
             Get ${esc(item.name)} Now
-          </a>
+          </a>`
+              : `<button type="button" class="btn btn-strawberry btn-lg" style="width:100%" data-bundle-cta data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}">
+            Get ${esc(item.name)} Now
+          </button>`
+          }
           <p class="bundle-note" data-bundle-note>Select any add-ons on the left to calculate your matching setup discount instantly.</p>
           <div class="bundle-links" id="bundle-selected-links" hidden></div>
         </aside>
@@ -1445,7 +1451,7 @@ export function buildProductPage(site, domain, item, allItems) {
       <div class="sticky-buy-actions">
         ${item.hasDemo ? '<a class="btn btn-outline btn-sm hide-xs" href="#live-preview" data-scroll-preview>Try Live</a>' : ''}
         ${addonList.length > 0 ? '<a class="btn btn-soft btn-sm hide-xs" href="#addons">Add-ons</a>' : ''}
-        ${primaryBuyHref ? `<a class="btn btn-strawberry btn-sm" href="${esc(primaryBuyHref)}" target="_blank" rel="noopener noreferrer" data-track-utm="true" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}" data-gumroad-fallback="${esc(primaryBuyHref)}">Buy Now</a>` : ''}
+        ${primaryBuyHref ? `<a class="btn btn-strawberry btn-sm" href="${esc(primaryBuyHref)}" target="_blank" rel="noopener noreferrer" data-track-utm="true" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}" data-gumroad-fallback="${esc(primaryBuyHref)}">Buy Now</a>` : `<button type="button" class="btn btn-strawberry btn-sm" data-dodo-buy="${esc(item.slug)}" data-dodo-name="${esc(item.name)}" data-dodo-price="${Number(item.price_usd).toFixed(2)}" data-etsy-fallback="${esc(item.etsy_url || '')}">Buy Now</button>`}
         <button type="button" class="sticky-dismiss" aria-label="Dismiss quick purchase bar" data-dismiss-sticky>×</button>
       </div>
     </div>
