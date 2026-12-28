@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.6` (Source-Free Storefront: Removed Raw SE Widget Runner — Showcase via Slides, Dual Videos & Safe Mockup Simulator Only)
+> **Version:** `2.7` (Added `streamochi.com/icons/` Sub-Branch & `POST /api/publish-icon-pack` for Android/iOS Icon Packs)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -204,7 +204,35 @@ Every successful `POST /api/publish-product` response automatically includes (an
 
 ---
 
-## 9. Changelog
+## 9. Streamochi Icons Sub-Branch (`https://streamochi.com/icons/` — v2.7)
+Dedicated sub-branch for Android & iOS app icon packs (separate `icon_packs` MongoDB collection, zero mixing with StreamElements products).
+
+- **Hub Page:** `GET https://streamochi.com/icons/` (style filter pills, live search, lazy-on-hover slide preview, Play Store / Direct / Etsy badges)
+- **Icon Pack Page:** `GET https://streamochi.com/icons/<slug>/` (hero carousel + dual video slots, Play Store + Direct Checkout + Etsy buttons, interactive **Light / Dark / Pastel / Sunset wallpaper preview wall** for sample icons, Android/iOS/Stream Deck install tabs, gallery, FAQ, related icon packs, `Product` + `MobileApplication` + `ImageObject[]` + `VideoObject[]` + `FAQPage` JSON-LD)
+- **Setup Hub:** `GET https://streamochi.com/icons/<slug>/setup/` (strictly Etsy-policy-compliant Android launcher + iOS Shortcuts onboarding)
+- **Publish Endpoint:** `POST https://streamochi.com/api/publish-icon-pack` (same `Authorization: Bearer <STREAMMOCHI_PUBLISH_TOKEN>`, `multipart/form-data`, max `100 MB`)
+  - **Required inside `metadata`:** `{ "name": "Pastel Mochi Icons", "price_usd": 2.99 }` *(set `0` for free packs)*
+  - **Optional `metadata` fields:** `slug`, `subtitle`, `description`, `price_inr`, `play_store_url`, `play_store_package_id`, `etsy_url`, `gumroad_url`, `india_upi_url`, `drive_zip_url`, `dodo_product_id`, `icon_count`, `wallpapers_included`, `resolution`, `formats[]`, `launchers[]`, `styles[]`, `tags[]`, `theme`, `seo`, `slides[]`, `icon_previews[]`, `dynamic_calendar`, `app_version`, `promo_video_url`, `promo_video_poster`, `promo_video_duration_ms`, `is_published`.
+  - **Multipart file parts:** `slides[]` (max 10), `icon_previews[]` (max 24 low-res sample thumbnails for the interactive wallpaper wall), `promo_video` (pos 2), `promo_video_poster`, `promo_video_2` (pos 5), `promo_video_2_poster`, `buyer_zip` (**strictly private** in `R2_PRIVATE_BUCKET` or `/private_assets/icons/<slug>/bundle.zip`).
+  - **Auto-generated response:** `icons_url`, `setup_url`, `kit_url`, `image_urls`, `preview_urls`, `indexnow` ping, and **`publish_kit`** (`play_store_copy` with 30-char title / 80-char short desc, 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template).
+- **Companion Endpoints:** `GET /api/icons` (`?style=<id>`), `GET /api/icons/:slug`, `GET /api/icons/:slug/kit` (Bearer/Admin), `DELETE /api/admin/icons/:slug` (Bearer/Admin).
+- **Auto-Indexed:** `/icons/`, `/icons/<slug>/`, `/icons/<slug>/setup/`, icon slides, and icon videos automatically flow into `/sitemap.xml`, `/image-sitemap.xml`, and `/video-sitemap.xml`.
+
+```bash
+curl -X POST https://streamochi.com/api/publish-icon-pack \
+  -H "Authorization: Bearer $STREAMMOCHI_PUBLISH_TOKEN" \
+  -F 'metadata={"name":"Pastel Mochi Icons","price_usd":2.99,"icon_count":320,"wallpapers_included":10,"play_store_url":"https://play.google.com/store/apps/details?id=com.streamochi.pastelmochi","etsy_url":"https://www.etsy.com/listing/1234567890","description":"320+ pastel kawaii icons for Android launchers and iPhone Shortcuts."}' \
+  -F "slides[]=@./01-hero.jpg" \
+  -F "slides[]=@./02-grid.jpg" \
+  -F "icon_previews[]=@./camera.png" \
+  -F "icon_previews[]=@./discord.png" \
+  -F "buyer_zip=@./pastel-mochi-icons.zip"
+```
+
+---
+
+## 10. Changelog
+- **v2.7 (2026-12-28):** Added the dedicated **`streamochi.com/icons/`** sub-branch (`IconPack` model, `iconsAutoClassify.mjs`, `iconsRenderer.mjs`, `icons.css`, `icons.js`), `POST /api/publish-icon-pack`, `GET /api/icons`, `GET /api/icons/:slug`, `GET /api/icons/:slug/kit`, `DELETE /api/admin/icons/:slug`, dual Play Store + Direct + Etsy CTAs, interactive Light/Dark/Pastel/Sunset icon wallpaper preview wall, `MobileApplication` JSON-LD, and automatic merging into `/sitemap.xml`, `/image-sitemap.xml`, and `/video-sitemap.xml`.
 - **v2.6 (2026-12-28):** Removed the raw StreamElements widget runtime runner (`scripts/lib/seWidgetRuntime.mjs`, `/api/simulator/:slug/runtime`, `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` upload parts, and `has_se_widget`/`se_field_count`/`se_groups` schema fields) so real widget source code never leaves the server. Kept the safe, source-free mockup simulator (`simulator.mjs`) with **1-tap Fullscreen Mobile Split Mode** (`Compact` / `Full 16:9` + search filter + `overscroll-behavior: contain` modal scroll lock).
 - **v2.4 (2026-12-28):** Offloaded heavy media processing off the 2-core VPS: added Cloudflare Image Transformations edge `srcset` (`CF_IMAGE_TRANSFORMS=1`, `metadata=copyright,format=auto`), `VPS_MEDIA_PROCESSING=0` default in R2 mode, non-blocking `nice -n 19 ionice -c3` + `-threads 1` + serial queue fallback, pre-built `promo_video_poster` / `promo_video_2_poster` uploads + `promo_video_duration_ms`/`width`/`height` fields, and `media_processing` field in `/api/health` & publish responses.
 - **v2.3 (2026-12-28):** Added `scripts/lib/mediaSeo.mjs` + `scripts/lib/media_process.py`: pure-Node JPEG/PNG/WebP dimension detection, Adobe XMP/IPTC APP1 auto-embedding on uploaded JPEGs, automatic `480w`/`960w`/`1600w` WebP `srcset` variant generation (cards, hero carousel, gallery, `120px` thumbs, `ImageObject.thumbnailUrl`), `ffprobe`/`ffmpeg` exact video duration + resolution + XMP-tagged auto poster extraction for `promo_video` (pos 2) and `promo_video_2` (pos 5), official `/video-sitemap.xml` (listed in `/robots.txt`), and enriched `VideoObject`/`ImageObject` JSON-LD across Home, Category, and Product pages.

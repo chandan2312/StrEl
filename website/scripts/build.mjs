@@ -34,6 +34,15 @@ import {
   buildVideoSitemapXml,
 } from './lib/seo.mjs';
 import { buildCfVariantList } from './lib/mediaSeo.mjs';
+import {
+  enrichIconPacks,
+  buildIconsHubPage,
+  buildIconPackPage,
+  buildIconSetupPage,
+  buildIconsSitemapEntries,
+  buildIconsImageSitemapXmlBlocks,
+  buildIconsVideoSitemapXmlBlocks,
+} from './lib/iconsRenderer.mjs';
 
 export { buildGoogleMerchantFeedXml, buildPinterestCatalogFeedXml, buildVideoSitemapXml };
 
@@ -482,6 +491,7 @@ function renderHeader(site, currentPath = '/') {
         <a href="/" ${isHome ? 'aria-current="page"' : ''} data-track-utm="true">Catalog</a>
         <a href="/stream-pets/" class="hide-xs" ${isPets ? 'aria-current="page"' : ''} data-track-utm="true">Pets</a>
         <a href="/overlays/" class="hide-xs" ${isOverlays ? 'aria-current="page"' : ''} data-track-utm="true">Overlays</a>
+        <a href="/icons/" ${currentPath.startsWith('/icons') ? 'aria-current="page"' : ''} data-track-utm="true">Icons</a>
         <a href="/p/clover/setup/" class="hide-xs" ${isSetup ? 'aria-current="page"' : ''} data-track-utm="true">Setup Hub</a>
         <a href="/login/" id="nav-account-link">Sign In</a>
         ${
@@ -503,6 +513,7 @@ function renderFooter(site, { includeCheckout = false } = {}) {
       </div>
       <nav class="footer-links" aria-label="Footer">
         <a href="/" data-track-utm="true">Catalog</a>
+        <a href="/icons/" data-track-utm="true">Icon Packs</a>
         ${(site.categories || [])
           .slice(0, 4)
           .map((c) => `<a href="/${esc(c.id)}/" data-track-utm="true">${esc(c.label)}</a>`)
@@ -2049,7 +2060,7 @@ function toIsoDate(val, fallback) {
   return d.toISOString().slice(0, 10);
 }
 
-export function buildSitemapXml(site, domain, items, today = new Date().toISOString().slice(0, 10)) {
+export function buildSitemapXml(site, domain, items, today = new Date().toISOString().slice(0, 10), iconPacks = []) {
   const newestOverall = items.reduce((max, i) => {
     const dt = toIsoDate(i.updatedAt || i.createdAt, '');
     return dt && dt > max ? dt : max;
@@ -2066,6 +2077,7 @@ export function buildSitemapXml(site, domain, items, today = new Date().toISOStr
   const urls = [
     { loc: `${domain}/`, priority: '1.0', lastmod: newestOverall },
     ...(site.categories || []).map((c) => ({ loc: `${domain}/${c.id}/`, priority: '0.85', lastmod: catNewest(c.id) })),
+    ...buildIconsSitemapEntries(domain, iconPacks, today),
     ...items.flatMap((i) => {
       const lm = toIsoDate(i.updatedAt || i.createdAt, today);
       return [
@@ -2094,12 +2106,10 @@ ${urls
 `;
 }
 
-export function buildImageSitemapXml(domain, items) {
+export function buildImageSitemapXml(domain, items, iconPacks = []) {
   const withSlides = items.filter((i) => i.slides.length > 0);
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${withSlides
+  const iconBlocks = buildIconsImageSitemapXmlBlocks(domain, iconPacks);
+  const mainBlocks = withSlides
   .map(
     (item) => `  <url>
     <loc>${xmlEsc(`${domain}/p/${item.slug}/`)}</loc>
@@ -2114,7 +2124,12 @@ ${item.slides
   .join('\n')}
   </url>`,
   )
-  .join('\n')}
+  .join('\n');
+  const combined = [mainBlocks, iconBlocks].filter(Boolean).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${combined}
 </urlset>
 `;
 }
@@ -2488,12 +2503,30 @@ export function buildSite({
     fs.mkdirSync(path.join(distDir, slug), { recursive: true });
     fs.writeFileSync(path.join(distDir, slug, 'index.html'), html, 'utf8');
   }
+  // Icon packs sub-branch (/icons/) from optional local icon_catalog/*.json
+  const iconCatalogDir = path.join(rootDir, 'icon_catalog');
+  const rawIcons = fs.existsSync(iconCatalogDir)
+    ? fs.readdirSync(iconCatalogDir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(iconCatalogDir, f), 'utf8')))
+    : [];
+  const iconPacks = enrichIconPacks(rawIcons, site, { domain, mediaBaseUrl, r2Prefix, cfImageTransforms: cfTransformsOverride });
+  const iconsDistDir = path.join(distDir, 'icons');
+  fs.mkdirSync(iconsDistDir, { recursive: true });
+  fs.writeFileSync(path.join(iconsDistDir, 'index.html'), buildIconsHubPage(site, domain, iconPacks), 'utf8');
+  for (const pack of iconPacks) {
+    const pDir = path.join(iconsDistDir, pack.slug);
+    const sDir = path.join(pDir, 'setup');
+    fs.mkdirSync(sDir, { recursive: true });
+    fs.writeFileSync(path.join(pDir, 'index.html'), buildIconPackPage(site, domain, pack, iconPacks), 'utf8');
+    fs.writeFileSync(path.join(sDir, 'index.html'), buildIconSetupPage(site, domain, pack, iconPacks), 'utf8');
+    totalSlides += pack.slides.length;
+  }
+
   fs.mkdirSync(path.join(distDir, 'feeds'), { recursive: true });
   fs.writeFileSync(path.join(distDir, 'feeds', 'google-merchant.xml'), buildGoogleMerchantFeedXml(site, domain, catalog), 'utf8');
   fs.writeFileSync(path.join(distDir, 'feeds', 'pinterest-catalog.xml'), buildPinterestCatalogFeedXml(site, domain, catalog), 'utf8');
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemapXml(site, domain, catalog, today), 'utf8');
-  fs.writeFileSync(path.join(distDir, 'image-sitemap.xml'), buildImageSitemapXml(domain, catalog), 'utf8');
-  fs.writeFileSync(path.join(distDir, 'video-sitemap.xml'), buildVideoSitemapXml(site, domain, catalog, today), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemapXml(site, domain, catalog, today, iconPacks), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'image-sitemap.xml'), buildImageSitemapXml(domain, catalog, iconPacks), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'video-sitemap.xml'), buildVideoSitemapXml(site, domain, catalog, today, buildIconsVideoSitemapXmlBlocks(site, domain, iconPacks, today)), 'utf8');
   fs.writeFileSync(path.join(distDir, 'robots.txt'), buildRobotsTxt(domain), 'utf8');
   fs.writeFileSync(path.join(distDir, '404.html'), build404(site, domain), 'utf8');
 

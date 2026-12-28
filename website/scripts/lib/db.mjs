@@ -6,6 +6,7 @@ import {
   Category,
   Tag,
   Product,
+  IconPack,
   ProductRelation,
   User,
   Session,
@@ -25,6 +26,7 @@ export {
   Category,
   Tag,
   Product,
+  IconPack,
   ProductRelation,
   User,
   Session,
@@ -140,4 +142,37 @@ export async function deleteProductFromDb(slug) {
     Product.deleteOne({ _id: existing._id }),
   ]);
   return true;
+}
+
+/* ---------- Icon Packs CRUD (`icon_packs` collection for `/icons/` sub-branch) ---------- */
+
+export async function listIconPacksFromDb({ style } = {}) {
+  const filter = { is_published: { $ne: false } };
+  if (style && typeof style === 'string') {
+    filter.styles = style.toLowerCase();
+  }
+  const rows = await IconPack.find(filter).sort({ createdAt: -1 }).lean();
+  return rows.map(stripInternal);
+}
+
+export async function getIconPackFromDb(slug) {
+  const doc = await IconPack.findOne({ slug: String(slug) }).lean();
+  return stripInternal(doc);
+}
+
+export async function upsertIconPackInDb(record) {
+  const clean = { ...record };
+  delete clean._id;
+  delete clean.__v;
+  const doc = await IconPack.findOneAndUpdate(
+    { slug: String(clean.slug) },
+    { $set: clean },
+    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
+  ).lean();
+  return stripInternal(doc);
+}
+
+export async function deleteIconPackFromDb(slug) {
+  const res = await IconPack.deleteOne({ slug: String(slug) });
+  return Boolean(res.deletedCount);
 }

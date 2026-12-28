@@ -2,6 +2,7 @@ export * from './constants.mjs';
 export { Category } from './Category.mjs';
 export { Tag } from './Tag.mjs';
 export { Product, validateCategorySpecs } from './Product.mjs';
+export { IconPack } from './IconPack.mjs';
 export { ProductRelation } from './ProductRelation.mjs';
 export { User, USER_ROLES, USER_STATUSES, OAUTH_PROVIDERS } from './User.mjs';
 export { Session } from './Session.mjs';

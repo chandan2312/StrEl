@@ -58,12 +58,27 @@ import {
   probeVideoAndPosterAsync,
 } from './lib/mediaSeo.mjs';
 import {
+  autoEnrichIconPack,
+  generateIconPublishKit,
+} from './lib/iconsAutoClassify.mjs';
+import {
+  enrichIconPacks,
+  buildIconsHubPage,
+  buildIconPackPage,
+  buildIconSetupPage,
+  buildIconsVideoSitemapXmlBlocks,
+} from './lib/iconsRenderer.mjs';
+import {
   connectDb,
   isDbConnected,
   listProductsFromDb,
   getProductFromDb,
   upsertProductInDb,
   deleteProductFromDb,
+  listIconPacksFromDb,
+  getIconPackFromDb,
+  upsertIconPackInDb,
+  deleteIconPackFromDb,
   Category,
   Tag,
   Product,
@@ -253,10 +268,12 @@ export function createStreamMochiServer({
   siteBaseUrl = '',
   useDb = false,
   dataStore = null,
+  iconDataStore = null,
   logger = console,
 } = {}) {
   const distDir = path.resolve(rootDir, 'dist');
   const catalogDir = path.resolve(rootDir, 'catalog');
+  const iconCatalogDir = path.resolve(rootDir, 'icon_catalog');
   const publicDir = path.resolve(rootDir, 'public');
   const assetsDir = path.resolve(rootDir, 'assets');
   const privateDir = path.resolve(rootDir, 'private_assets');
@@ -326,6 +343,55 @@ export function createStreamMochiServer({
     const rows = await store.list({});
     cachedCatalog = rows;
     cacheExpiresAt = Date.now() + 30_000;
+    return rows;
+  };
+
+  // Dedicated Icon Packs store (`icon_packs` Mongo collection OR local `icon_catalog/*.json`)
+  const iconDbActive = () => Boolean(iconDataStore || (useDb && isDbConnected()));
+  const iconStore = iconDataStore || {
+    list: async (filter) =>
+      useDb && isDbConnected()
+        ? listIconPacksFromDb(filter)
+        : (fs.existsSync(iconCatalogDir)
+            ? fs
+                .readdirSync(iconCatalogDir)
+                .filter((f) => f.endsWith('.json'))
+                .sort()
+                .map((f) => JSON.parse(fs.readFileSync(path.join(iconCatalogDir, f), 'utf8')))
+            : []
+          ).filter((p) => !filter?.style || (p.styles || []).includes(filter.style)),
+    get: async (slug) => {
+      if (useDb && isDbConnected()) return getIconPackFromDb(slug);
+      const p = path.join(iconCatalogDir, `${slug}.json`);
+      return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+    },
+    upsert: async (record) => {
+      if (useDb && isDbConnected()) return upsertIconPackInDb(record);
+      const p = assertInsideDir(iconCatalogDir, path.join(iconCatalogDir, `${record.slug}.json`));
+      fs.mkdirSync(iconCatalogDir, { recursive: true });
+      fs.writeFileSync(p, JSON.stringify(record, null, 2) + '\n', 'utf8');
+      return record;
+    },
+    remove: async (slug) => {
+      if (useDb && isDbConnected()) return deleteIconPackFromDb(slug);
+      const p = assertInsideDir(iconCatalogDir, path.join(iconCatalogDir, `${slug}.json`));
+      if (!fs.existsSync(p)) return false;
+      fs.unlinkSync(p);
+      return true;
+    },
+  };
+  let cachedIcons = null;
+  let iconsCacheExpiresAt = 0;
+  const invalidateIconsCache = () => {
+    cachedIcons = null;
+    iconsCacheExpiresAt = 0;
+  };
+  const getAllIconsRaw = async () => {
+    if (!iconDbActive()) return iconStore.list({});
+    if (cachedIcons && Date.now() < iconsCacheExpiresAt) return cachedIcons;
+    const rows = await iconStore.list({});
+    cachedIcons = rows;
+    iconsCacheExpiresAt = Date.now() + 30_000;
     return rows;
   };
 
@@ -468,6 +534,7 @@ export function createStreamMochiServer({
     // ---- Health Endpoint ----
     if (pathname === '/api/health') {
       const count = (await getAllRaw()).length;
+      const iconCount = (await getAllIconsRaw()).length;
       const site = getSite();
       const cfActive = cfTransformsEnabled || Boolean(site.media?.cf_image_transforms);
       sendJson(res, 200, {
@@ -482,7 +549,312 @@ export function createStreamMochiServer({
               ? 'r2-direct'
               : 'none',
         product_count: count,
+        icon_pack_count: iconCount,
       });
+      return;
+    }
+
+    // ---- Icon Packs APIs (`GET /api/icons`, `GET /api/icons/:slug`, `GET /api/icons/:slug/kit`, `DELETE /api/admin/icons/:slug`, `POST /api/publish-icon-pack`) ----
+    if (pathname === '/api/icons' && req.method === 'GET') {
+      const site = getSite();
+      const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+      const styleFilter = String(parsedUrl.searchParams.get('style') || '').trim().toLowerCase();
+      const list = enrichIconPacks(await getAllIconsRaw(), site, {
+        domain,
+        mediaBaseUrl: getMediaBase(site),
+        r2Prefix: String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, ''),
+      }).filter((p) => !styleFilter || (p.styles || []).includes(styleFilter));
+      sendJson(res, 200, {
+        count: list.length,
+        icon_packs: list.map((p) => ({
+          slug: p.slug,
+          name: p.name,
+          subtitle: p.subtitle,
+          price_usd: p.price_usd,
+          price_inr: p.price_inr,
+          is_free: p.is_free,
+          icon_count: p.icon_count,
+          styles: p.styles,
+          play_store_url: p.play_store_url || null,
+          etsy_url: p.etsy_url || null,
+          dodo_product_id: p.dodo_product_id || null,
+          icons_url: `${domain}/icons/${p.slug}/`,
+          setup_url: `${domain}/icons/${p.slug}/setup/`,
+          image_urls: p.slides.map((s) => s.absoluteUrl),
+          preview_urls: p.icon_previews.map((x) => x.absoluteUrl),
+          video_url: p.videoUrl || null,
+        })),
+      });
+      return;
+    }
+
+    const iconKitMatch = pathname.match(/^\/api\/icons\/([a-z0-9][a-z0-9_-]{0,63})\/kit$/);
+    if (iconKitMatch && req.method === 'GET') {
+      const auth = await authorizeAdminOrBearer(req, { publishToken, permission: 'catalog:read', dbReady: useDb && isDbConnected() });
+      if (!auth.ok) { sendJson(res, auth.status, { error: auth.error }); return; }
+      const raw = await iconStore.get(iconKitMatch[1]);
+      if (!raw) { sendJson(res, 404, { error: 'Icon pack not found' }); return; }
+      const site = getSite();
+      const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+      sendJson(res, 200, generateIconPublishKit(raw, site, domain));
+      return;
+    }
+
+    const iconOneMatch = pathname.match(/^\/api\/icons\/([a-z0-9][a-z0-9_-]{0,63})$/);
+    if (iconOneMatch && req.method === 'GET') {
+      const raw = await iconStore.get(iconOneMatch[1]);
+      if (!raw) { sendJson(res, 404, { error: 'Icon pack not found' }); return; }
+      const site = getSite();
+      const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+      const [enriched] = enrichIconPacks([raw], site, {
+        domain,
+        mediaBaseUrl: getMediaBase(site),
+        r2Prefix: String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, ''),
+      });
+      sendJson(res, 200, {
+        ...enriched,
+        icons_url: `${domain}/icons/${enriched.slug}/`,
+        setup_url: `${domain}/icons/${enriched.slug}/setup/`,
+      });
+      return;
+    }
+
+    const adminDelIconMatch = pathname.match(/^\/api\/admin\/icons\/([a-z0-9][a-z0-9_-]{0,63})$/);
+    if (adminDelIconMatch) {
+      if (req.method !== 'DELETE') { res.setHeader('Allow', 'DELETE'); sendJson(res, 405, { error: 'Method Not Allowed' }); return; }
+      const auth = await authorizeAdminOrBearer(req, { publishToken, permission: 'catalog:write', dbReady: useDb && isDbConnected() });
+      if (!auth.ok) { sendJson(res, auth.status, { error: auth.error }); return; }
+      const del = await iconStore.remove(adminDelIconMatch[1]);
+      if (!del) { sendJson(res, 404, { error: 'Icon pack not found' }); return; }
+      invalidateIconsCache();
+      if (!dbActive()) {
+        const site = getSite();
+        buildSite({ rootDir, domain: (siteBaseUrl || site.domain).replace(/\/$/, ''), logger });
+      }
+      sendJson(res, 200, { status: 'deleted', slug: adminDelIconMatch[1] });
+      return;
+    }
+
+    if (pathname === '/api/publish-icon-pack') {
+      if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); sendJson(res, 405, { error: 'Method Not Allowed' }); return; }
+      const auth = await authorizeAdminOrBearer(req, { publishToken, permission: 'catalog:write', dbReady: useDb && isDbConnected() });
+      if (!auth.ok) { sendJson(res, auth.status, { error: auth.error }); return; }
+      try {
+        const bodyBuf = await readRequestBuffer(req, MAX_UPLOAD_BYTES);
+        const { fields, files } = parseMultipart(bodyBuf, req.headers['content-type'] || '');
+        const rawMeta = fields.metadata?.[0];
+        if (!rawMeta) { sendJson(res, 400, { error: 'Missing required "metadata" JSON field' }); return; }
+        let meta;
+        try { meta = JSON.parse(rawMeta); } catch { sendJson(res, 400, { error: '"metadata" field is not valid JSON' }); return; }
+        if (!meta.name || typeof meta.name !== 'string') { sendJson(res, 400, { error: 'Missing required "name" string in metadata' }); return; }
+        const priceUsd = Number(meta.price_usd ?? 0);
+        if (!Number.isFinite(priceUsd) || priceUsd < 0) { sendJson(res, 400, { error: '"price_usd" must be a non-negative number' }); return; }
+        if (meta.slug != null && String(meta.slug).trim() !== '' && !SLUG_RE.test(String(meta.slug).trim())) {
+          sendJson(res, 400, { error: 'Invalid "slug"' }); return;
+        }
+        const site = getSite();
+        const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+        const slideUploads = files.filter((f) => /^slides(\[\d*\])?$/.test(f.fieldName));
+        const previewUploads = files.filter((f) => /^icon_previews(\[\d*\])?$/.test(f.fieldName));
+        const videoUpload = files.find((f) => f.fieldName === 'promo_video' || f.fieldName === 'promo_video_1');
+        const videoPosterUpload = files.find((f) => f.fieldName === 'promo_video_poster' || f.fieldName === 'promo_video_1_poster');
+        const videoUpload2 = files.find((f) => f.fieldName === 'promo_video_2');
+        const videoPosterUpload2 = files.find((f) => f.fieldName === 'promo_video_2_poster');
+        const zipUpload = files.find((f) => f.fieldName === 'buyer_zip');
+        if (slideUploads.length > 10) { sendJson(res, 400, { error: 'Maximum 10 slide files allowed' }); return; }
+        if (previewUploads.length > 24) { sendJson(res, 400, { error: 'Maximum 24 icon_previews files allowed' }); return; }
+
+        const lookupSlug = String(meta.slug || '').trim();
+        const existing = lookupSlug ? await iconStore.get(lookupSlug) : null;
+        const enriched = autoEnrichIconPack(meta, { site, existing, slideUploadCount: slideUploads.length });
+        meta = enriched.meta;
+        const slug = enriched.slug;
+        const autoFields = enriched.autoFields;
+        if (!SLUG_RE.test(slug)) { sendJson(res, 400, { error: 'Invalid "slug"' }); return; }
+        const existingFinal = existing || (await iconStore.get(slug));
+        const r2Prefix = String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, '');
+        const iconPubDir = assertInsideDir(path.join(publicDir, 'icons'), path.join(publicDir, 'icons', slug));
+        const imgDir = assertInsideDir(iconPubDir, path.join(iconPubDir, 'images'));
+        const prevDir = assertInsideDir(iconPubDir, path.join(iconPubDir, 'previews'));
+        if (!useR2Public) {
+          fs.mkdirSync(imgDir, { recursive: true });
+          if (previewUploads.length > 0) fs.mkdirSync(prevDir, { recursive: true });
+        }
+
+        // Save showcase slides (real dims + pure-Node XMP embed on JPEGs + R2/local)
+        const metaSlides = Array.isArray(meta.slides) ? meta.slides.slice(0, 10) : (existingFinal?.slides || []);
+        const finalSlides = metaSlides.map((s) => ({ ...s }));
+        for (let i = 0; i < slideUploads.length; i += 1) {
+          const upload = slideUploads[i];
+          const uploadExt = path.extname(sanitizeFilename(upload.filename, IMAGE_EXTS, `slides[${i}]`)).toLowerCase();
+          let slideMeta = i < finalSlides.length ? finalSlides[i] : null;
+          let seoFilename;
+          if (slideMeta?.seo_filename) {
+            let candidate = slideMeta.seo_filename;
+            if (autoFields.includes('slides') && path.extname(candidate).toLowerCase() !== uploadExt) {
+              candidate = candidate.replace(/\.[^.]+$/, '') + uploadExt;
+            }
+            seoFilename = sanitizeFilename(candidate, IMAGE_EXTS, `slides[${i}]`);
+          } else {
+            seoFilename = `${slug}-slide-${String(i + 1).padStart(2, '0')}${uploadExt}`;
+            slideMeta = { rank: i + 1, seo_filename: seoFilename, pin_title: `${meta.name} — Slide ${i + 1}`, alt_text: `${meta.name} icon pack slide ${i + 1}` };
+          }
+          const dims = readImageDimensions(upload.data) || { width: 2000, height: 2000 };
+          const xmp = embedJpegXmp(upload.data, {
+            title: slideMeta.pin_title || `${meta.name} — Slide ${i + 1}`,
+            description: slideMeta.alt_text || meta.seo?.meta_description || '',
+            creator: site.brand_name || 'Streamochi',
+            licenseUrl: `${domain}/license/`,
+            keywords: meta.tags || [],
+          });
+          if (useR2Public) {
+            const objKey = `${r2Prefix}/icons/${slug}/images/${seoFilename}`;
+            await uploadObjectToR2(r2Config, { bucket: r2Config.bucket, key: objKey, body: xmp.buffer, contentType: MIME[uploadExt] || 'image/jpeg', cacheControl: 'public, max-age=31536000, immutable' });
+            finalSlides[i] = { ...slideMeta, seo_filename: seoFilename, url: `${r2Config.publicBaseUrl}/${objKey}`, width: dims.width, height: dims.height, xmp_embedded: xmp.embedded };
+          } else {
+            fs.writeFileSync(assertInsideDir(imgDir, path.join(imgDir, seoFilename)), xmp.buffer);
+            finalSlides[i] = { ...slideMeta, seo_filename: seoFilename, width: dims.width, height: dims.height, xmp_embedded: xmp.embedded };
+          }
+        }
+
+        // Save icon preview thumbnails (low-res samples for live light/dark wallpaper preview wall)
+        const finalPreviews = Array.isArray(meta.icon_previews) && meta.icon_previews.length > 0
+          ? meta.icon_previews.map((p) => ({ ...p }))
+          : Array.isArray(existingFinal?.icon_previews) ? existingFinal.icon_previews.map((p) => ({ ...p })) : [];
+        for (let i = 0; i < previewUploads.length; i += 1) {
+          const upload = previewUploads[i];
+          const cleanName = sanitizeFilename(upload.filename, IMAGE_EXTS, `icon_previews[${i}]`);
+          const ext = path.extname(cleanName).toLowerCase();
+          const baseLabel = path.basename(cleanName, ext).replace(/[-_]+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+          const dims = readImageDimensions(upload.data) || { width: 256, height: 256 };
+          const xmp = embedJpegXmp(upload.data, { title: `${meta.name} — ${baseLabel} Icon`, creator: site.brand_name || 'Streamochi', licenseUrl: `${domain}/license/`, keywords: meta.tags || [] });
+          if (useR2Public) {
+            const pKey = `${r2Prefix}/icons/${slug}/previews/${cleanName}`;
+            await uploadObjectToR2(r2Config, { bucket: r2Config.bucket, key: pKey, body: xmp.buffer, contentType: MIME[ext] || 'image/png', cacheControl: 'public, max-age=31536000, immutable' });
+            finalPreviews[i] = { name: finalPreviews[i]?.name || baseLabel, filename: cleanName, url: `${r2Config.publicBaseUrl}/${pKey}`, width: dims.width, height: dims.height };
+          } else {
+            fs.writeFileSync(assertInsideDir(prevDir, path.join(prevDir, cleanName)), xmp.buffer);
+            finalPreviews[i] = { name: finalPreviews[i]?.name || baseLabel, filename: cleanName, width: dims.width, height: dims.height };
+          }
+        }
+
+        // Save optional videos & pre-built posters (pos 2 & pos 5)
+        let promoVideoUrl = (typeof meta.promo_video_url === 'string' && meta.promo_video_url.trim()) || existingFinal?.promo_video_url || '';
+        let promoVideoPoster = (typeof meta.promo_video_poster === 'string' && meta.promo_video_poster.trim()) || existingFinal?.promo_video_poster || '';
+        let promoVideoDurationMs = Number(meta.promo_video_duration_ms || existingFinal?.promo_video_duration_ms || 15000);
+        const videosList = Array.isArray(meta.videos) ? [...meta.videos] : (Array.isArray(existingFinal?.videos) ? [...existingFinal.videos] : []);
+        const saveIconVideo = async (vUpload, pUpload, fnameBase) => {
+          const vExt = path.extname(sanitizeFilename(vUpload.filename, VIDEO_EXTS, fnameBase)).toLowerCase();
+          const vName = `${fnameBase}${vExt}`;
+          let vUrl = `/icons/${slug}/${vName}`;
+          let pUrl = '';
+          if (useR2Public) {
+            const vKey = `${r2Prefix}/icons/${slug}/${vName}`;
+            await uploadObjectToR2(r2Config, { bucket: r2Config.bucket, key: vKey, body: vUpload.data, contentType: MIME[vExt] || 'video/mp4', cacheControl: 'public, max-age=604800' });
+            vUrl = `${r2Config.publicBaseUrl}/${vKey}`;
+          } else {
+            fs.mkdirSync(iconPubDir, { recursive: true });
+            fs.writeFileSync(assertInsideDir(iconPubDir, path.join(iconPubDir, vName)), vUpload.data);
+          }
+          if (pUpload) {
+            const pExt = path.extname(sanitizeFilename(pUpload.filename, IMAGE_EXTS, `${fnameBase}_poster`)).toLowerCase();
+            const pName = `${fnameBase}-poster${pExt}`;
+            const pXmp = embedJpegXmp(pUpload.data, { title: `${meta.name} Preview`, creator: site.brand_name || 'Streamochi', licenseUrl: `${domain}/license/` }).buffer;
+            if (useR2Public) {
+              const pKey = `${r2Prefix}/icons/${slug}/${pName}`;
+              await uploadObjectToR2(r2Config, { bucket: r2Config.bucket, key: pKey, body: pXmp, contentType: MIME[pExt] || 'image/jpeg', cacheControl: 'public, max-age=604800' });
+              pUrl = `${r2Config.publicBaseUrl}/${pKey}`;
+            } else {
+              fs.writeFileSync(assertInsideDir(iconPubDir, path.join(iconPubDir, pName)), pXmp);
+              pUrl = `/icons/${slug}/${pName}`;
+            }
+          }
+          return { vUrl, pUrl };
+        };
+        if (videoUpload) {
+          const r = await saveIconVideo(videoUpload, videoPosterUpload, 'preview');
+          promoVideoUrl = r.vUrl;
+          if (r.pUrl) promoVideoPoster = r.pUrl;
+        }
+        if (videoUpload2) {
+          const r2 = await saveIconVideo(videoUpload2, videoPosterUpload2, 'preview-2');
+          if (!videosList.some((v) => v?.url === r2.vUrl)) {
+            videosList.unshift({ title: `${meta.name} Feature Reel`, caption: `Showcase reel for ${meta.name}`, url: r2.vUrl, poster: r2.pUrl, duration_ms: 15000 });
+          }
+        }
+
+        // Private buyer_zip isolation (never exposed in /public or /dist)
+        let privateZipStorage = existingFinal?.private_zip_storage || '';
+        let privateZipKey = existingFinal?.private_zip_key || '';
+        if (zipUpload) {
+          sanitizeFilename(zipUpload.filename, new Set(['.zip']), 'buyer_zip');
+          if (useR2Private) {
+            const zKey = `private/icons/${slug}/bundle.zip`;
+            await uploadObjectToR2(r2Config, { bucket: r2Config.privateBucket, key: zKey, body: zipUpload.data, contentType: 'application/zip', cacheControl: 'private, no-store' });
+            privateZipStorage = 'r2';
+            privateZipKey = zKey;
+          } else {
+            const zDir = assertInsideDir(privateDir, path.join(privateDir, 'icons', slug));
+            fs.mkdirSync(zDir, { recursive: true });
+            fs.writeFileSync(assertInsideDir(zDir, path.join(zDir, 'bundle.zip')), zipUpload.data);
+            privateZipStorage = 'local';
+            privateZipKey = `icons/${slug}/bundle.zip`;
+          }
+        }
+
+        // Opt-in Dodo Payments auto-product creation for paid packs
+        let dodoId = String(meta.dodo_product_id || existingFinal?.dodo_product_id || '').trim();
+        if (!dodoId && priceUsd > 0 && meta.auto_create_dodo !== false && isDodoConfigured(dodoConfig)) {
+          try {
+            const created = await createDodoProduct({ name: `${meta.name} Icon Pack`, description: meta.seo?.meta_description || meta.subtitle, priceUsd, cfg: dodoConfig, fetchImpl });
+            if (created.product_id) { dodoId = created.product_id; autoFields.push('dodo_product_id'); }
+          } catch {}
+        }
+
+        const iconRecord = {
+          ...(existingFinal || {}),
+          ...meta,
+          slug,
+          price_usd: priceUsd,
+          ...(dodoId ? { dodo_product_id: dodoId } : {}),
+          ...(useR2Public ? { media_base_url: r2Config.publicBaseUrl } : {}),
+          ...(promoVideoUrl ? { promo_video_url: promoVideoUrl, promo_video_duration_ms: promoVideoDurationMs } : {}),
+          ...(promoVideoPoster ? { promo_video_poster: promoVideoPoster } : {}),
+          ...(videosList.length > 0 ? { videos: videosList } : {}),
+          ...(privateZipStorage ? { private_zip_storage: privateZipStorage, private_zip_key: privateZipKey } : {}),
+          slides: finalSlides,
+          icon_previews: finalPreviews,
+        };
+        const saved = await iconStore.upsert(iconRecord);
+        invalidateIconsCache();
+        if (!dbActive()) buildSite({ rootDir, domain, mediaBaseUrl: useR2Public ? r2Config.publicBaseUrl : undefined, logger });
+        const [enrichedView] = enrichIconPacks([saved], site, { domain, mediaBaseUrl: getMediaBase(site), r2Prefix });
+        const publishKit = generateIconPublishKit(saved, site, domain);
+        const indexNowResult = await notifyIndexNow({
+          urls: [`${domain}/icons/${slug}/`, `${domain}/icons/`],
+          domain,
+          key: indexNowKey,
+          fetchImpl,
+        });
+        sendJson(res, 200, {
+          status: 'published',
+          slug,
+          auto_generated_fields: autoFields,
+          database: iconDbActive() ? 'mongodb' : 'local-json',
+          storage: useR2Public ? 'r2' : 'local',
+          icons_url: `${domain}/icons/${slug}/`,
+          setup_url: `${domain}/icons/${slug}/setup/`,
+          kit_url: `${domain}/api/icons/${slug}/kit`,
+          image_urls: enrichedView.slides.map((s) => s.absoluteUrl),
+          preview_urls: enrichedView.icon_previews.map((p) => p.absoluteUrl),
+          ...(enrichedView.videoUrl ? { video_url: enrichedView.videoUrl } : {}),
+          ...(dodoId ? { dodo_product_id: dodoId } : {}),
+          indexnow: indexNowResult,
+          publish_kit: publishKit,
+        });
+      } catch (err) {
+        sendJson(res, err.statusCode || 400, { error: err.message || 'Icon pack publish failed' });
+      }
       return;
     }
 
@@ -1608,7 +1980,7 @@ export function createStreamMochiServer({
 
     // ---- Legacy v1 URL redirects: /<slug>/ -> /p/<slug>/ and /<slug>/setup -> /p/<slug>/setup/ ----
     const legacyMatch = pathname.match(/^\/([a-z0-9][a-z0-9_-]{0,63})(\/setup)?\/?$/);
-    if (legacyMatch && legacyMatch[1] !== 'p' && legacyMatch[1] !== 'assets' && legacyMatch[1] !== 'admin') {
+    if (legacyMatch && legacyMatch[1] !== 'p' && legacyMatch[1] !== 'icons' && legacyMatch[1] !== 'assets' && legacyMatch[1] !== 'admin') {
       const candidateSlug = legacyMatch[1];
       const isSetup = Boolean(legacyMatch[2]);
       const site = getSite();
@@ -1644,17 +2016,20 @@ export function createStreamMochiServer({
       ) {
         if (pathname === '/sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
-          sendText(res, 200, buildSitemapXml(site, domain, catalog), 'application/xml; charset=utf-8');
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildSitemapXml(site, domain, catalog, undefined, icons), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/image-sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
-          sendText(res, 200, buildImageSitemapXml(domain, catalog), 'application/xml; charset=utf-8');
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildImageSitemapXml(domain, catalog, icons), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/video-sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
-          sendText(res, 200, buildVideoSitemapXml(site, domain, catalog), 'application/xml; charset=utf-8');
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildVideoSitemapXml(site, domain, catalog, undefined, buildIconsVideoSitemapXmlBlocks(site, domain, icons)), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/robots.txt') {
@@ -1694,6 +2069,24 @@ export function createStreamMochiServer({
         if (pathname === '/' || pathname === '/index.html') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
           sendHtml(res, 200, buildHomepage(site, domain, catalog));
+          return;
+        }
+        if (pathname === '/icons' || pathname === '/icons/' || pathname === '/icons/index.html') {
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendHtml(res, 200, buildIconsHubPage(site, domain, icons));
+          return;
+        }
+        const iconMatch = pathname.match(/^\/icons\/([a-z0-9][a-z0-9_-]{0,63})(?:\/(setup))?\/?$/);
+        if (iconMatch) {
+          const [, iSlug, iSub] = iconMatch;
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          const pack = icons.find((p) => p.slug === iSlug);
+          if (!pack) { sendHtml(res, 404, build404(site, domain)); return; }
+          if (iSub === 'setup') {
+            sendHtml(res, 200, buildIconSetupPage(site, domain, pack, icons));
+            return;
+          }
+          sendHtml(res, 200, buildIconPackPage(site, domain, pack, icons));
           return;
         }
         const catMatch = pathname.match(/^\/([a-z0-9-]+)\/?$/);
