@@ -4,6 +4,14 @@
  */
 import mongoose from 'mongoose';
 
+const VariantSchema = new mongoose.Schema(
+  {
+    w: { type: Number, required: true, min: 1 },
+    url: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
 export const SlideSchema = new mongoose.Schema(
   {
     rank: { type: Number, required: true, min: 1 },
@@ -13,6 +21,8 @@ export const SlideSchema = new mongoose.Schema(
     url: { type: String, default: '', trim: true },
     width: { type: Number, default: 2000 },
     height: { type: Number, default: 2000 },
+    xmp_embedded: { type: Boolean, default: false },
+    variants: { type: [VariantSchema], default: [] },
   },
   { _id: false },
 );
@@ -24,6 +34,8 @@ export const VideoSchema = new mongoose.Schema(
     url: { type: String, required: true, trim: true },
     poster: { type: String, default: '', trim: true },
     duration_ms: { type: Number, default: 15000, min: 1000 },
+    width: { type: Number, default: null },
+    height: { type: Number, default: null },
     position: { type: Number, default: null }, // e.g. 2 or 5 in carousel
   },
   { _id: false },

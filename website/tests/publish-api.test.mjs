@@ -196,10 +196,14 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     assert.equal(json.demo_url, `${domain}/p/${slug}/demo.html`);
     assert.deepEqual(json.image_urls, [`${domain}/p/${slug}/images/${slideName}`]);
 
-    // 7. Verify uploaded binary image matches byte-for-byte
+    // 7. Verify uploaded binary image preserved JPEG payload and auto-embedded XMP/IPTC ownership metadata
     const imgRes = await fetch(`${baseUrl}/p/${slug}/images/${slideName}`);
     assert.equal(imgRes.status, 200);
-    assert.deepEqual(Buffer.from(await imgRes.arrayBuffer()), fakeJpg);
+    const savedImg = Buffer.from(await imgRes.arrayBuffer());
+    assert.equal(savedImg[0], 0xff);
+    assert.equal(savedImg[1], 0xd8);
+    assert.equal(savedImg.toString('utf8').includes(`${domain}/license/`), true);
+    assert.deepEqual(savedImg.subarray(savedImg.length - (fakeJpg.length - 2)), fakeJpg.subarray(2));
 
     // 8. Verify custom demo_html was preserved verbatim
     const demoRes = await fetch(`${baseUrl}/p/${slug}/demo.html`);

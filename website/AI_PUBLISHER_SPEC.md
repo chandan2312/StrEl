@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.2` (Zero-Effort Auto-Classify + Dual Videos + Auto Marketing/Etsy/Pinterest Kit + IndexNow + Dodo Auto-Product + Completeness Auditor)
+> **Version:** `2.3` (Automated Google Images & Video SEO: Real Dimensions + XMP/IPTC + WebP `srcset` + Auto Video Posters + `/video-sitemap.xml`)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -59,7 +59,7 @@ Streamochi automatically generates:
   - `/p/<slug>/` (with JSON-LD `Product`, `ImageObject[]` licensable metadata, `VideoObject[]`, `FAQPage`, Rich Pin tags)
   - `/p/<slug>/setup/` (strictly Etsy-compliant buyer onboarding hub)
   - `/p/<slug>/demo.html` (custom uploaded demo OR auto-built StreamElements Split Studio Simulator)
-  - `/sitemap.xml` & `/image-sitemap.xml`
+  - `/sitemap.xml`, `/image-sitemap.xml` & `/video-sitemap.xml` (all listed in `/robots.txt`)
   - `/feeds/google-merchant.xml` & `/feeds/pinterest-catalog.xml`
 
 ### B. Full Optional Fields in `metadata` (Pass Only What You Have)
@@ -93,9 +93,9 @@ Streamochi automatically generates:
 ### C. Multipart File Fields
 | Form Field | Accepted Types | Placement / Security |
 | --- | --- | --- |
-| `slides[]` (up to 10) | `.jpg`, `.jpeg`, `.png`, `.webp` | Public Cloudflare R2 (`R2_BUCKET`) when configured, else `/public/p/<slug>/images/`. Indexed in `/image-sitemap.xml`. |
-| `promo_video` | `.mp4`, `.webm` | **Gallery Position 2 (index 1)** + hover preview + Video Showcase (`preview.<ext>`). |
-| `promo_video_2` | `.mp4`, `.webm` | **Gallery Position 5 (index 4)** + hover preview + Video Showcase (`preview-2.<ext>`). |
+| `slides[]` (up to 10) | `.jpg`, `.jpeg`, `.png`, `.webp` | Automatically inspects real pixel `width`/`height`, embeds **Adobe XMP/IPTC ownership metadata** (`Streamochi`, copyright, `https://streamochi.com/license/`, keywords) inside JPEGs, generates responsive **WebP `srcset` variants (`480w`, `960w`, `1600w`, no upscale)** via Pillow when available, uploads to public Cloudflare R2 (`R2_BUCKET`) or `/public/p/<slug>/images/`, and indexes in `/image-sitemap.xml`. |
+| `promo_video` | `.mp4`, `.webm` | **Gallery Position 2 (index 1)** + hover preview + Video Showcase (`preview.<ext>`). Automatically runs `ffprobe` for exact `duration_ms`, `width`, `height` and `ffmpeg` to extract an XMP-tagged sharp poster (`preview-poster.jpg`), indexed in `/video-sitemap.xml` & `VideoObject` JSON-LD. |
+| `promo_video_2` | `.mp4`, `.webm` | **Gallery Position 5 (index 4)** + hover preview + Video Showcase (`preview-2.<ext>`). Automatically probed (`ffprobe`) + XMP-tagged poster (`preview-2-poster.jpg`), indexed in `/video-sitemap.xml` & `VideoObject` JSON-LD. |
 | `demo_html` | `.html`, `.htm` | Standalone live simulator served verbatim at `/p/<slug>/demo.html` (same-origin). |
 | `buyer_zip` | `.zip` | **Strictly private!** Stored in `R2_PRIVATE_BUCKET` (or `/private_assets/<slug>/bundle.zip`), never exposed in `/public` or `/dist`. Delivered only via signed expiring `/api/download/:slug?token=...` links. |
 
@@ -177,7 +177,17 @@ curl -X POST https://streamochi.com/api/publish-product \
 
 ---
 
-## 7. Automatic Post-Publish Kit (`publish_kit` & `GET /api/products/:slug/kit`)
+## 7. Automatic Media SEO Pipeline (v2.3 — Zero Manual Work)
+When `POST /api/publish-product` receives images or videos, Streamochi automatically runs `scripts/lib/mediaSeo.mjs`:
+- **Exact Dimensions:** Reads real pixel `width`/`height` for JPEG, PNG, and WebP (pure Node, zero deps) and emits accurate `<img>` attributes, `og:image:width`/`height`, and `ImageObject` JSON-LD on Home, Category, and Product pages (zero CLS).
+- **Embedded XMP/IPTC Metadata:** Injects/replaces Adobe XMP `APP1` packets directly inside uploaded JPEGs (`dc:creator`, `photoshop:Credit`, `photoshop:Headline`, `dc:description`, `dc:rights`, `dc:subject` keywords, `xmpRights:WebStatement: https://streamochi.com/license/`) for Google Images "Licensable" badges & Lens ownership attribution.
+- **Responsive WebP `srcset`:** Generates `480w`, `960w`, and `1600w` WebP variants (never upscaling) via `scripts/lib/media_process.py` (Python Pillow), serving `srcset`/`sizes` on cards, hero carousels, and galleries, and lightweight `480w` WebP thumbnails on `<img width="120">` pickers and `ImageObject.thumbnailUrl`. *(Gracefully skipped if Pillow is absent.)*
+- **Auto Video Probing & Posters:** Runs `ffprobe` for exact `duration_ms`, `width`, `height` and `ffmpeg` to extract an XMP-tagged poster JPG (`preview-poster.jpg` for `promo_video`, `preview-2-poster.jpg` for `promo_video_2`) around `0.15 × duration` (`0.1–0.8s`). *(Falls back cleanly to `15000ms` if `ffmpeg` is absent.)*
+- **Official Video Sitemap & Schema:** Serves `/video-sitemap.xml` (`xmlns:video`, with `<video:thumbnail_loc>`, `<video:title>`, `<video:description>`, `<video:content_loc>`, `<video:duration>`, `<video:publication_date>`, `<video:family_friendly>`, `<video:category>`, and up to 10 `<video:tag>` entries), lists it in `/robots.txt`, and emits enriched `VideoObject` JSON-LD (`encodingFormat`, full ISO 8601 `uploadDate`, `inLanguage`, `isFamilyFriendly`, real `width`/`height`).
+
+---
+
+## 8. Automatic Post-Publish Kit (`publish_kit` & `GET /api/products/:slug/kit`)
 Every successful `POST /api/publish-product` response automatically includes (and `GET /api/products/:slug/kit` serves on demand):
 - **`etsy_copy`**: SEO Title (`<=140` chars), **13 Etsy tags** (strictly `<=20` chars each), Shop Section name, and clean description.
 - **`pinterest_pins[]`**: 5 visually distinct `2:3` (`1000×1500`) pin blueprints (`hook-hero`, `in-use-mockup`, `feature-collage`, `series-bundle`, `lens-clean`), exact keyword board name, title, description, and UTM link (`?utm_source=pinterest&utm_medium=pin&utm_campaign=<cluster>&utm_content=<variant>`).
@@ -188,7 +198,8 @@ Every successful `POST /api/publish-product` response automatically includes (an
 
 ---
 
-## 8. Changelog
+## 9. Changelog
+- **v2.3 (2026-12-28):** Added `scripts/lib/mediaSeo.mjs` + `scripts/lib/media_process.py`: pure-Node JPEG/PNG/WebP dimension detection, Adobe XMP/IPTC APP1 auto-embedding on uploaded JPEGs, automatic `480w`/`960w`/`1600w` WebP `srcset` variant generation (cards, hero carousel, gallery, `120px` thumbs, `ImageObject.thumbnailUrl`), `ffprobe`/`ffmpeg` exact video duration + resolution + XMP-tagged auto poster extraction for `promo_video` (pos 2) and `promo_video_2` (pos 5), official `/video-sitemap.xml` (listed in `/robots.txt`), and enriched `VideoObject`/`ImageObject` JSON-LD across Home, Category, and Product pages.
 - **v2.2 (2026-12-28):** Added `automation.mjs` (`publish_kit` with 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template), `GET /api/products/:slug/kit`, `GET /api/admin/audit-content`, real per-URL `<lastmod>` in `/sitemap.xml`, `IndexNow` auto-ping + `/<INDEXNOW_KEY>.txt`, opt-in Dodo Payments auto-product creation (`POST /products`), and VPS `scripts/health-watch.sh` cron watchdog.
 - **v2.1 (2026-12-28):** Added zero-effort `autoClassify.mjs` (auto-generates `slug`, `category`, `product_type`, `subtitle`, `price_inr`, `compatibility`, `taxonomy`, `theme`, `seo`, and slide SEO stubs), `promo_video_2` upload for gallery **position 5**, `dodo_product_id` / `dodo_addon_product_id` passthrough, and `auto_generated_fields[]` response summary.
 - **v2.0:** MongoDB Atlas zero-rebuild live SSR, two-sided `ProductRelation` graph rebuild on publish, Cloudflare R2 SigV4 public/private buckets, SEO feeds, Dodo Payments billing.

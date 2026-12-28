@@ -31,9 +31,10 @@ import {
   buildPolicyJsonLd,
   buildGoogleMerchantFeedXml,
   buildPinterestCatalogFeedXml,
+  buildVideoSitemapXml,
 } from './lib/seo.mjs';
 
-export { buildGoogleMerchantFeedXml, buildPinterestCatalogFeedXml };
+export { buildGoogleMerchantFeedXml, buildPinterestCatalogFeedXml, buildVideoSitemapXml };
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const DEFAULT_ROOT = path.resolve(path.dirname(THIS_FILE), '..');
@@ -192,8 +193,14 @@ function normalizeProduct(raw, site) {
           rank: Number(s.rank || idx + 1),
           seo_filename: path.basename(String(s.seo_filename || `slide-${idx + 1}.jpg`)),
           pin_title: String(s.pin_title || `${raw.name} Slide ${idx + 1}`),
-          alt_text: String(s.alt_text || `${raw.name} — ${raw.subtitle || 'StreamMochi overlay'}`),
+          alt_text: String(s.alt_text || `${raw.name} — ${raw.subtitle || 'Streamochi overlay'}`),
           url: safeHref(s.url, ''),
+          width: Number(s.width || 2000),
+          height: Number(s.height || 2000),
+          xmp_embedded: Boolean(s.xmp_embedded),
+          variants: Array.isArray(s.variants)
+            ? s.variants.filter((v) => v && Number(v.w) > 0 && safeHref(v.url, '')).map((v) => ({ w: Number(v.w), url: safeHref(v.url, '') }))
+            : [],
         }))
     : [];
 
@@ -315,8 +322,10 @@ export function enrichCatalog(rawItems, site, { publicDir, domain, mediaBaseUrl 
         title: `${item.name} Promo Clip`,
         caption: `Official preview clip for ${item.name}`,
         url: videoUrl,
-        poster: resolvedSlides[0]?.resolvedUrl || '',
-        duration_ms: 15000,
+        poster: safeHref(item.promo_video_poster || '', '') || resolvedSlides[0]?.resolvedUrl || '',
+        duration_ms: Number(item.promo_video_duration_ms || 15000),
+        width: item.promo_video_width ? Number(item.promo_video_width) : null,
+        height: item.promo_video_height ? Number(item.promo_video_height) : null,
       });
     }
     for (const v of item.videos || []) {
@@ -346,6 +355,26 @@ function getCategoryMeta(site, catId) {
   );
 }
 
+function buildSrcsetAttr(slide, sizes) {
+  if (!slide || !Array.isArray(slide.variants) || slide.variants.length === 0) return '';
+  const origW = Number(slide.width || 2000);
+  const parts = slide.variants
+    .filter((v) => v && v.w > 0 && v.w < origW && v.url)
+    .sort((a, b) => a.w - b.w)
+    .map((v) => `${esc(v.url)} ${v.w}w`);
+  if (parts.length === 0) return '';
+  parts.push(`${esc(slide.resolvedUrl)} ${origW}w`);
+  return `srcset="${parts.join(', ')}" sizes="${esc(sizes)}"`;
+}
+
+function getThumbUrl(slide) {
+  if (!slide) return '/favicon.svg';
+  const v = Array.isArray(slide.variants) && slide.variants.length > 0
+    ? [...slide.variants].sort((a, b) => a.w - b.w)[0]
+    : null;
+  return v?.url || slide.resolvedUrl || '/favicon.svg';
+}
+
 function renderHead({
   site,
   title,
@@ -353,6 +382,8 @@ function renderHead({
   canonical,
   ogImage,
   ogImageAlt,
+  ogImageWidth = 2000,
+  ogImageHeight = 2000,
   jsonLd,
   extraJsonLd,
   ogType = 'website',
@@ -392,7 +423,7 @@ function renderHead({
   ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">
   <meta property="og:image:secure_url" content="${esc(ogImage)}">
   <meta property="og:image:type" content="${esc(imgMime)}">
-  ${isSvg ? '' : '<meta property="og:image:width" content="2000">\n  <meta property="og:image:height" content="2000">'}
+  ${isSvg ? '' : `<meta property="og:image:width" content="${Number(ogImageWidth) || 2000}">\n  <meta property="og:image:height" content="${Number(ogImageHeight) || 2000}">`}
   <meta property="og:image:alt" content="${esc(imgAlt)}">` : ''}
   ${
     productMeta
@@ -554,9 +585,10 @@ function renderProductCard(item, site, idx, { isPrimaryGrid = false, clusterTag 
           <img
             class="card-cover-img"
             src="${esc(imgSrc)}"
+            ${buildSrcsetAttr(hero, '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 380px')}
             alt="${esc(alt)}"
-            width="2000"
-            height="2000"
+            width="${Number(hero?.width || 2000)}"
+            height="${Number(hero?.height || 2000)}"
             ${isPriority ? 'fetchpriority="high"' : idx >= 3 ? 'loading="lazy" decoding="async"' : 'decoding="async"'}
           >
         </a>
@@ -904,6 +936,8 @@ export function buildProductPage(site, domain, item, allItems) {
       canonical,
       ogImage: heroUrl,
       ogImageAlt: hero?.alt_text || `${item.name} — ${item.subtitle}`,
+      ogImageWidth: hero?.width || 2000,
+      ogImageHeight: hero?.height || 2000,
       ogType: 'product',
       jsonLd: productJsonLd,
       extraJsonLd: graphJsonLd,
@@ -978,10 +1012,11 @@ export function buildProductPage(site, domain, item, allItems) {
                 >
                   <img
                     src="${esc(entry.resolvedUrl)}"
+                    ${buildSrcsetAttr(entry, '(max-width: 900px) 100vw, 560px')}
                     alt="${esc(entry.alt_text)}"
-                    width="2000"
-                    height="2000"
-                    ${idx === 0 ? 'fetchpriority="high" loading="eager"' : idx <= 2 ? 'loading="eager"' : 'loading="lazy"'}
+                    width="${Number(entry.width || 2000)}"
+                    height="${Number(entry.height || 2000)}"
+                    ${idx === 0 ? 'fetchpriority="high" loading="eager"' : idx <= 2 ? 'loading="eager"' : 'loading="lazy" decoding="async"'}
                   >
                 </button>
               </div>`,
@@ -1009,7 +1044,7 @@ export function buildProductPage(site, domain, item, allItems) {
               <span class="thumb-play" aria-hidden="true">▶<small>15s</small></span>
             </button>`
                   : `<button type="button" class="thumb-btn" aria-label="Go to slide ${idx + 1}: ${esc(entry.pin_title)}" aria-current="${idx === 0 ? 'true' : 'false'}" data-slide-to="${idx}">
-              <img src="${esc(entry.resolvedUrl)}" alt="" width="120" height="120" loading="${idx < 5 ? 'eager' : 'lazy'}">
+              <img src="${esc(getThumbUrl(entry))}" alt="" width="120" height="120" loading="${idx < 5 ? 'eager' : 'lazy'}" decoding="async">
             </button>`,
               )
               .join('\n            ')}
@@ -1306,10 +1341,12 @@ export function buildProductPage(site, domain, item, allItems) {
               >
                 <img
                   src="${esc(entry.resolvedUrl)}"
+                  ${buildSrcsetAttr(entry, '(max-width: 520px) 90vw, (max-width: 820px) 78vw, 440px')}
                   alt="${esc(entry.alt_text)}"
-                  width="2000"
-                  height="2000"
+                  width="${Number(entry.width || 2000)}"
+                  height="${Number(entry.height || 2000)}"
                   loading="${entry.rank <= 2 ? 'eager' : 'lazy'}"
+                  decoding="async"
                 >
               </button>
               <figcaption><strong>Slide ${String(entry.rank).padStart(2, '0')}:</strong> ${esc(entry.pin_title)}</figcaption>
@@ -2322,6 +2359,7 @@ Disallow: /api/
 
 Sitemap: ${domain}/sitemap.xml
 Sitemap: ${domain}/image-sitemap.xml
+Sitemap: ${domain}/video-sitemap.xml
 `;
 }
 
@@ -2434,6 +2472,7 @@ export function buildSite({
   fs.writeFileSync(path.join(distDir, 'feeds', 'pinterest-catalog.xml'), buildPinterestCatalogFeedXml(site, domain, catalog), 'utf8');
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemapXml(site, domain, catalog, today), 'utf8');
   fs.writeFileSync(path.join(distDir, 'image-sitemap.xml'), buildImageSitemapXml(domain, catalog), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'video-sitemap.xml'), buildVideoSitemapXml(site, domain, catalog, today), 'utf8');
   fs.writeFileSync(path.join(distDir, 'robots.txt'), buildRobotsTxt(domain), 'utf8');
   fs.writeFileSync(path.join(distDir, '404.html'), build404(site, domain), 'utf8');
 

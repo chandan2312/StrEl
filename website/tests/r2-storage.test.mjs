@@ -193,7 +193,10 @@ test('POST /api/publish-product uploads slides & video to public R2 bucket, buye
     const imgUpload = received.find((r) => r.url.endsWith(slideName));
     assert.equal(imgUpload.headers['content-type'], 'image/jpeg');
     assert.equal(imgUpload.headers['cache-control'], 'public, max-age=31536000, immutable');
-    assert.deepEqual(imgUpload.body, fakeJpg);
+    assert.equal(imgUpload.body[0], 0xff);
+    assert.equal(imgUpload.body[1], 0xd8);
+    assert.match(imgUpload.body.toString('utf8'), /https:\/\/streammochi\.com\/license\//);
+    assert.deepEqual(imgUpload.body.subarray(imgUpload.body.length - (fakeJpg.length - 2)), fakeJpg.subarray(2));
 
     const zipUpload = received.find((r) => r.url.includes('streammochi-private'));
     assert.equal(zipUpload.headers['content-type'], 'application/zip');

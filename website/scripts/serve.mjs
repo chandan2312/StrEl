@@ -37,6 +37,7 @@ import {
   buildPinterestCatalogFeedXml,
   buildSitemapXml,
   buildImageSitemapXml,
+  buildVideoSitemapXml,
   buildRobotsTxt,
   build404,
 } from './build.mjs';
@@ -49,6 +50,12 @@ import {
   auditCatalogCompleteness,
   notifyIndexNow,
 } from './lib/automation.mjs';
+import {
+  readImageDimensions,
+  embedJpegXmp,
+  generateWebpVariants,
+  probeVideoAndPoster,
+} from './lib/mediaSeo.mjs';
 import {
   connectDb,
   isDbConnected,
@@ -1100,6 +1107,24 @@ export function createStreamMochiServer({
             finalSlides.push(slideMeta);
           }
 
+          const slideDims = readImageDimensions(upload.data) || {
+            width: Number(slideMeta?.width || 2000),
+            height: Number(slideMeta?.height || 2000),
+          };
+          const xmpRes = embedJpegXmp(upload.data, {
+            title: slideMeta?.pin_title || `${meta.name} — Slide ${i + 1}`,
+            description: slideMeta?.alt_text || meta.seo?.meta_description || meta.subtitle || '',
+            creator: site.brand_name || 'Streamochi',
+            credit: site.brand_name || 'Streamochi',
+            copyrightNotice: `© ${new Date().getUTCFullYear()} ${site.brand_name || 'Streamochi'}. All rights reserved.`,
+            licenseUrl: `${String(siteBaseUrl || site.domain).replace(/\/+$/, '')}/license/`,
+            keywords: meta.seo?.tags || [],
+          });
+          const processedData = xmpRes.buffer;
+          const baseNoExt = seoFilename.replace(/\.[^.]+$/, '');
+          const webpVariants = generateWebpVariants(processedData);
+          const savedVariants = [];
+
           if (useR2Public) {
             const slideExt = path.extname(seoFilename).toLowerCase();
             const isOverwrite = existingSlideMap.has(seoFilename);
@@ -1107,19 +1132,48 @@ export function createStreamMochiServer({
             await uploadObjectToR2(r2Config, {
               bucket: r2Config.bucket,
               key: objKey,
-              body: upload.data,
+              body: processedData,
               contentType: MIME[uploadExt] || MIME[slideExt] || upload.contentType || 'image/jpeg',
               cacheControl: isOverwrite ? 'public, max-age=3600, must-revalidate' : 'public, max-age=31536000, immutable',
             });
+            for (const v of webpVariants) {
+              const vName = `${baseNoExt}-${v.w}w.webp`;
+              const vKey = `${r2Prefix}/${slug}/images/${vName}`;
+              await uploadObjectToR2(r2Config, {
+                bucket: r2Config.bucket,
+                key: vKey,
+                body: v.data,
+                contentType: 'image/webp',
+                cacheControl: isOverwrite ? 'public, max-age=3600, must-revalidate' : 'public, max-age=31536000, immutable',
+              });
+              savedVariants.push({ w: v.w, url: `${r2Config.publicBaseUrl}/${vKey}` });
+            }
             finalSlides[slideIdx] = {
               ...slideMeta,
               seo_filename: seoFilename,
               url: `${r2Config.publicBaseUrl}/${objKey}`,
+              width: slideDims.width,
+              height: slideDims.height,
+              xmp_embedded: xmpRes.embedded,
+              variants: savedVariants,
             };
           } else {
             const dest = assertInsideDir(imagesDir, path.join(imagesDir, seoFilename));
-            fs.writeFileSync(dest, upload.data);
-            finalSlides[slideIdx] = { ...slideMeta, seo_filename: seoFilename };
+            fs.writeFileSync(dest, processedData);
+            for (const v of webpVariants) {
+              const vName = `${baseNoExt}-${v.w}w.webp`;
+              const vDest = assertInsideDir(imagesDir, path.join(imagesDir, vName));
+              fs.writeFileSync(vDest, v.data);
+              savedVariants.push({ w: v.w, url: `/p/${slug}/images/${vName}` });
+            }
+            finalSlides[slideIdx] = {
+              ...slideMeta,
+              seo_filename: seoFilename,
+              width: slideDims.width,
+              height: slideDims.height,
+              xmp_embedded: xmpRes.embedded,
+              variants: savedVariants,
+            };
           }
         }
 
@@ -1130,15 +1184,24 @@ export function createStreamMochiServer({
           fs.writeFileSync(dest, demoUpload.data);
         }
 
-        // Save optional promo_video (position 2) to Cloudflare R2 or local public/p/<slug>/preview.<ext>
+        // Save optional promo_video (position 2) + auto-extract sharp poster & real duration
         let promoVideoUrl =
           (typeof meta.promo_video_url === 'string' && meta.promo_video_url.trim()) ||
           existingFinal?.promo_video_url ||
           '';
+        let promoVideoPoster = existingFinal?.promo_video_poster || '';
+        let promoVideoDurationMs = Number(existingFinal?.promo_video_duration_ms || 15000);
+        let promoVideoWidth = existingFinal?.promo_video_width || null;
+        let promoVideoHeight = existingFinal?.promo_video_height || null;
         if (videoUpload) {
           const cleanVid = sanitizeFilename(videoUpload.filename, VIDEO_EXTS, 'promo_video');
           const vidExt = path.extname(cleanVid).toLowerCase();
           const vidName = `preview${vidExt}`;
+          const probed = probeVideoAndPoster(videoUpload.data, vidExt);
+          promoVideoDurationMs = probed.duration_ms;
+          promoVideoWidth = probed.width;
+          promoVideoHeight = probed.height;
+
           if (useR2Public) {
             const videoKey = `${r2Prefix}/${slug}/${vidName}`;
             await uploadObjectToR2(r2Config, {
@@ -1149,13 +1212,43 @@ export function createStreamMochiServer({
               cacheControl: existingFinal?.promo_video_url ? 'public, max-age=3600, must-revalidate' : 'public, max-age=604800',
             });
             promoVideoUrl = `${r2Config.publicBaseUrl}/${videoKey}`;
+            if (probed.posterBuf) {
+              const pXmp = embedJpegXmp(probed.posterBuf, {
+                title: `${meta.name} — Live Preview Video`,
+                description: meta.seo?.meta_description || meta.subtitle || '',
+                creator: site.brand_name || 'Streamochi',
+                licenseUrl: `${String(siteBaseUrl || site.domain).replace(/\/+$/, '')}/license/`,
+                keywords: meta.seo?.tags || [],
+              }).buffer;
+              const pKey = `${r2Prefix}/${slug}/preview-poster.jpg`;
+              await uploadObjectToR2(r2Config, {
+                bucket: r2Config.bucket,
+                key: pKey,
+                body: pXmp,
+                contentType: 'image/jpeg',
+                cacheControl: 'public, max-age=604800',
+              });
+              promoVideoPoster = `${r2Config.publicBaseUrl}/${pKey}`;
+            }
           } else {
             const dest = assertInsideDir(prodPubDir, path.join(prodPubDir, vidName));
             fs.writeFileSync(dest, videoUpload.data);
+            if (probed.posterBuf) {
+              const pXmp = embedJpegXmp(probed.posterBuf, {
+                title: `${meta.name} — Live Preview Video`,
+                description: meta.seo?.meta_description || meta.subtitle || '',
+                creator: site.brand_name || 'Streamochi',
+                licenseUrl: `${String(siteBaseUrl || site.domain).replace(/\/+$/, '')}/license/`,
+                keywords: meta.seo?.tags || [],
+              }).buffer;
+              const pDest = assertInsideDir(prodPubDir, path.join(prodPubDir, 'preview-poster.jpg'));
+              fs.writeFileSync(pDest, pXmp);
+              promoVideoPoster = `/p/${slug}/preview-poster.jpg`;
+            }
           }
         }
 
-        // Save optional promo_video_2 (position 5) into videos[] array
+        // Save optional promo_video_2 (position 5) into videos[] array + auto poster & duration
         const videosList = Array.isArray(meta.videos)
           ? [...meta.videos]
           : Array.isArray(existingFinal?.videos)
@@ -1165,7 +1258,9 @@ export function createStreamMochiServer({
           const cleanVid2 = sanitizeFilename(videoUpload2.filename, VIDEO_EXTS, 'promo_video_2');
           const vidExt2 = path.extname(cleanVid2).toLowerCase();
           const vidName2 = `preview-2${vidExt2}`;
+          const probed2 = probeVideoAndPoster(videoUpload2.data, vidExt2);
           let vid2Url = `/p/${slug}/${vidName2}`;
+          let vid2Poster = '';
           if (useR2Public) {
             const videoKey2 = `${r2Prefix}/${slug}/${vidName2}`;
             await uploadObjectToR2(r2Config, {
@@ -1176,16 +1271,49 @@ export function createStreamMochiServer({
               cacheControl: 'public, max-age=604800',
             });
             vid2Url = `${r2Config.publicBaseUrl}/${videoKey2}`;
+            if (probed2.posterBuf) {
+              const p2Xmp = embedJpegXmp(probed2.posterBuf, {
+                title: `${meta.name} — Feature Showcase Reel`,
+                description: meta.seo?.meta_description || meta.subtitle || '',
+                creator: site.brand_name || 'Streamochi',
+                licenseUrl: `${String(siteBaseUrl || site.domain).replace(/\/+$/, '')}/license/`,
+                keywords: meta.seo?.tags || [],
+              }).buffer;
+              const p2Key = `${r2Prefix}/${slug}/preview-2-poster.jpg`;
+              await uploadObjectToR2(r2Config, {
+                bucket: r2Config.bucket,
+                key: p2Key,
+                body: p2Xmp,
+                contentType: 'image/jpeg',
+                cacheControl: 'public, max-age=604800',
+              });
+              vid2Poster = `${r2Config.publicBaseUrl}/${p2Key}`;
+            }
           } else {
             const dest2 = assertInsideDir(prodPubDir, path.join(prodPubDir, vidName2));
             fs.writeFileSync(dest2, videoUpload2.data);
+            if (probed2.posterBuf) {
+              const p2Xmp = embedJpegXmp(probed2.posterBuf, {
+                title: `${meta.name} — Feature Showcase Reel`,
+                description: meta.seo?.meta_description || meta.subtitle || '',
+                creator: site.brand_name || 'Streamochi',
+                licenseUrl: `${String(siteBaseUrl || site.domain).replace(/\/+$/, '')}/license/`,
+                keywords: meta.seo?.tags || [],
+              }).buffer;
+              const p2Dest = assertInsideDir(prodPubDir, path.join(prodPubDir, 'preview-2-poster.jpg'));
+              fs.writeFileSync(p2Dest, p2Xmp);
+              vid2Poster = `/p/${slug}/preview-2-poster.jpg`;
+            }
           }
           if (!videosList.some((v) => v?.url === vid2Url)) {
             videosList.unshift({
               title: `${meta.name} Feature Showcase Reel`,
               caption: `Feature reel preview for ${meta.name}`,
               url: vid2Url,
-              duration_ms: 15000,
+              poster: vid2Poster,
+              duration_ms: probed2.duration_ms,
+              width: probed2.width,
+              height: probed2.height,
             });
           }
         } else if (typeof meta.promo_video_2_url === 'string' && meta.promo_video_2_url.trim()) {
@@ -1257,6 +1385,10 @@ export function createStreamMochiServer({
           ...(videosList.length > 0 ? { videos: videosList } : {}),
           ...(useR2Public ? { media_base_url: r2Config.publicBaseUrl } : {}),
           ...(promoVideoUrl ? { promo_video_url: promoVideoUrl } : {}),
+          ...(promoVideoPoster ? { promo_video_poster: promoVideoPoster } : {}),
+          ...(videoUpload ? { promo_video_duration_ms: promoVideoDurationMs } : {}),
+          ...(promoVideoWidth ? { promo_video_width: promoVideoWidth } : {}),
+          ...(promoVideoHeight ? { promo_video_height: promoVideoHeight } : {}),
           ...(privateZipStorage ? { private_zip_storage: privateZipStorage } : {}),
           ...(privateZipKey ? { private_zip_key: privateZipKey } : {}),
           slides: finalSlides.map((s, idx) => {
@@ -1270,6 +1402,10 @@ export function createStreamMochiServer({
               seo_filename: seoFilename,
               pin_title: String(s.pin_title || `${meta.name} — Slide ${idx + 1}`),
               alt_text: String(s.alt_text || `${meta.name} — ${meta.subtitle || 'Streamochi overlay'}`),
+              width: Number(s.width || 2000),
+              height: Number(s.height || 2000),
+              xmp_embedded: Boolean(s.xmp_embedded),
+              ...(Array.isArray(s.variants) && s.variants.length > 0 ? { variants: s.variants } : {}),
             };
             if (typeof s.url === 'string' && s.url.trim()) {
               slideObj.url = s.url.trim();
@@ -1456,6 +1592,11 @@ export function createStreamMochiServer({
         if (pathname === '/image-sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
           sendText(res, 200, buildImageSitemapXml(domain, catalog), 'application/xml; charset=utf-8');
+          return;
+        }
+        if (pathname === '/video-sitemap.xml') {
+          const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildVideoSitemapXml(site, domain, catalog), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/robots.txt') {

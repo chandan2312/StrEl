@@ -230,21 +230,45 @@ export function buildBreadcrumbNode(entries, idUrl) {
   };
 }
 
+function toFullIsoTimestamp(val, fallback) {
+  if (val) {
+    const d = new Date(val);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  return `${fallback}T00:00:00.000Z`;
+}
+
+function inferVideoMime(urlOrPath) {
+  const clean = String(urlOrPath || '').split(/[?#]/)[0].toLowerCase();
+  if (clean.endsWith('.webm')) return 'video/webm';
+  if (clean.endsWith('.mov')) return 'video/quicktime';
+  return 'video/mp4';
+}
+
 export function buildImageObject(item, slide, { site, domain, cat, canonical, year = new Date().getUTCFullYear() }) {
   const rank = Number(slide.rank || 1);
   const absUrl = slide.absoluteUrl;
+  const w = Number(slide.width || 2000);
+  const h = Number(slide.height || 2000);
+  const smallestVariant = Array.isArray(slide.variants) && slide.variants.length > 0
+    ? [...slide.variants].sort((a, b) => Number(a.w) - Number(b.w))[0]?.url
+    : '';
+  const absThumb = smallestVariant
+    ? (/^https?:\/\//i.test(smallestVariant) ? smallestVariant : `${domain}${smallestVariant.startsWith('/') ? '' : '/'}${smallestVariant}`)
+    : '';
   const keywords = buildClusterKeywords(item, cat);
   return {
     '@type': 'ImageObject',
     '@id': `${canonical}#image-${rank}`,
     url: absUrl,
     contentUrl: absUrl,
+    ...(absThumb ? { thumbnailUrl: absThumb } : {}),
     encodingFormat: inferImageMime(absUrl),
     name: slide.pin_title,
     caption: slide.alt_text,
     description: slide.alt_text,
-    width: 2000,
-    height: 2000,
+    width: w,
+    height: h,
     representativeOfPage: rank === 1,
     creator: { '@id': `${domain}/#organization` },
     copyrightHolder: { '@id': `${domain}/#organization` },
@@ -267,6 +291,7 @@ function msToIsoDuration(ms) {
 
 export function buildVideoObjects(item, { domain, canonical, uploadDate = new Date().toISOString().slice(0, 10) }) {
   const vids = item.resolvedVideos || [];
+  const isoUpload = toFullIsoTimestamp(item.createdAt || item.updatedAt, uploadDate);
   return vids.map((v, i) => {
     const absContent = /^https?:\/\//i.test(v.url) ? v.url : `${domain}${v.url.startsWith('/') ? '' : '/'}${v.url}`;
     const posterRaw = v.poster || item.slides?.[0]?.absoluteUrl || `${domain}/favicon.svg`;
@@ -280,11 +305,60 @@ export function buildVideoObjects(item, { domain, canonical, uploadDate = new Da
       description: v.caption || `${item.name} — ${item.subtitle}`,
       thumbnailUrl: [absPoster],
       contentUrl: absContent,
-      uploadDate,
+      encodingFormat: inferVideoMime(absContent),
+      uploadDate: isoUpload,
       duration: msToIsoDuration(v.duration_ms),
+      inLanguage: 'en',
+      isFamilyFriendly: true,
+      ...(v.width && v.height ? { width: Number(v.width), height: Number(v.height) } : {}),
       publisher: { '@id': `${domain}/#organization` },
     };
   });
+}
+
+/**
+ * Official Google Video Sitemap (`/video-sitemap.xml`) using `xmlns:video`.
+ * Indexes every real uploaded product video clip for Google Video Search & Discovery.
+ */
+export function buildVideoSitemapXml(site, domain, items, today = new Date().toISOString().slice(0, 10)) {
+  const cleanDomain = String(domain || site.domain || 'https://streamochi.com').replace(/\/+$/, '');
+  const withVideos = (items || []).filter((i) => Array.isArray(i.resolvedVideos) && i.resolvedVideos.length > 0);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${withVideos
+  .map((item) => {
+    const pubDate = toFullIsoTimestamp(item.createdAt || item.updatedAt, today);
+    const cat = (site.categories || []).find((c) => c.id === item.category);
+    const tags = normList([...(item.taxonomy?.themes || []), ...(item.taxonomy?.sub_tags || []), ...(item.seo?.tags || [])]).slice(0, 10);
+    return `  <url>
+    <loc>${xmlEsc(`${cleanDomain}/p/${item.slug}/`)}</loc>
+${item.resolvedVideos
+  .map((v, i) => {
+    const absContent = /^https?:\/\//i.test(v.url) ? v.url : `${cleanDomain}${v.url.startsWith('/') ? '' : '/'}${v.url}`;
+    const posterRaw = v.poster || item.slides?.[0]?.absoluteUrl || `${cleanDomain}/favicon.svg`;
+    const absPoster = /^https?:\/\//i.test(posterRaw) ? posterRaw : `${cleanDomain}${posterRaw.startsWith('/') ? '' : '/'}${posterRaw}`;
+    const durSec = Math.max(1, Math.min(28800, Math.round(Number(v.duration_ms || 15000) / 1000)));
+    const title = String(v.title || `${item.name} — Live Preview Video ${i + 1}`).slice(0, 100);
+    const desc = String(v.caption || item.seo?.meta_description || item.subtitle || title).slice(0, 2000);
+    return `    <video:video>
+      <video:thumbnail_loc>${xmlEsc(absPoster)}</video:thumbnail_loc>
+      <video:title>${xmlEsc(title)}</video:title>
+      <video:description>${xmlEsc(desc)}</video:description>
+      <video:content_loc>${xmlEsc(absContent)}</video:content_loc>
+      <video:duration>${durSec}</video:duration>
+      <video:publication_date>${xmlEsc(pubDate)}</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:category>${xmlEsc(cat?.label || item.category)}</video:category>
+${tags.map((t) => `      <video:tag>${xmlEsc(t)}</video:tag>`).join('\n')}
+    </video:video>`;
+  })
+  .join('\n')}
+  </url>`;
+  })
+  .join('\n')}
+</urlset>
+`;
 }
 
 /**
@@ -434,8 +508,8 @@ export function buildHomeJsonLd(site, domain, items) {
                   url: item.slides[0].absoluteUrl,
                   contentUrl: item.slides[0].absoluteUrl,
                   caption: item.slides[0].alt_text,
-                  width: 2000,
-                  height: 2000,
+                  width: Number(item.slides[0].width || 2000),
+                  height: Number(item.slides[0].height || 2000),
                 },
               }
             : {}),
@@ -485,8 +559,8 @@ export function buildCategoryJsonLd(site, domain, cat, catItems) {
                     url: item.slides[0].absoluteUrl,
                     contentUrl: item.slides[0].absoluteUrl,
                     caption: item.slides[0].alt_text,
-                    width: 2000,
-                    height: 2000,
+                    width: Number(item.slides[0].width || 2000),
+                    height: Number(item.slides[0].height || 2000),
                   },
                 }
               : {}),
