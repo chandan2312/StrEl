@@ -245,6 +245,9 @@ function normalizeProduct(raw, site) {
     videos,
     theme: { primary, accent, soft, sky, dark, ink: dark },
     demo_available: raw.demo_available !== false,
+    has_se_widget: Boolean(raw.has_se_widget),
+    se_field_count: Number(raw.se_field_count || 0),
+    se_groups: Array.isArray(raw.se_groups) ? raw.se_groups.map(String) : [],
     seo: {
       title: String(seo.title || `${raw.name} — ${raw.subtitle || 'StreamMochi'} | ${site.brand_name}`),
       short_title: String(seo.short_title || raw.name),
@@ -636,7 +639,7 @@ function renderModals() {
       <strong>Live Interactive Preview</strong>
       <button type="button" class="btn btn-outline btn-sm" data-close-dialog>Close</button>
     </div>
-    <iframe id="simulator-frame" class="modal-iframe" title="Streamochi Live Interactive Preview" allow="microphone; autoplay"></iframe>
+    <iframe id="simulator-frame" class="modal-iframe" title="Streamochi Live Interactive Preview" allow="microphone; autoplay; fullscreen"></iframe>
   </dialog>
 
   <dialog id="lightbox-dialog" class="sm-modal lightbox" closedby="any" aria-label="Slide preview">
@@ -1181,7 +1184,7 @@ export function buildProductPage(site, domain, item, allItems) {
           id="inline-demo-frame"
           src="${esc(demoRel)}"
           title="${esc(item.name)} Interactive StreamElements Widget Preview"
-          allow="microphone; autoplay"
+          allow="microphone; autoplay; fullscreen"
           loading="lazy"
         ></iframe>
       </div>

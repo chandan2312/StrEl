@@ -58,6 +58,12 @@ import {
   probeVideoAndPosterAsync,
 } from './lib/mediaSeo.mjs';
 import {
+  signPreviewToken,
+  verifyPreviewToken,
+  buildProtectedRuntimePayload,
+  buildUniversalSeWidgetShellHtml,
+} from './lib/seWidgetRuntime.mjs';
+import {
   connectDb,
   isDbConnected,
   listProductsFromDb,
@@ -271,6 +277,21 @@ export function createStreamMochiServer({
     typeof cfImageTransforms === 'boolean'
       ? cfImageTransforms
       : process.env.CF_IMAGE_TRANSFORMS === '1';
+  const previewSecret = downloadSecret || crypto.randomBytes(32).toString('hex');
+  const previewRateMap = new Map();
+  const checkPreviewRate = (ip) => {
+    const now = Date.now();
+    const bucket = (previewRateMap.get(ip) || []).filter((t) => now - t < 60000);
+    if (bucket.length >= 30) return false;
+    bucket.push(now);
+    previewRateMap.set(ip, bucket);
+    if (previewRateMap.size > 500) {
+      for (const [k, arr] of previewRateMap) {
+        if (!arr.some((t) => now - t < 60000)) previewRateMap.delete(k);
+      }
+    }
+    return true;
+  };
   let publishQueue = Promise.resolve();
   const runPublishSerial = (fn) => {
     const run = publishQueue.then(fn, fn);
@@ -464,6 +485,77 @@ export function createStreamMochiServer({
       fetchImpl,
     });
     if (handledBilling) return;
+
+    // ---- Protected Universal StreamElements Widget Runtime API (short-lived token, private source) ----
+    const simRtMatch = pathname.match(/^\/api\/simulator\/([a-z0-9][a-z0-9_-]{0,63})\/runtime$/);
+    if (simRtMatch && req.method === 'GET') {
+      const slug = simRtMatch[1];
+      const clientIp = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
+      if (!checkPreviewRate(clientIp)) {
+        sendJson(res, 429, { error: 'Too many preview requests — please wait a moment.' });
+        return;
+      }
+      if (String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') {
+        sendJson(res, 403, { error: 'Cross-site preview runtime requests are blocked' });
+        return;
+      }
+      const referer = String(req.headers.referer || '').trim();
+      if (referer) {
+        try {
+          const refOrigin = new URL(referer).origin;
+          const hostHeader = String(req.headers.host || '').trim();
+          const allowedOrigins = new Set();
+          if (siteBaseUrl) allowedOrigins.add(new URL(siteBaseUrl).origin);
+          if (hostHeader) {
+            allowedOrigins.add(`https://${hostHeader}`);
+            allowedOrigins.add(`http://${hostHeader}`);
+          }
+          if (allowedOrigins.size > 0 && !allowedOrigins.has(refOrigin)) {
+            sendJson(res, 403, { error: 'Invalid preview referrer origin' });
+            return;
+          }
+        } catch {
+          sendJson(res, 403, { error: 'Invalid preview referrer' });
+          return;
+        }
+      }
+      const token = parsedUrl.searchParams.get('token') || '';
+      if (!verifyPreviewToken(token, slug, previewSecret)) {
+        sendJson(res, 403, { error: 'Preview session expired or invalid — refresh the product page.' });
+        return;
+      }
+      const bundlePath = assertInsideDir(privateDir, path.join(privateDir, slug, 'se_widget.json'));
+      if (!fs.existsSync(bundlePath)) {
+        sendJson(res, 404, { error: 'No StreamElements widget pack uploaded for this product' });
+        return;
+      }
+      try {
+        const rawPack = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
+        const site = getSite();
+        const compiled = buildProtectedRuntimePayload({
+          slug,
+          html: rawPack.html || '',
+          css: rawPack.css || '',
+          js: rawPack.js || '',
+          fields: rawPack.fields || {},
+          data: rawPack.data || {},
+          brandName: site.brand_name || 'Streamochi',
+        });
+        const body = JSON.stringify(compiled);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          Pragma: 'no-cache',
+          'X-Robots-Tag': 'noindex, nofollow',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Length': Buffer.byteLength(body),
+        });
+        res.end(body);
+      } catch {
+        sendJson(res, 500, { error: 'Failed to compile widget preview' });
+      }
+      return;
+    }
 
     // ---- Health Endpoint ----
     if (pathname === '/api/health') {
@@ -1051,6 +1143,17 @@ export function createStreamMochiServer({
         const videoUpload2 = files.find((f) => f.fieldName === 'promo_video_2');
         const videoPosterUpload2 = files.find((f) => f.fieldName === 'promo_video_2_poster');
         const zipUpload = files.find((f) => f.fieldName === 'buyer_zip');
+        const readWidgetPart = (name) => {
+          const f = files.find((x) => x.fieldName === name);
+          if (f) return f.data.toString('utf8');
+          if (fields[name]?.[0] !== undefined) return String(fields[name][0]);
+          return null;
+        };
+        const widgetHtmlRaw = readWidgetPart('widget_html');
+        const widgetCssRaw = readWidgetPart('widget_css');
+        const widgetJsRaw = readWidgetPart('widget_js');
+        const widgetFieldsRaw = readWidgetPart('widget_fields');
+        const widgetDataRaw = readWidgetPart('widget_data');
 
         if (slideUploads.length > 10) {
           sendJson(res, 400, { error: 'Maximum 10 slide files allowed per publish request' });
@@ -1424,12 +1527,72 @@ export function createStreamMochiServer({
             dodoAutoNote = `Auto-create Dodo product skipped: ${dodoErr.message}`;
           }
         }
+        // Save optional StreamElements widget pack (html/css/js/fields/data) STRICTLY PRIVATELY
+        let hasSeWidget = Boolean(existingFinal?.has_se_widget);
+        let seFieldCount = Number(existingFinal?.se_field_count || 0);
+        let seGroups = Array.isArray(existingFinal?.se_groups) ? existingFinal.se_groups : [];
+        if (widgetHtmlRaw !== null || widgetCssRaw !== null || widgetJsRaw !== null || widgetFieldsRaw !== null || widgetDataRaw !== null) {
+          let parsedFields = {};
+          let parsedData = {};
+          if (widgetFieldsRaw !== null) {
+            try {
+              parsedFields = JSON.parse(widgetFieldsRaw || '{}');
+            } catch {
+              sendJson(res, 400, { error: '"widget_fields" must be valid JSON' });
+              return;
+            }
+          }
+          if (widgetDataRaw !== null) {
+            try {
+              parsedData = JSON.parse(widgetDataRaw || '{}');
+            } catch {
+              sendJson(res, 400, { error: '"widget_data" must be valid JSON' });
+              return;
+            }
+          }
+          const seDir = assertInsideDir(privateDir, path.join(privateDir, slug));
+          const seBundlePath = assertInsideDir(seDir, path.join(seDir, 'se_widget.json'));
+          let prevPack = {};
+          if (fs.existsSync(seBundlePath)) {
+            try { prevPack = JSON.parse(fs.readFileSync(seBundlePath, 'utf8')); } catch {}
+          }
+          const packObj = {
+            html: widgetHtmlRaw !== null ? widgetHtmlRaw : String(prevPack.html || ''),
+            css: widgetCssRaw !== null ? widgetCssRaw : String(prevPack.css || ''),
+            js: widgetJsRaw !== null ? widgetJsRaw : String(prevPack.js || ''),
+            fields: widgetFieldsRaw !== null ? parsedFields : (prevPack.fields || {}),
+            data: widgetDataRaw !== null ? parsedData : (prevPack.data || {}),
+          };
+          const compiledCheck = buildProtectedRuntimePayload({
+            slug,
+            ...packObj,
+            brandName: site.brand_name || 'Streamochi',
+          });
+          fs.mkdirSync(seDir, { recursive: true });
+          fs.writeFileSync(seBundlePath, JSON.stringify(packObj), 'utf8');
+          if (useR2Private) {
+            await uploadObjectToR2(r2Config, {
+              bucket: r2Config.privateBucket,
+              key: `private/${slug}/se_widget.json`,
+              body: Buffer.from(JSON.stringify(packObj), 'utf8'),
+              contentType: 'application/json',
+              cacheControl: 'private, no-store',
+            });
+          }
+          hasSeWidget = true;
+          seFieldCount = compiledCheck.fieldCount;
+          seGroups = compiledCheck.groups;
+        }
+
         const record = {
           ...(existingFinal || {}),
           ...meta,
           slug,
           category,
           price_usd: priceUsd,
+          has_se_widget: hasSeWidget,
+          se_field_count: seFieldCount,
+          se_groups: seGroups,
           ...(dodoMain ? { dodo_product_id: dodoMain } : {}),
           ...(dodoAddon ? { dodo_addon_product_id: dodoAddon } : {}),
           ...(videosList.length > 0 ? { videos: videosList } : {}),
@@ -1508,6 +1671,8 @@ export function createStreamMochiServer({
           product_url: publicView.product_url,
           setup_url: publicView.setup_url,
           demo_url: publicView.demo_url,
+          has_se_widget: hasSeWidget,
+          se_field_count: seFieldCount,
           kit_url: `${domain}/api/products/${slug}/kit`,
           image_urls: publicView.image_urls,
           indexnow: indexNowResult,
@@ -1622,6 +1787,31 @@ export function createStreamMochiServer({
           const dest = isSetup ? `/p/${candidateSlug}/setup/${qs}` : `/p/${candidateSlug}/${qs}`;
           res.writeHead(301, { Location: dest });
           res.end();
+          return;
+        }
+      }
+    }
+
+    // ---- Always serve live tokenized Universal SE Widget Shell if a private widget pack exists ----
+    const liveSeDemoMatch = pathname.match(/^\/p\/([a-z0-9][a-z0-9_-]{0,63})\/demo\.html$/);
+    if (liveSeDemoMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const seSlug = liveSeDemoMatch[1];
+      const seBundlePath = assertInsideDir(privateDir, path.join(privateDir, seSlug, 'se_widget.json'));
+      if (fs.existsSync(seBundlePath)) {
+        const rawItem = (await getAllRaw()).find((p) => p.slug === seSlug);
+        if (rawItem) {
+          const token = signPreviewToken(seSlug, previewSecret, 120);
+          const shellHtml = buildUniversalSeWidgetShellHtml(rawItem, {
+            previewToken: token,
+            fieldCount: Number(rawItem.se_field_count || 0),
+          });
+          res.writeHead(200, {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+            'X-Robots-Tag': 'noindex, nofollow',
+            'Content-Length': Buffer.byteLength(shellHtml),
+          });
+          res.end(req.method === 'HEAD' ? undefined : shellHtml);
           return;
         }
       }

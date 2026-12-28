@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.4` (Zero-VPS-CPU R2 Offload + Cloudflare Image Transformations + Pre-Built Poster Support + Guarded Async Fallback)
+> **Version:** `2.5` (Universal StreamElements Widget Simulator + Private Token-Gated Runtime + Mobile Fullscreen Split + Zero-VPS-CPU R2 Edge)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -102,6 +102,7 @@ Streamochi automatically generates:
 | `promo_video_2_poster` | `.jpg`, `.jpeg`, `.png`, `.webp` | Optional pre-built sharp poster for **Video 2** (stored straight to R2/disk with XMP injected in `<2ms` — avoids VPS `ffmpeg`). |
 | `demo_html` | `.html`, `.htm` | Standalone live simulator served verbatim at `/p/<slug>/demo.html` (same-origin). |
 | `buyer_zip` | `.zip` | **Strictly private!** Stored in `R2_PRIVATE_BUCKET` (or `/private_assets/<slug>/bundle.zip`), never exposed in `/public` or `/dist`. Delivered only via signed expiring `/api/download/:slug?token=...` links. |
+| `widget_html`, `widget_css`, `widget_js`, `widget_fields`, `widget_data` | `.html`, `.css`, `.js`, `.json` | **Strictly private!** Stored in `/private_assets/<slug>/se_widget.json` (plus `R2_PRIVATE_BUCKET` when configured). Powers the **Universal StreamElements Widget Simulator** at `/p/<slug>/demo.html` — auto-generates the full SE Custom Fields sidebar from `fields.json`/`data.json`, runs inside `<iframe sandbox="allow-scripts">` over a `MessageChannel` handshake with `120s` HMAC tokens, comment-stripped/minified runtime delivery, rate limits, and outer-shell preview watermark. *(Tip: for flagship packs, upload a watermarked/demo JS variant rather than raw unminified production code.)* |
 
 ---
 
@@ -204,6 +205,7 @@ Every successful `POST /api/publish-product` response automatically includes (an
 ---
 
 ## 9. Changelog
+- **v2.5 (2026-12-28):** Added **Universal StreamElements Widget Simulator** (`scripts/lib/seWidgetRuntime.mjs`): upload any `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` pack privately via `POST /api/publish-product`, auto-generates the SE Custom Fields accordion sidebar (all standard field types + search filter), executes inside `<iframe sandbox="allow-scripts">` with full `onWidgetLoad`/`onEventReceived`/`SE_API` emulation + `MessageChannel` handshake + short-lived `120s` HMAC `/api/simulator/:slug/runtime` endpoint + comment-stripped/minified payload + outer-shell watermark, and adds **1-tap Fullscreen Mobile Split Mode** (16:9 desktop canvas top + scrollable settings panel bottom, with iOS fallback and `overscroll-behavior: contain` modal scroll lock).
 - **v2.4 (2026-12-28):** Offloaded heavy media processing off the 2-core VPS: added Cloudflare Image Transformations edge `srcset` (`CF_IMAGE_TRANSFORMS=1`, `metadata=copyright,format=auto`), `VPS_MEDIA_PROCESSING=0` default in R2 mode, non-blocking `nice -n 19 ionice -c3` + `-threads 1` + serial queue fallback, pre-built `promo_video_poster` / `promo_video_2_poster` uploads + `promo_video_duration_ms`/`width`/`height` fields, and `media_processing` field in `/api/health` & publish responses.
 - **v2.3 (2026-12-28):** Added `scripts/lib/mediaSeo.mjs` + `scripts/lib/media_process.py`: pure-Node JPEG/PNG/WebP dimension detection, Adobe XMP/IPTC APP1 auto-embedding on uploaded JPEGs, automatic `480w`/`960w`/`1600w` WebP `srcset` variant generation (cards, hero carousel, gallery, `120px` thumbs, `ImageObject.thumbnailUrl`), `ffprobe`/`ffmpeg` exact video duration + resolution + XMP-tagged auto poster extraction for `promo_video` (pos 2) and `promo_video_2` (pos 5), official `/video-sitemap.xml` (listed in `/robots.txt`), and enriched `VideoObject`/`ImageObject` JSON-LD across Home, Category, and Product pages.
 - **v2.2 (2026-12-28):** Added `automation.mjs` (`publish_kit` with 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template), `GET /api/products/:slug/kit`, `GET /api/admin/audit-content`, real per-URL `<lastmod>` in `/sitemap.xml`, `IndexNow` auto-ping + `/<INDEXNOW_KEY>.txt`, opt-in Dodo Payments auto-product creation (`POST /products`), and VPS `scripts/health-watch.sh` cron watchdog.

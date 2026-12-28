@@ -72,6 +72,9 @@ const ProductSchema = new mongoose.Schema(
     promo_video_height: { type: Number, default: null },
     videos: { type: [VideoSchema], default: [] },
     demo_available: { type: Boolean, default: true },
+    has_se_widget: { type: Boolean, default: false },
+    se_field_count: { type: Number, default: 0 },
+    se_groups: { type: [String], default: [] },
     theme: { type: ThemeSchema, default: () => ({}) },
 
     // Legacy pet feature lists kept for seamless backward compatibility

@@ -57,24 +57,33 @@ export function buildStudioSimulatorHtml(item) {
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--ui-bg);color:var(--txt);overflow:hidden}
   .studio{display:grid;grid-template-columns:minmax(0,1fr) 316px;height:100vh}
+  .studio.is-fs-fallback{position:fixed;inset:0;z-index:9999;height:100dvh;width:100vw;background:var(--ui-bg)}
+  .ev-btn.fs-btn{background:rgba(107,189,246,.16);border-color:rgba(107,189,246,.45);color:#CBEBFF}
+  .mobile-canvas-toggle{display:none}
+  .sb-search{width:100%;margin-top:7px;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:#12141C;color:var(--txt);font:inherit;font-size:12px}
+  .se-acc[hidden],.fld[hidden]{display:none!important}
   @media(max-width:780px){
-    html,body{overflow:auto;height:auto}
-    .studio{grid-template-columns:1fr;height:auto;min-height:100vh}
-    /* Dedicated Mobile Layout: pin live OBS preview canvas at top while scrolling settings below */
-    .viewport-col{position:sticky;top:0;z-index:20;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-    .topbar{padding:7px 10px;gap:6px}
+    html,body{overflow:hidden;height:100dvh}
+    .studio{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+    /* Dedicated Mobile Fullscreen Split: desktop 16:9 canvas pinned at top, scrollable settings below */
+    .viewport-col{flex:0 0 auto;z-index:20;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+    .topbar{padding:6px 9px;gap:5px}
+    .scene-title{display:none}
     .topbar-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
     .topbar-actions::-webkit-scrollbar{display:none}
-    .ev-btn{flex-shrink:0;padding:7px 11px;font-size:12px}
-    .canvas-wrap{padding:8px 10px;min-height:0}
-    .stream-frame{max-width:100%}
-    .stream-frame.vertical{max-width:185px;max-height:240px}
+    .ev-btn{flex-shrink:0;padding:6px 10px;font-size:11px}
+    .mobile-canvas-toggle{display:inline-flex}
+    .canvas-wrap{padding:7px 9px;min-height:0}
+    .stream-frame{max-width:100%;border-radius:10px}
+    .stream-frame.vertical{max-width:140px;max-height:240px}
+    .studio.compact-canvas .canvas-wrap{padding:5px 8px}
+    .studio.compact-canvas .stream-frame{max-width:250px}
     .bottom-status{display:none}
-    .sidebar{border-left:0;border-top:1px solid var(--line);max-height:none;height:auto}
-    .sb-head{padding:10px 12px}
-    .sb-scroll{overflow:visible;padding:8px 10px 20px}
+    .sidebar{flex:1 1 auto;min-height:0;border-left:0;border-top:1px solid var(--line);height:auto}
+    .sb-head{padding:8px 10px}
+    .sb-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 24px}
     .p-btn{padding:9px 11px;font-size:12px}
-    input[type=text],select{font-size:16px;padding:9px 10px}
+    input[type=text],select,.sb-search{font-size:16px;padding:8px 10px}
   }
 
   /* ---- Left Studio Canvas Column ---- */
@@ -213,6 +222,8 @@ export function buildStudioSimulatorHtml(item) {
         <button type="button" class="ev-btn" data-event="sub">Sub</button>
         <button type="button" class="ev-btn" data-event="raid">Raid</button>
         <button type="button" class="ev-btn" data-event="tip">Tip $5</button>
+        <button type="button" class="ev-btn mobile-canvas-toggle" id="canvas-size-btn">Compact</button>
+        <button type="button" class="ev-btn fs-btn" id="fs-btn" aria-pressed="false">⛶ Fullscreen</button>
       </div>
     </div>
 
@@ -245,6 +256,7 @@ export function buildStudioSimulatorHtml(item) {
     <div class="sb-head">
       <div class="sb-head-eyebrow">StreamElements Settings Panel</div>
       <h1>${esc(item.name)} Fields</h1>
+      <input type="search" class="sb-search" id="field-search" placeholder="Search settings…" aria-label="Search widget settings">
     </div>
 
     <div class="sb-scroll">
@@ -690,6 +702,43 @@ document.getElementById('reset-btn').onclick = () => {
 
 buildProductControls();
 renderWidget();
+// Fullscreen toggle with iOS fixed-viewport fallback
+(function(){
+  const root = document.querySelector('.studio');
+  const fsBtn = document.getElementById('fs-btn');
+  const szBtn = document.getElementById('canvas-size-btn');
+  let fsFallback = false;
+  function syncFs(on){ if (fsBtn) { fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); fsBtn.textContent = on ? '✕ Exit FS' : '⛶ Fullscreen'; } }
+  if (fsBtn && root) {
+    fsBtn.onclick = async () => {
+      if (document.fullscreenElement) { await document.exitFullscreen().catch(() => {}); syncFs(false); return; }
+      if (fsFallback) { fsFallback = false; root.classList.remove('is-fs-fallback'); syncFs(false); return; }
+      if (root.requestFullscreen) { try { await root.requestFullscreen(); syncFs(true); return; } catch {} }
+      fsFallback = true; root.classList.add('is-fs-fallback'); syncFs(true);
+    };
+    document.addEventListener('fullscreenchange', () => syncFs(Boolean(document.fullscreenElement)));
+  }
+  if (szBtn && root) {
+    szBtn.onclick = () => { const c = root.classList.toggle('compact-canvas'); szBtn.textContent = c ? 'Full 16:9' : 'Compact'; };
+  }
+  const searchInp = document.getElementById('field-search');
+  if (searchInp) {
+    searchInp.oninput = () => {
+      const q = searchInp.value.trim().toLowerCase();
+      document.querySelectorAll('.se-acc').forEach((det) => {
+        const sumTxt = (det.querySelector('summary')?.textContent || '').toLowerCase();
+        let any = false;
+        det.querySelectorAll('.fld, .check-row').forEach((f) => {
+          const hit = !q || f.textContent.toLowerCase().includes(q) || sumTxt.includes(q);
+          f.hidden = !hit;
+          if (hit) any = true;
+        });
+        det.hidden = Boolean(q && !any && !sumTxt.includes(q));
+        if (q && any) det.open = true;
+      });
+    };
+  }
+})();
 // Dedicated mobile default: keep only Widget Controls expanded initially so mobile canvas + controls fit comfortably
 if (window.innerWidth <= 780) {
   const accs = document.querySelectorAll('.se-acc');
