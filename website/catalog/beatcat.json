@@ -1,0 +1,219 @@
+{
+  "slug": "beatcat",
+  "category": "stream-pets",
+  "name": "BeatCat",
+  "subtitle": "Interactive DJ Cat Stream Pet",
+  "price_usd": 14.99,
+  "price_inr": 699,
+  "theme": {
+    "primary": "#58A6FF",
+    "soft": "#EAF3FF",
+    "accent": "#58A6FF",
+    "dark": "#162030",
+    "sky": "#E2F2FF",
+    "ink": "#162030"
+  },
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio",
+    "Meld Studio"
+  ],
+  "demo_available": true,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-BEATCAT",
+  "gumroad_url": "https://streamochi.gumroad.com/l/beatcat-stream-pet",
+  "india_upi_url": "https://streamochi.gumroad.com/l/beatcat-stream-pet-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-BEATCAT",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-BEATCAT/view",
+  "simulator_path": "simulator.html",
+  "seo": {
+    "title": "BeatCat — Interactive DJ Cat StreamElements Stream Pet Avatar | Streamochi",
+    "short_title": "BeatCat Interactive DJ Cat Pet",
+    "meta_description": "Turn up your stream with BeatCat, an interactive DJ cat StreamElements Stream Pet with 5 evolving headset outfits, rhythm dances, bass-drop gags, and PNGTuber+ Auto Voice Mode.",
+    "tags": [
+      "dj cat stream pet",
+      "music stream widget",
+      "streamelements pet",
+      "twitch dj overlay",
+      "cat headphones pet",
+      "pngtuber plus auto",
+      "obs music avatar",
+      "youtube live pet",
+      "kick stream pet",
+      "rhythm cat mascot",
+      "lofi stream pet",
+      "tiktok live studio",
+      "streamochi beatcat"
+    ],
+    "tags_13": [
+      "dj cat stream pet",
+      "music stream widget",
+      "streamelements pet",
+      "twitch dj overlay",
+      "cat headphones pet",
+      "pngtuber plus auto",
+      "obs music avatar",
+      "youtube live pet",
+      "kick stream pet",
+      "rhythm cat mascot",
+      "lofi stream pet",
+      "tiktok live studio",
+      "streamochi beatcat"
+    ],
+    "highlights": [
+      {
+        "label": "Outfits",
+        "value": "5 Evolving"
+      },
+      {
+        "label": "Animations",
+        "value": "6 Rhythm Moves"
+      },
+      {
+        "label": "Expressions",
+        "value": "6 Beat Moods"
+      },
+      {
+        "label": "Visual Gags",
+        "value": "6 Music FX"
+      },
+      {
+        "label": "Voice Mode",
+        "value": "PNGTuber+ Auto"
+      },
+      {
+        "label": "Controls",
+        "value": "109 SE Settings"
+      }
+    ],
+    "description_markdown": "## Rhythm Vibes for Music, Lo-Fi & Gaming Streams\n\n**BeatCat** grooves along with your community using head-bob dances, vinyl spins, equalizer hearts, and 5 evolving headset outfits hosted free on StreamElements.\n\n- Built-in **PNGTuber+ Auto Voice Mode** for podcasts, DJ sets, and commentary\n- Works in **OBS Studio, Streamlabs Desktop, TikTok LIVE Studio, and Meld Studio**",
+    "summary_bullets": [
+      "5 evolving DJ outfits from pastel earbuds to glowing festival crown",
+      "Beat-synced head-bob dances, turntable spins, and hype drop reactions",
+      "Built-in PNGTuber+ Auto Voice Mode for music, podcast, and gaming streams",
+      "109-control StreamElements customization panel & cloud XP persistence",
+      "Works seamlessly with OBS Studio, Streamlabs, TikTok LIVE, and Meld Studio"
+    ]
+  },
+  "features": {
+    "outfits": [
+      "Lv.1 Street Earbuds",
+      "Lv.2 Lo-Fi Hoodie",
+      "Lv.3 Neon Shades",
+      "Lv.4 Studio Deck Vest",
+      "Lv.5 Festival Crown"
+    ],
+    "animations": [
+      "Head-Bob Idle",
+      "Bass Drop Bounce",
+      "Shuffle Dance",
+      "Mic Wave",
+      "Vinyl Spin",
+      "Chill Lo-Fi Nap"
+    ],
+    "expressions": [
+      "Groove Smile",
+      "Blink",
+      "Hype Beat",
+      "Sleepy",
+      "Blush",
+      "Cool Wink"
+    ],
+    "gags": [
+      "Equalizer Hearts",
+      "Energy Sip",
+      "Laser Confetti",
+      "Record Scratch",
+      "Note Rain",
+      "Drop Level-Up"
+    ]
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "beatcat-interactive-dj-cat-stream-pet-streamelements-avatar.jpg",
+      "pin_title": "BeatCat Interactive DJ Cat Stream Pet",
+      "alt_text": "BeatCat interactive DJ cat StreamElements stream pet avatar hero cover"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "beatcat-dj-cat-5-evolving-headset-outfits.jpg",
+      "pin_title": "BeatCat 5 Evolving DJ Outfits",
+      "alt_text": "Five evolving DJ cat headset outfits unlocked through chat XP"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "beatcat-stream-pet-cloud-xp-commands.jpg",
+      "pin_title": "BeatCat Cloud XP & Chat Commands",
+      "alt_text": "Chat commands and cloud XP progression for BeatCat"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "beatcat-dj-cat-rhythm-dances-animations.jpg",
+      "pin_title": "BeatCat Rhythm Dances & Moves",
+      "alt_text": "BeatCat animations including bass drop bounce, shuffle dance, vinyl spin, and lo-fi nap"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "beatcat-dj-cat-cute-expressions-sheet.jpg",
+      "pin_title": "BeatCat Cool Mood Expressions",
+      "alt_text": "Six facial expressions for BeatCat DJ cat stream pet"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "beatcat-visual-gags-music-notes-confetti.jpg",
+      "pin_title": "BeatCat Visual Gags & Note Rain",
+      "alt_text": "Music note rain, laser confetti, record scratch, and equalizer heart gags"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "beatcat-pngtuber-plus-auto-voice-mode.jpg",
+      "pin_title": "BeatCat PNGTuber+ Voice Mode",
+      "alt_text": "Built-in PNGTuber+ Auto Voice Mode for BeatCat"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "beatcat-streamelements-109-settings-panel.jpg",
+      "pin_title": "BeatCat 109-Control Settings Panel",
+      "alt_text": "StreamElements 109-control settings panel for BeatCat"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "beatcat-obs-streamlabs-tiktok-meld-compatibility.jpg",
+      "pin_title": "BeatCat Stream App Compatibility",
+      "alt_text": "Works on Twitch, YouTube Live, Kick, OBS, Streamlabs, TikTok LIVE, and Meld"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "beatcat-stream-pet-whats-included-setup.jpg",
+      "pin_title": "BeatCat Bundle & 1-Click Install",
+      "alt_text": "Included files and 1-click StreamElements install for BeatCat"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "pastel",
+      "kawaii",
+      "sky-mochi",
+      "music",
+      "lofi"
+    ],
+    "sub_tags": [
+      "cat",
+      "dj",
+      "neon-soft",
+      "podcast",
+      "soft-blue"
+    ],
+    "hidden_tags": [
+      "starter-core",
+      "low-cpu",
+      "pngtuber",
+      "vertical-ready"
+    ]
+  }
+}

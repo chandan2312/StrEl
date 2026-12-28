@@ -1,0 +1,155 @@
+{
+  "slug": "chibi-chat-army",
+  "category": "avatars-army",
+  "name": "Chibi Chat Army",
+  "subtitle": "Interactive Chat Crowd & Viewer Avatars",
+  "price_usd": 16.99,
+  "price_inr": 799,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-CHIBI-ARMY",
+  "gumroad_url": "https://streamochi.gumroad.com/l/chibi-chat-army",
+  "india_upi_url": "https://streamochi.gumroad.com/l/chibi-chat-army-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-ARMY",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-ARMY/view",
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "Meld Studio"
+  ],
+  "theme": {
+    "accent": "#9E8CFC",
+    "dark": "#211D38",
+    "soft": "#F3F0FF"
+  },
+  "demo_available": true,
+  "seo": {
+    "title": "Chibi Chat Army — Animated Viewer Crowd StreamElements Widget | Streamochi",
+    "meta_description": "Spawn every active chatter as an animated chibi mochi avatar walking, jumping, dancing, and raiding across the bottom of your Twitch, YouTube, or Kick stream.",
+    "tags": [
+      "stream avatars",
+      "chat crowd widget",
+      "chibi army",
+      "twitch viewer avatars",
+      "streamelements crowd"
+    ],
+    "highlights": [
+      {
+        "label": "Sprites",
+        "value": "12 Chibi Skins"
+      },
+      {
+        "label": "Max Crowd",
+        "value": "100+ On Screen"
+      },
+      {
+        "label": "Actions",
+        "value": "Jump, Dance, Raid"
+      },
+      {
+        "label": "Nameplates",
+        "value": "Role-Colored"
+      },
+      {
+        "label": "Commands",
+        "value": "!jump !dance !duel"
+      },
+      {
+        "label": "FPS",
+        "value": "Smooth 60fps"
+      }
+    ],
+    "summary_bullets": [
+      "Spawns active chatters automatically as cute walking chibi mochi sprites",
+      "Built-in !jump, !dance, !wave, and friendly raid stampede animations",
+      "Color-coded role nameplates for Mods, VIPs, Subs, and Raiders",
+      "Zero external app needed — runs 100% free inside StreamElements"
+    ],
+    "description_markdown": "## Turn Every Viewer Into a Character\n\n**Chibi Chat Army** brings your stream bar to life with bouncy little viewers who stroll, hop, show speech bubbles, and celebrate every sub and raid together.\n\n- Works effortlessly at **1080p, 720p, and 9:16 vertical layouts**\n- Customize sprite size, crowd cap, fade timer, and allowed skins with no code"
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "chibi-chat-army-stream-avatars-crowd-widget-hero.jpg",
+      "pin_title": "Chibi Chat Army — Interactive Viewer Crowd Widget",
+      "alt_text": "Chibi Chat Army animated viewer crowd widget hero cover for StreamElements"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "chibi-chat-army-12-unlockable-mochi-skins.jpg",
+      "pin_title": "12 Unlockable Chibi Mochi Skins",
+      "alt_text": "Twelve adorable chibi mochi avatar skins included in Chibi Chat Army"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "chibi-chat-army-raid-stampede-celebration.jpg",
+      "pin_title": "Raid Stampede & Sub Celebration Parades",
+      "alt_text": "Chibi Chat Army raid stampede and sub jump celebration animations"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "chibi-chat-army-chat-bubbles-above-avatars.jpg",
+      "pin_title": "Live Chat Bubbles Above Each Viewer",
+      "alt_text": "Speech bubbles popping cleanly above chibi viewer avatars on stream"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "chibi-chat-army-role-nameplates-badges.jpg",
+      "pin_title": "Role-Colored Nameplates (VIP, Mod, Sub)",
+      "alt_text": "Role-colored viewer nameplates inside Chibi Chat Army"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "chibi-chat-army-dance-jump-duel-commands.jpg",
+      "pin_title": "Interactive Commands: !jump, !dance, !duel",
+      "alt_text": "Fun chat commands for Chibi Chat Army viewer avatars"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "chibi-chat-army-no-code-settings-panel.jpg",
+      "pin_title": "Easy No-Code StreamElements Controls",
+      "alt_text": "StreamElements customization panel for Chibi Chat Army"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "chibi-chat-army-vertical-and-1080p-layouts.jpg",
+      "pin_title": "16:9 Gameplay & 9:16 Vertical Ready",
+      "alt_text": "Chibi Chat Army layout flexibility for 1080p and vertical TikTok streams"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "chibi-chat-army-lightweight-60fps-obs.jpg",
+      "pin_title": "Ultra-Light 60fps OBS Browser Performance",
+      "alt_text": "Low CPU 60fps performance chart for Chibi Chat Army inside OBS"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "chibi-chat-army-whats-included-1-click-setup.jpg",
+      "pin_title": "What's Included & 1-Click Setup",
+      "alt_text": "Files and 1-click StreamElements install link for Chibi Chat Army"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "chibi",
+      "music"
+    ],
+    "sub_tags": [
+      "crowd",
+      "raid-hype",
+      "variety",
+      "indie-game",
+      "soft-blue"
+    ],
+    "hidden_tags": [
+      "community-game",
+      "low-cpu",
+      "vertical-ready"
+    ]
+  }
+}

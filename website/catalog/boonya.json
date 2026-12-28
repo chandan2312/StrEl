@@ -1,0 +1,219 @@
+{
+  "slug": "boonya",
+  "category": "stream-pets",
+  "name": "Boonya",
+  "subtitle": "Mint Ghost Cat Stream Pet",
+  "price_usd": 14.99,
+  "price_inr": 699,
+  "theme": {
+    "primary": "#66C7B4",
+    "soft": "#E6FAF5",
+    "accent": "#66C7B4",
+    "dark": "#1C2E2B",
+    "sky": "#E2F4FF",
+    "ink": "#1C2E2B"
+  },
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio",
+    "Meld Studio"
+  ],
+  "demo_available": true,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-BOONYA",
+  "gumroad_url": "https://streamochi.gumroad.com/l/boonya-stream-pet",
+  "india_upi_url": "https://streamochi.gumroad.com/l/boonya-stream-pet-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-BOONYA",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-BOONYA/view",
+  "simulator_path": "simulator.html",
+  "seo": {
+    "title": "Boonya — Mint Ghost Cat StreamElements Stream Pet Avatar | Streamochi",
+    "short_title": "Boonya Mint Ghost Cat Pet",
+    "meta_description": "Adopt Boonya, a dreamy mint ghost cat StreamElements Stream Pet with 5 evolving outfits, floaty dances, spooky-cute gags, and PNGTuber+ Auto Voice Mode for Twitch, YouTube Live, and Kick.",
+    "tags": [
+      "ghost cat stream pet",
+      "mint kawaii overlay",
+      "streamelements pet",
+      "twitch ghost avatar",
+      "pngtuber auto voice",
+      "obs widget kawaii",
+      "youtube live pet",
+      "kick stream pet",
+      "spooky cute mascot",
+      "streamlabs overlay",
+      "evolving stream pet",
+      "tiktok live pet",
+      "streamochi boonya"
+    ],
+    "tags_13": [
+      "ghost cat stream pet",
+      "mint kawaii overlay",
+      "streamelements pet",
+      "twitch ghost avatar",
+      "pngtuber auto voice",
+      "obs widget kawaii",
+      "youtube live pet",
+      "kick stream pet",
+      "spooky cute mascot",
+      "streamlabs overlay",
+      "evolving stream pet",
+      "tiktok live pet",
+      "streamochi boonya"
+    ],
+    "highlights": [
+      {
+        "label": "Outfits",
+        "value": "5 Evolving"
+      },
+      {
+        "label": "Animations",
+        "value": "6 Float & Dances"
+      },
+      {
+        "label": "Expressions",
+        "value": "6 Ghost Moods"
+      },
+      {
+        "label": "Visual Gags",
+        "value": "6 Spooky-Cute FX"
+      },
+      {
+        "label": "Voice Mode",
+        "value": "PNGTuber+ Auto"
+      },
+      {
+        "label": "Controls",
+        "value": "109 SE Settings"
+      }
+    ],
+    "description_markdown": "## Dreamy Mint Ghost Cat for Cozy & Spooky Streams\n\n**Boonya** levitates smoothly across your overlay, reacts to chat with boba sips and spectral confetti, and saves XP progress directly in StreamElements cloud storage.\n\n- **Zero external hosting** — runs free on StreamElements\n- **109 no-code controls** for size, position, commands, XP, and Auto Voice Mode",
+    "summary_bullets": [
+      "5 floaty evolving ghost-cat rank outfits from wispy bow to spectral crown",
+      "Smooth levitation physics, playful dances, and spooky-cute alert reactions",
+      "Built-in PNGTuber+ Auto Voice Mode with gentle glowing talking bounce",
+      "109-control StreamElements customization panel with cloud XP saving",
+      "Compatible with OBS Studio, Streamlabs, TikTok LIVE Studio, and Meld Studio"
+    ]
+  },
+  "features": {
+    "outfits": [
+      "Lv.1 Whisper Bow",
+      "Lv.2 Mint Lantern Cape",
+      "Lv.3 Starry Witch Hat",
+      "Lv.4 Moonbeam Scarf",
+      "Lv.5 Phantom Royal Crown"
+    ],
+    "animations": [
+      "Spectral Float",
+      "Bouncy Boo",
+      "Tail Swirl Dance",
+      "Tiny Wave",
+      "Ghost Spin",
+      "Cloud Nap"
+    ],
+    "expressions": [
+      "Soft Boo",
+      "Blink",
+      "Sparkle",
+      "Sleepy",
+      "Blush",
+      "Cheeky Wink"
+    ],
+    "gags": [
+      "Floating Hearts",
+      "Boba Sip",
+      "Spectral Confetti",
+      "Star Bonk",
+      "Mint Mist",
+      "Level-Up Glow"
+    ]
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "boonya-mint-ghost-cat-stream-pet-streamelements-avatar.jpg",
+      "pin_title": "Boonya Mint Ghost Cat Stream Pet",
+      "alt_text": "Boonya mint ghost cat interactive StreamElements stream pet avatar hero cover"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "boonya-ghost-cat-5-evolving-outfits-progression.jpg",
+      "pin_title": "Boonya 5 Evolving Ghost Cat Outfits",
+      "alt_text": "Five evolving mint ghost cat rank outfits unlocked with chat XP"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "boonya-stream-pet-cloud-xp-chat-commands.jpg",
+      "pin_title": "Boonya Chat Commands & Cloud XP",
+      "alt_text": "Boonya stream pet chat commands and cloud XP progression panel"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "boonya-ghost-cat-floaty-dances-animations.jpg",
+      "pin_title": "Boonya Floaty Dances & Animations",
+      "alt_text": "Boonya ghost cat performing floaty dances and alert animations"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "boonya-ghost-cat-cute-expressions-sheet.jpg",
+      "pin_title": "Boonya Cute Ghost Expressions",
+      "alt_text": "Six expressive faces for Boonya mint ghost cat stream pet"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "boonya-ghost-cat-visual-gags-effects.jpg",
+      "pin_title": "Boonya Spooky-Cute Visual Gags",
+      "alt_text": "Visual gags including boba sip, hearts, spectral confetti, and mint mist"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "boonya-pngtuber-plus-auto-voice-mode.jpg",
+      "pin_title": "Boonya PNGTuber+ Auto Voice Mode",
+      "alt_text": "Boonya auto voice mic-reactive PNGTuber+ mode inside OBS"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "boonya-streamelements-109-settings-panel.jpg",
+      "pin_title": "Boonya 109-Control StreamElements Panel",
+      "alt_text": "No-code StreamElements customization panel for Boonya"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "boonya-obs-streamlabs-tiktok-meld-compatibility.jpg",
+      "pin_title": "Boonya Works Across All Stream Apps",
+      "alt_text": "Compatibility with Twitch, YouTube Live, Kick, OBS, Streamlabs, TikTok LIVE, and Meld"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "boonya-stream-pet-whats-included-setup.jpg",
+      "pin_title": "Boonya What's Included & 1-Click Setup",
+      "alt_text": "Included files and 1-click StreamElements setup link for Boonya"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "spooky-cute",
+      "mint"
+    ],
+    "sub_tags": [
+      "ghost",
+      "cat",
+      "night-stream",
+      "lofi",
+      "soft-green"
+    ],
+    "hidden_tags": [
+      "starter-core",
+      "low-cpu",
+      "pngtuber",
+      "vertical-ready"
+    ]
+  }
+}

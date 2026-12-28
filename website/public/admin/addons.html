@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Add-ons &amp; Taxonomy Manager | Streamochi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .admin-shell{max-width:1120px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:20px}
+    .admin-card{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:14px}
+    .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+    @media(max-width:760px){
+      .admin-shell{padding:18px 14px 48px}
+      .admin-card{padding:16px}
+      .admin-grid{grid-template-columns:1fr}
+      .field input,.field select,.field textarea{font-size:16px}
+      .cand-row{flex-direction:column;align-items:flex-start}
+    }
+    .field{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+    .field input,.field select,.field textarea{width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem}
+    .manual-item{border:1px solid var(--line-strong);border-radius:14px;padding:14px;background:var(--cream);display:flex;flex-direction:column;gap:10px}
+    .cand-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.86rem}
+    .toast-bar{padding:11px 16px;border-radius:12px;font-size:.88rem;font-weight:700;background:var(--mint);color:#1A5C3B}
+    .toast-bar.err{background:var(--berry);color:#8B1D3B}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="34" height="34">
+        <span>Streamochi Admin</span>
+      </a>
+      <nav class="header-nav" aria-label="Admin navigation">
+        <a href="/">View Storefront</a>
+        <a class="btn btn-dark btn-sm" id="open-live-page" href="/p/clover/#addons" target="_blank" rel="noopener">Open Product Page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div>
+      <h1 style="font-size:2rem">Add-ons &amp; Theme Taxonomy Manager</h1>
+      <p style="margin:6px 0 0;color:var(--ink-soft)">Manage themes, sub-tags, hidden tags, automatic complementary suggestions, and manual custom add-ons — saves directly to <code>catalog/&lt;slug&gt;.json</code> and rebuilds <code>/dist</code>.</p>
+    </div>
+
+    <div id="status-msg" class="toast-bar" hidden></div>
+
+    <section class="admin-card">
+      <div class="admin-grid">
+        <label class="field">Product Listing
+          <select id="prod-select"></select>
+        </label>
+        <label class="field">Admin Bearer Token
+          <input type="password" id="token-input" placeholder="Paste STREAMMOCHI_PUBLISH_TOKEN (tab-only)">
+        </label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-dark btn-sm" id="load-btn">Load Add-ons &amp; Tags</button>
+        <button type="button" class="btn btn-strawberry btn-sm" id="save-btn" disabled>Save &amp; Rebuild Product Page</button>
+      </div>
+    </section>
+
+    <div id="editor-wrap" hidden style="display:flex;flex-direction:column;gap:20px">
+      <section class="admin-card">
+        <h2 style="font-size:1.3rem">1. Theme, Sub-Tag &amp; Hidden Tag Taxonomy</h2>
+        <p style="margin:0;font-size:.86rem;color:var(--ink-soft)">Comma-separated tags. Auto-matcher weighs Themes (<code>+4</code>), Sub-Tags (<code>+2</code>), Hidden Tags (<code>+1</code>), and Different Category (<code>+5</code>).</p>
+        <div class="admin-grid">
+          <label class="field">Themes
+            <input type="text" id="tx-themes" placeholder="cozy, pastel, kawaii, strawberry">
+          </label>
+          <label class="field">Sub-Tags
+            <input type="text" id="tx-subs" placeholder="soft-green, bunny, cottagecore">
+          </label>
+        </div>
+        <label class="field">Hidden Tags (internal matching &amp; rules, e.g. <code>exclude-for:clover</code>)
+          <input type="text" id="tx-hidden" placeholder="starter-core, low-cpu, vertical-ready">
+        </label>
+      </section>
+
+      <section class="admin-card">
+        <h2 style="font-size:1.3rem">2. Add-ons Mode &amp; Bundle Pricing</h2>
+        <div class="admin-grid">
+          <label class="field">Suggestion Mode
+            <select id="cfg-mode">
+              <option value="hybrid">Hybrid (Manual pinned first + Auto fill)</option>
+              <option value="auto">Auto Only (Theme/Tag matching)</option>
+              <option value="manual">Manual Only (Only items added below)</option>
+            </select>
+          </label>
+          <label class="field">Default Add-on Discount %
+            <input type="number" id="cfg-discount" min="0" max="70" value="15">
+          </label>
+        </div>
+        <label class="field">Bundle Headline
+          <input type="text" id="cfg-label" placeholder="Complete Clover's Cozy Stream Setup">
+        </label>
+        <label class="field">Hidden Product Slugs (excluded from auto-matches, comma-separated)
+          <input type="text" id="cfg-hidden" placeholder="ultimate-mochi-starter-bundle">
+        </label>
+      </section>
+
+      <section class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h2 style="font-size:1.3rem">3. Manual / Custom Add-ons</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="add-catalog-btn">+ Add Catalog Product</button>
+            <button type="button" class="btn btn-dark btn-sm" id="add-custom-btn">+ Add Custom Manual Add-on</button>
+          </div>
+        </div>
+        <div id="manual-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+
+      <section class="admin-card">
+        <h2 style="font-size:1.3rem">4. Live Auto-Matched Suggestions</h2>
+        <div id="auto-candidates" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const sel = document.getElementById('prod-select');
+      const tokenInp = document.getElementById('token-input');
+      const loadBtn = document.getElementById('load-btn');
+      const saveBtn = document.getElementById('save-btn');
+      const statusEl = document.getElementById('status-msg');
+      const editorWrap = document.getElementById('editor-wrap');
+      const manualListEl = document.getElementById('manual-list');
+      const candEl = document.getElementById('auto-candidates');
+      const openLive = document.getElementById('open-live-page');
+
+      let allProducts = [];
+      let manualAddons = [];
+
+      tokenInp.value = sessionStorage.getItem('sm_admin_token') || '';
+      tokenInp.addEventListener('input', () => sessionStorage.setItem('sm_admin_token', tokenInp.value.trim()));
+
+      const showMsg = (txt, isErr = false) => {
+        statusEl.textContent = txt;
+        statusEl.className = 'toast-bar' + (isErr ? ' err' : '');
+        statusEl.hidden = false;
+      };
+      const splitTags = (s) => s.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+
+      async function initProducts() {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        allProducts = data.products || [];
+        sel.replaceChildren();
+        allProducts.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.slug;
+          opt.textContent = `${p.name} (${p.category})`;
+          sel.appendChild(opt);
+        });
+        if (allProducts[0]) openLive.href = `/p/${allProducts[0].slug}/#addons`;
+      }
+
+      function renderManual() {
+        manualListEl.replaceChildren();
+        if (manualAddons.length === 0) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'No manual add-ons pinned yet. Click "+ Add Catalog Product" or "+ Add Custom Manual Add-on", or pin a candidate below.';
+          manualListEl.appendChild(p);
+          return;
+        }
+        manualAddons.forEach((m, idx) => {
+          const box = document.createElement('div');
+          box.className = 'manual-item';
+          const top = document.createElement('div');
+          top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px';
+          const lbl = document.createElement('strong');
+          lbl.textContent = m.slug ? `Linked Product: ${m.slug}` : 'Custom Standalone Add-on';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-outline btn-sm';
+          del.textContent = 'Remove';
+          del.onclick = () => { manualAddons.splice(idx, 1); renderManual(); };
+          top.append(lbl, del);
+
+          const grid = document.createElement('div');
+          grid.className = 'admin-grid';
+          const mkField = (label, key, type = 'text', placeholder = '') => {
+            const w = document.createElement('label');
+            w.className = 'field';
+            w.textContent = label;
+            const inp = document.createElement('input');
+            inp.type = type;
+            inp.placeholder = placeholder;
+            inp.value = m[key] ?? '';
+            if (type === 'number') inp.step = '0.01';
+            inp.oninput = () => { m[key] = inp.value; };
+            w.appendChild(inp);
+            return w;
+          };
+
+          if (m.slug !== undefined && m._linked !== false && m.slug !== '') {
+            grid.append(
+              mkField('Linked Slug', 'slug', 'text', 'strawberry-chat-goal-pack'),
+              mkField('Discounted Add-on Price (USD)', 'addon_price_usd', 'number', '8.99'),
+              mkField('Discount Badge', 'discount_badge', 'text', 'Save 25%'),
+              mkField('Match / Curation Reason', 'reason', 'text', 'Curated match'),
+            );
+          } else {
+            grid.append(
+              mkField('Custom Title', 'title', 'text', 'Custom Emote Pack'),
+              mkField('Subtitle', 'subtitle', 'text', '12 matching animated emotes'),
+              mkField('Regular Price (USD)', 'price_usd', 'number', '10.00'),
+              mkField('Add-on Price (USD)', 'addon_price_usd', 'number', '7.50'),
+              mkField('Discount Badge', 'discount_badge', 'text', 'Save 25%'),
+              mkField('Checkout / Info URL', 'url', 'text', 'https://...'),
+              mkField('Thumbnail Image URL', 'image_url', 'text', 'https://cdn.streamochi.com/...'),
+              mkField('Reason / Note', 'reason', 'text', 'Perfect companion pack'),
+            );
+          }
+          box.append(top, grid);
+          manualListEl.appendChild(box);
+        });
+      }
+
+      function renderCandidates(cands) {
+        candEl.replaceChildren();
+        if (!cands || cands.length === 0) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'No auto-matched candidates yet — add shared Themes or Sub-Tags above and save.';
+          candEl.appendChild(p);
+          return;
+        }
+        cands.forEach((c) => {
+          const row = document.createElement('div');
+          row.className = 'cand-row';
+          const info = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = `${c.name} (${c.category}) · Score ${c.score}`;
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+          sub.textContent = `${c.reason} · $${Number(c.price_usd).toFixed(2)}`;
+          info.append(strong, sub);
+
+          const btns = document.createElement('div');
+          btns.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
+          const pin = document.createElement('button');
+          pin.type = 'button';
+          pin.className = 'btn btn-outline btn-sm';
+          pin.textContent = '+ Pin';
+          pin.onclick = () => {
+            if (!manualAddons.some((m) => m.slug === c.slug)) {
+              manualAddons.push({
+                slug: c.slug,
+                addon_price_usd: (Number(c.price_usd) * 0.8).toFixed(2),
+                discount_badge: 'Save 20%',
+                reason: c.reason,
+              });
+              renderManual();
+            }
+          };
+          const hide = document.createElement('button');
+          hide.type = 'button';
+          hide.className = 'btn btn-soft btn-sm';
+          hide.textContent = 'Hide';
+          hide.onclick = () => {
+            const cur = splitTags(document.getElementById('cfg-hidden').value);
+            if (!cur.includes(c.slug)) cur.push(c.slug);
+            document.getElementById('cfg-hidden').value = cur.join(', ');
+          };
+          btns.append(pin, hide);
+          row.append(info, btns);
+          candEl.appendChild(row);
+        });
+      }
+
+      async function loadCurrent() {
+        const slug = sel.value;
+        const token = tokenInp.value.trim();
+        if (!slug) return;
+        openLive.href = `/p/${slug}/#addons`;
+        const res = await fetch(`/api/admin/products/${encodeURIComponent(slug)}/addons`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg(data.error || `Failed (${res.status})`, true);
+          return;
+        }
+        document.getElementById('tx-themes').value = (data.taxonomy?.themes || []).join(', ');
+        document.getElementById('tx-subs').value = (data.taxonomy?.sub_tags || []).join(', ');
+        document.getElementById('tx-hidden').value = (data.taxonomy?.hidden_tags || []).join(', ');
+        document.getElementById('cfg-mode').value = data.addons_config?.mode || 'hybrid';
+        document.getElementById('cfg-discount').value = data.addons_config?.discount_pct ?? 15;
+        document.getElementById('cfg-label').value = data.addons_config?.bundle_label || '';
+        document.getElementById('cfg-hidden').value = (data.addons_config?.hidden_addons || []).join(', ');
+        manualAddons = Array.isArray(data.addons_config?.manual_addons)
+          ? data.addons_config.manual_addons.map((x) => ({ ...x }))
+          : [];
+        renderManual();
+        renderCandidates(data.resolved?.auto_candidates || []);
+        editorWrap.hidden = false;
+        saveBtn.disabled = false;
+        showMsg(`Loaded ${data.name} (${data.resolved?.addons?.length || 0} active add-ons).`);
+      }
+
+      loadBtn.onclick = loadCurrent;
+      sel.onchange = () => {
+        openLive.href = `/p/${sel.value}/#addons`;
+        if (tokenInp.value.trim()) loadCurrent();
+      };
+
+      document.getElementById('add-catalog-btn').onclick = () => {
+        const other = allProducts.find((p) => p.slug !== sel.value);
+        manualAddons.push({
+          slug: other ? other.slug : '',
+          addon_price_usd: other ? (Number(other.price_usd) * 0.85).toFixed(2) : '',
+          discount_badge: 'Save 15%',
+          reason: 'Curated companion pack',
+        });
+        renderManual();
+      };
+
+      document.getElementById('add-custom-btn').onclick = () => {
+        manualAddons.push({
+          _linked: false,
+          title: 'Custom Setup Add-on',
+          subtitle: 'Optional bonus asset pack',
+          price_usd: '9.99',
+          addon_price_usd: '6.99',
+          discount_badge: 'Save 30%',
+          url: '',
+          image_url: '',
+          reason: 'Limited add-on',
+        });
+        renderManual();
+      };
+
+      saveBtn.onclick = async () => {
+        const slug = sel.value;
+        const token = tokenInp.value.trim();
+        const body = {
+          taxonomy: {
+            themes: splitTags(document.getElementById('tx-themes').value),
+            sub_tags: splitTags(document.getElementById('tx-subs').value),
+            hidden_tags: splitTags(document.getElementById('tx-hidden').value),
+          },
+          addons_config: {
+            mode: document.getElementById('cfg-mode').value,
+            discount_pct: Number(document.getElementById('cfg-discount').value || 0),
+            bundle_label: document.getElementById('cfg-label').value.trim(),
+            hidden_addons: splitTags(document.getElementById('cfg-hidden').value),
+            manual_addons: manualAddons.map(({ _linked, ...rest }) => rest),
+          },
+        };
+        const res = await fetch(`/api/admin/products/${encodeURIComponent(slug)}/addons`, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg(data.error || `Save failed (${res.status})`, true);
+          return;
+        }
+        renderCandidates(data.resolved?.auto_candidates || []);
+        showMsg(`Saved & rebuilt! ${data.resolved?.addons?.length || 0} add-ons now live on /p/${slug}/#addons.`);
+      };
+
+      initProducts().catch((e) => showMsg(`Could not load catalog: ${e.message}`, true));
+    })();
+  </script>
+</body>
+</html>

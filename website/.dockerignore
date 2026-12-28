@@ -1,0 +1,13 @@
+node_modules
+dist
+private_assets
+etsy_brand_kit
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+tests
+.agents
+.github

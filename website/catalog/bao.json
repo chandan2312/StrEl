@@ -1,0 +1,219 @@
+{
+  "slug": "bao",
+  "category": "stream-pets",
+  "name": "Bao",
+  "subtitle": "Wuxia Bunny Stream Pet",
+  "price_usd": 14.99,
+  "price_inr": 699,
+  "theme": {
+    "primary": "#E26D78",
+    "soft": "#FFF0F1",
+    "accent": "#E26D78",
+    "dark": "#2E1C20",
+    "sky": "#E9F2FA",
+    "ink": "#2E1C20"
+  },
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio",
+    "Meld Studio"
+  ],
+  "demo_available": true,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-BAO",
+  "gumroad_url": "https://streamochi.gumroad.com/l/bao-stream-pet",
+  "india_upi_url": "https://streamochi.gumroad.com/l/bao-stream-pet-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-BAO",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-BAO/view",
+  "simulator_path": "simulator.html",
+  "seo": {
+    "title": "Bao — Wuxia Bunny StreamElements Stream Pet Avatar | Streamochi",
+    "short_title": "Bao Wuxia Bunny Stream Pet",
+    "meta_description": "Train Bao, an adorable Wuxia martial-arts bunny StreamElements Stream Pet with 5 evolving silk robe outfits, kung-fu dances, dim sum gags, and PNGTuber+ Auto Voice Mode.",
+    "tags": [
+      "wuxia bunny pet",
+      "anime stream pet",
+      "streamelements pet",
+      "twitch bunny avatar",
+      "chinese aesthetic",
+      "pngtuber plus auto",
+      "obs studio widget",
+      "youtube live pet",
+      "kick stream pet",
+      "martial arts bunny",
+      "cozy asian overlay",
+      "tiktok live studio",
+      "streamochi bao"
+    ],
+    "tags_13": [
+      "wuxia bunny pet",
+      "anime stream pet",
+      "streamelements pet",
+      "twitch bunny avatar",
+      "chinese aesthetic",
+      "pngtuber plus auto",
+      "obs studio widget",
+      "youtube live pet",
+      "kick stream pet",
+      "martial arts bunny",
+      "cozy asian overlay",
+      "tiktok live studio",
+      "streamochi bao"
+    ],
+    "highlights": [
+      {
+        "label": "Outfits",
+        "value": "5 Evolving"
+      },
+      {
+        "label": "Animations",
+        "value": "6 Martial Moves"
+      },
+      {
+        "label": "Expressions",
+        "value": "6 Mood States"
+      },
+      {
+        "label": "Visual Gags",
+        "value": "6 Dim Sum FX"
+      },
+      {
+        "label": "Voice Mode",
+        "value": "PNGTuber+ Auto"
+      },
+      {
+        "label": "Controls",
+        "value": "109 SE Settings"
+      }
+    ],
+    "description_markdown": "## Train Your Wuxia Bunny With Chat XP\n\n**Bao** hops from Novice Headband to Grandmaster Regalia as your community chats, subs, and raids. Trigger steaming bao, paper lanterns, and fan dances effortlessly.\n\n- Built-in **PNGTuber+ Auto Voice Mode** for effortless talking streams\n- 1-click StreamElements setup compatible with **OBS, Streamlabs, TikTok LIVE, and Meld**",
+    "summary_bullets": [
+      "5 evolving Wuxia silk outfits from bamboo scarf to golden grandmaster cloak",
+      "Playful martial-arts hops, fan dances, and dramatic alert reactions",
+      "Built-in PNGTuber+ Auto Voice Mode for effortless talking streams",
+      "109-control StreamElements customization panel with cloud XP saving",
+      "Works across OBS Studio, Streamlabs, TikTok LIVE Studio, and Meld Studio"
+    ]
+  },
+  "features": {
+    "outfits": [
+      "Lv.1 Novice Headband",
+      "Lv.2 Jade Silk Robe",
+      "Lv.3 Bamboo Hat",
+      "Lv.4 Lantern Cape",
+      "Lv.5 Grandmaster Regalia"
+    ],
+    "animations": [
+      "Ready Stance",
+      "Kung-Fu Hop",
+      "Fan Dance",
+      "Polite Bow",
+      "Spin Kick",
+      "Teahouse Nap"
+    ],
+    "expressions": [
+      "Focused Cute",
+      "Blink",
+      "Fired Up",
+      "Sleepy",
+      "Blush",
+      "Smirk Wink"
+    ],
+    "gags": [
+      "Peach Hearts",
+      "Steaming Bao",
+      "Paper Lantern Pop",
+      "Scroll Bonk",
+      "Blossom Drift",
+      "Breakthrough XP"
+    ]
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "bao-wuxia-bunny-stream-pet-twitch-streamelements-avatar.jpg",
+      "pin_title": "Bao Wuxia Bunny Stream Pet",
+      "alt_text": "Bao Wuxia bunny interactive StreamElements stream pet avatar hero cover"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "bao-wuxia-bunny-5-evolving-silk-outfits.jpg",
+      "pin_title": "Bao 5 Evolving Wuxia Outfits",
+      "alt_text": "Five evolving Wuxia martial-arts outfits for Bao stream pet"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "bao-stream-pet-cloud-xp-chat-commands.jpg",
+      "pin_title": "Bao Chat Commands & Cloud XP",
+      "alt_text": "Chat commands and cloud XP progression for Bao"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "bao-wuxia-bunny-kung-fu-dances-animations.jpg",
+      "pin_title": "Bao Kung-Fu Dances & Stances",
+      "alt_text": "Bao bunny performing kung-fu hop, fan dance, polite bow, and spin kick"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "bao-wuxia-bunny-expressions-sheet.jpg",
+      "pin_title": "Bao Cute Wuxia Expressions",
+      "alt_text": "Six facial expressions for Bao Wuxia bunny stream pet"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "bao-wuxia-bunny-visual-gags-dim-sum.jpg",
+      "pin_title": "Bao Visual Gags: Baozi & Lanterns",
+      "alt_text": "Visual gags including steaming bao, peach hearts, lanterns, and blossom drift"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "bao-pngtuber-plus-auto-voice-mode.jpg",
+      "pin_title": "Bao PNGTuber+ Auto Voice Mode",
+      "alt_text": "Bao built-in PNGTuber+ Auto Voice Mode reacting to mic audio"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "bao-streamelements-109-settings-panel.jpg",
+      "pin_title": "Bao 109-Control Settings Panel",
+      "alt_text": "StreamElements no-code settings panel for Bao"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "bao-obs-streamlabs-tiktok-meld-compatibility.jpg",
+      "pin_title": "Bao Stream App Compatibility",
+      "alt_text": "Bao compatibility with Twitch, YouTube Live, Kick, OBS, Streamlabs, TikTok LIVE, and Meld"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "bao-stream-pet-whats-included-setup.jpg",
+      "pin_title": "Bao Bundle & 1-Click Install",
+      "alt_text": "What's included and 1-click StreamElements install for Bao"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "strawberry",
+      "anime"
+    ],
+    "sub_tags": [
+      "bunny",
+      "wuxia",
+      "red-gold",
+      "tea",
+      "variety"
+    ],
+    "hidden_tags": [
+      "starter-core",
+      "low-cpu",
+      "pngtuber",
+      "vertical-ready"
+    ]
+  }
+}

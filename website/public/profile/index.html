@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>My Profile &amp; Account Settings | Streamochi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .pf-shell{max-width:1040px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:18px}
+    .pf-hero{background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--radius-lg);padding:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;box-shadow:var(--shadow-sm)}
+    .pf-ident{display:flex;align-items:center;gap:14px;min-width:0}
+    .pf-avatar{width:64px;height:64px;border-radius:50%;background:var(--sky);border:2px solid var(--ink);object-fit:cover;display:grid;place-items:center;font-family:var(--font-display);font-size:1.4rem;flex-shrink:0}
+    .pf-card{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:14px}
+    .pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    @media(max-width:720px){.pf-grid{grid-template-columns:1fr}.pf-card,.pf-hero{padding:16px}}
+    .field{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+    .field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+    .item-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-size:.86rem}
+    .alert{padding:10px 14px;border-radius:12px;font-size:.86rem;font-weight:700;background:var(--mint);color:#1A5C3B}
+    .alert.err{background:var(--berry);color:#8B1D3B}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="34" height="34">
+        <span>Streamochi</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/admin/" id="admin-link" hidden>Admin</a>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pf-shell">
+    <div id="pf-msg" class="alert" hidden></div>
+
+    <section class="pf-hero">
+      <div class="pf-ident">
+        <div class="pf-avatar" id="pf-avatar">M</div>
+        <div>
+          <h1 style="font-size:1.6rem" id="pf-name">Loading profile...</h1>
+          <div style="font-size:.86rem;color:var(--ink-soft)" id="pf-email"></div>
+          <div class="chip-row" style="margin-top:6px" id="pf-roles"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline btn-sm" id="logout-all-btn">Sign Out All Devices</button>
+      </div>
+    </section>
+
+    <div class="tabs-bar" role="tablist" aria-label="Profile sections" id="pf-tabs">
+      <button type="button" role="tab" class="tab-btn" aria-selected="true" data-tab="tab-general">Profile &amp; Channel</button>
+      <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-methods">Login Methods</button>
+      <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-security">Security &amp; Devices</button>
+      <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="tab-library">Wishlist &amp; Owned</button>
+    </div>
+
+    <section class="pf-card" id="tab-general">
+      <h2 style="font-size:1.25rem">Profile &amp; Creator Settings</h2>
+      <form id="profile-form" style="display:flex;flex-direction:column;gap:14px">
+        <div class="pf-grid">
+          <label class="field">Display Name <input type="text" id="inp-name" required maxlength="60"></label>
+          <label class="field">Username <input type="text" id="inp-username" placeholder="yourname"></label>
+          <label class="field">Avatar URL <input type="url" id="inp-avatar" placeholder="https://..."></label>
+          <label class="field">Preferred Currency
+            <select id="inp-currency"><option value="USD">USD ($)</option><option value="INR">INR (₹)</option></select>
+          </label>
+          <label class="field">Streaming Platform
+            <select id="inp-platform">
+              <option value="">Not set</option>
+              <option value="twitch">Twitch</option>
+              <option value="youtube">YouTube Live</option>
+              <option value="kick">Kick</option>
+              <option value="tiktok">TikTok LIVE</option>
+              <option value="multi">Multi-Stream</option>
+            </select>
+          </label>
+          <label class="field">Channel URL <input type="url" id="inp-channel" placeholder="https://twitch.tv/..."></label>
+          <label class="field">StreamElements Username <input type="text" id="inp-se"></label>
+          <label class="field">Timezone <input type="text" id="inp-tz" placeholder="UTC"></label>
+        </div>
+        <label class="field">Bio <textarea id="inp-bio" rows="2" maxlength="300"></textarea></label>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:.86rem;font-weight:600">
+          <label><input type="checkbox" id="chk-updates"> Product Updates</label>
+          <label><input type="checkbox" id="chk-drops"> New Drops &amp; Bundles</label>
+          <label><input type="checkbox" id="chk-sec"> Security Alerts</label>
+        </div>
+        <button type="submit" class="btn btn-dark" style="align-self:flex-start">Save Profile Settings</button>
+      </form>
+    </section>
+
+    <section class="pf-card" id="tab-methods" hidden>
+      <h2 style="font-size:1.25rem">Connected Login Methods</h2>
+      <div id="methods-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <section class="pf-card" id="tab-security" hidden>
+      <h2 style="font-size:1.25rem">Change Password</h2>
+      <form id="pwd-form" class="pf-grid" style="align-items:end">
+        <label class="field">Current Password <input type="password" id="pwd-cur" autocomplete="current-password"></label>
+        <label class="field">New Password <input type="password" id="pwd-new" autocomplete="new-password" minlength="8" required></label>
+        <button type="submit" class="btn btn-strawberry" style="align-self:flex-start">Update Password</button>
+      </form>
+      <h2 style="font-size:1.2rem;margin-top:8px">Active Devices &amp; Sessions</h2>
+      <div id="sessions-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <section class="pf-card" id="tab-library" hidden>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <h2 style="font-size:1.25rem">Purchases, Downloads &amp; Wishlist</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="portal-btn" hidden>Manage Billing Portal</button>
+      </div>
+      <div id="sub-box" class="item-row" hidden></div>
+      <div id="library-content" style="display:flex;flex-direction:column;gap:10px"></div>
+      <h3 style="font-size:1rem;margin-top:6px">Order History</h3>
+      <div id="orders-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const msg = document.getElementById('pf-msg');
+      const showMsg = (txt, err = false) => {
+        msg.textContent = txt;
+        msg.className = 'alert' + (err ? ' err' : '');
+        msg.hidden = false;
+      };
+
+      document.querySelectorAll('#pf-tabs [role="tab"]').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('#pf-tabs [role="tab"]').forEach((x) => x.setAttribute('aria-selected', x === btn ? 'true' : 'false'));
+          ['tab-general', 'tab-methods', 'tab-security', 'tab-library'].forEach((id) => {
+            document.getElementById(id).hidden = id !== btn.dataset.tab;
+          });
+        };
+      });
+
+      function renderUser(u, sessions) {
+        document.getElementById('pf-name').textContent = u.display_name;
+        document.getElementById('pf-email').textContent = u.email;
+        const av = document.getElementById('pf-avatar');
+        av.textContent = (u.display_name || 'M')[0].toUpperCase();
+        const roleBox = document.getElementById('pf-roles');
+        roleBox.replaceChildren();
+        (u.roles || []).forEach((r) => {
+          const s = document.createElement('span');
+          s.className = 'chip ' + (r === 'admin' || r === 'superadmin' ? 'berry' : 'mint');
+          s.textContent = r;
+          roleBox.appendChild(s);
+        });
+        const isAdmin = u.roles.includes('admin') || u.roles.includes('superadmin') || u.roles.includes('moderator');
+        document.getElementById('admin-link').hidden = !isAdmin;
+
+        document.getElementById('inp-name').value = u.display_name || '';
+        document.getElementById('inp-username').value = u.username || '';
+        document.getElementById('inp-avatar').value = u.avatar_url || '';
+        document.getElementById('inp-currency').value = u.preferred_currency || 'USD';
+        document.getElementById('inp-platform').value = u.creator_profile?.platform || '';
+        document.getElementById('inp-channel').value = u.creator_profile?.channel_url || '';
+        document.getElementById('inp-se').value = u.creator_profile?.streamelements_username || '';
+        document.getElementById('inp-tz').value = u.creator_profile?.timezone || 'UTC';
+        document.getElementById('inp-bio').value = u.bio || '';
+        document.getElementById('chk-updates').checked = Boolean(u.notifications?.email_updates);
+        document.getElementById('chk-drops').checked = Boolean(u.notifications?.new_drops);
+        document.getElementById('chk-sec').checked = Boolean(u.notifications?.security_alerts);
+
+        // Login methods
+        fetch('/api/auth/providers').then((r) => r.json()).then((pData) => {
+          const box = document.getElementById('methods-list');
+          box.replaceChildren();
+          const linkedMap = new Map((u.oauth_accounts || []).map((a) => [a.provider, a]));
+          const pwdRow = document.createElement('div');
+          pwdRow.className = 'item-row';
+          pwdRow.innerHTML = `<div><strong>Email &amp; Password</strong><div style="font-size:.78rem;color:var(--ink-soft)">${u.has_password ? 'Enabled' : 'Not set yet'}</div></div><span class="chip ${u.has_password ? 'mint' : ''}">${u.has_password ? 'Active' : 'Optional'}</span>`;
+          box.appendChild(pwdRow);
+
+          (pData.providers || []).filter((p) => p.type === 'oauth').forEach((p) => {
+            const linked = linkedMap.get(p.id);
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            const left = document.createElement('div');
+            const st = document.createElement('strong');
+            st.textContent = p.label;
+            const sub = document.createElement('div');
+            sub.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+            sub.textContent = linked ? `Connected as ${linked.display_name || linked.email}` : p.configured ? 'Not connected' : 'Server OAuth keys not configured yet';
+            left.append(st, sub);
+            if (linked) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'btn btn-outline btn-sm';
+              btn.textContent = 'Unlink';
+              btn.onclick = async () => {
+                const r = await fetch(`/api/profile/oauth/${p.id}`, { method: 'DELETE' });
+                const d = await r.json();
+                showMsg(d.error || `${p.label} unlinked.`, !r.ok);
+                if (r.ok) load();
+              };
+              row.append(left, btn);
+            } else if (p.configured && p.enabled) {
+              const a = document.createElement('a');
+              a.className = 'btn btn-dark btn-sm';
+              a.href = `/api/auth/oauth/${p.id}/start`;
+              a.textContent = 'Connect';
+              row.append(left, a);
+            } else {
+              const chip = document.createElement('span');
+              chip.className = 'chip';
+              chip.textContent = 'Disabled';
+              row.append(left, chip);
+            }
+            box.appendChild(row);
+          });
+        });
+
+        // Sessions
+        const sBox = document.getElementById('sessions-list');
+        sBox.replaceChildren();
+        (sessions || []).forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+          const left = document.createElement('div');
+          const st = document.createElement('strong');
+          st.textContent = `${s.provider.toUpperCase()} · ${s.is_current ? 'Current Device' : 'Other Device'}`;
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:.76rem;color:var(--ink-soft)';
+          sub.textContent = `${s.ip || 'local'} · ${(s.user_agent || 'Browser').slice(0, 64)}`;
+          left.append(st, sub);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-outline btn-sm';
+          btn.textContent = s.is_current ? 'Current' : 'Revoke';
+          btn.disabled = s.is_current;
+          btn.onclick = async () => {
+            await fetch(`/api/profile/sessions/${s.id}`, { method: 'DELETE' });
+            load();
+          };
+          row.append(left, btn);
+          sBox.appendChild(row);
+        });
+
+        // Wishlist & Owned + live billing orders / subscription / signed downloads
+        const lBox = document.getElementById('library-content');
+        lBox.replaceChildren();
+        const mkSec = (title, slugs, allowDownload = false) => {
+          const h = document.createElement('h3');
+          h.style.fontSize = '1rem';
+          h.textContent = `${title} (${slugs.length})`;
+          lBox.appendChild(h);
+          if (!slugs.length) {
+            const p = document.createElement('p');
+            p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+            p.textContent = 'None saved yet.';
+            lBox.appendChild(p);
+          } else {
+            slugs.forEach((slug) => {
+              const r = document.createElement('div');
+              r.className = 'item-row';
+              const a = document.createElement('a');
+              a.href = `/p/${slug}/`;
+              a.style.fontWeight = '700';
+              a.textContent = slug;
+              const acts = document.createElement('div');
+              acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+              if (allowDownload) {
+                const dlBtn = document.createElement('button');
+                dlBtn.type = 'button';
+                dlBtn.className = 'btn btn-strawberry btn-sm';
+                dlBtn.textContent = 'Get Files';
+                dlBtn.onclick = async () => {
+                  const dr = await fetch(`/api/billing/downloads/${encodeURIComponent(slug)}`);
+                  const dd = await dr.json();
+                  if (!dr.ok) return showMsg(dd.error || 'Download unavailable', true);
+                  if (dd.download_url) window.location.href = dd.download_url;
+                  else if (dd.streamelements_share_url) window.open(dd.streamelements_share_url, '_blank', 'noopener,noreferrer');
+                  else window.location.href = dd.setup_url;
+                };
+                acts.appendChild(dlBtn);
+              }
+              const s = document.createElement('a');
+              s.href = `/p/${slug}/setup/`;
+              s.className = 'btn btn-outline btn-sm';
+              s.textContent = 'Setup Hub';
+              acts.appendChild(s);
+              r.append(a, acts);
+              lBox.appendChild(r);
+            });
+          }
+        };
+        mkSec('Owned Products', u.owned_product_slugs || [], true);
+        mkSec('Wishlist', u.wishlist_slugs || [], false);
+
+        fetch('/api/billing/me').then(async (br) => {
+          if (!br.ok) return;
+          const bd = await br.json();
+          const portalBtn = document.getElementById('portal-btn');
+          portalBtn.hidden = !bd.can_open_portal;
+          portalBtn.onclick = async () => {
+            const pr = await fetch('/api/billing/portal', { method: 'POST' });
+            const pd = await pr.json();
+            if (pr.ok && pd.url) window.location.href = pd.url;
+            else showMsg(pd.error || 'Unable to open billing portal', true);
+          };
+
+          const subBox = document.getElementById('sub-box');
+          subBox.replaceChildren();
+          if (bd.subscription) {
+            subBox.hidden = false;
+            const left = document.createElement('div');
+            const st = document.createElement('strong');
+            st.textContent = bd.subscription.plan_name || 'Streamochi Club';
+            const meta = document.createElement('div');
+            meta.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+            meta.textContent = bd.subscription.current_period_end
+              ? `Next renewal / end: ${new Date(bd.subscription.current_period_end).toLocaleDateString()}`
+              : 'Membership status synced via Dodo Payments';
+            left.append(st, meta);
+            const chip = document.createElement('span');
+            chip.className = 'chip ' + (bd.subscription.is_active ? 'mint' : 'berry');
+            chip.textContent = bd.subscription.status;
+            subBox.append(left, chip);
+          } else {
+            subBox.hidden = true;
+          }
+
+          const oBox = document.getElementById('orders-list');
+          oBox.replaceChildren();
+          const ords = bd.orders || [];
+          if (!ords.length) {
+            const p = document.createElement('p');
+            p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+            p.textContent = 'No Dodo Payments orders yet.';
+            oBox.appendChild(p);
+          } else {
+            ords.forEach((o) => {
+              const row = document.createElement('div');
+              row.className = 'item-row';
+              const left = document.createElement('div');
+              const st = document.createElement('strong');
+              st.textContent = `${o.order_ref} · $${Number(o.total_usd || 0).toFixed(2)} ${o.currency || 'USD'}`;
+              const sub = document.createElement('div');
+              sub.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+              sub.textContent = `${(o.items || []).map((i) => i.name).join(', ')} · ${new Date(o.created_at).toLocaleDateString()}`;
+              left.append(st, sub);
+              const chip = document.createElement('span');
+              chip.className = 'chip ' + (o.status === 'paid' ? 'mint' : o.status === 'refunded' ? 'berry' : '');
+              chip.textContent = o.status;
+              row.append(left, chip);
+              oBox.appendChild(row);
+            });
+          }
+        }).catch(() => {});
+      }
+
+      async function load() {
+        const res = await fetch('/api/profile');
+        if (res.status === 401) {
+          location.replace('/login/');
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) return showMsg(data.error || 'Failed to load profile', true);
+        renderUser(data.user, data.sessions);
+      }
+
+      document.getElementById('profile-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            display_name: document.getElementById('inp-name').value.trim(),
+            username: document.getElementById('inp-username').value.trim(),
+            avatar_url: document.getElementById('inp-avatar').value.trim(),
+            preferred_currency: document.getElementById('inp-currency').value,
+            bio: document.getElementById('inp-bio').value.trim(),
+            creator_profile: {
+              platform: document.getElementById('inp-platform').value,
+              channel_url: document.getElementById('inp-channel').value.trim(),
+              streamelements_username: document.getElementById('inp-se').value.trim(),
+              timezone: document.getElementById('inp-tz').value.trim(),
+            },
+            notifications: {
+              email_updates: document.getElementById('chk-updates').checked,
+              new_drops: document.getElementById('chk-drops').checked,
+              security_alerts: document.getElementById('chk-sec').checked,
+            },
+          }),
+        });
+        const data = await res.json();
+        showMsg(data.error || 'Profile saved!', !res.ok);
+        if (res.ok) load();
+      };
+
+      document.getElementById('pwd-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/auth/password/change', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            current_password: document.getElementById('pwd-cur').value,
+            new_password: document.getElementById('pwd-new').value,
+          }),
+        });
+        const data = await res.json();
+        showMsg(data.error || 'Password updated and other sessions revoked.', !res.ok);
+        if (res.ok) e.target.reset();
+      };
+
+      document.getElementById('logout-btn').onclick = async () => {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        location.href = '/';
+      };
+      document.getElementById('logout-all-btn').onclick = async () => {
+        await fetch('/api/auth/logout-all', { method: 'POST' });
+        location.href = '/login/';
+      };
+
+      load();
+    })();
+  </script>
+</body>
+</html>

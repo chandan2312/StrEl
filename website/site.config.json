@@ -1,0 +1,98 @@
+{
+  "brand_name": "Streamochi",
+  "domain": "https://streamochi.com",
+  "tagline": "Interactive StreamElements pets, stream villages, avatar armies, chat widgets, and cozy overlays — live previews in your browser, zero coding or external hosting.",
+  "default_currency": "USD",
+  "support_email": "hello@streamochi.com",
+  "checkout": {
+    "provider": "dodo",
+    "global_provider_note": "Dodo Payments (Visa, Mastercard, India UPI, global VAT handled)",
+    "india_provider_note": "India UPI via Dodo Payments (INR)"
+  },
+  "media": {
+    "provider": "local",
+    "r2_public_base_url": "",
+    "r2_prefix": "p"
+  },
+  "addons": {
+    "max_addons": 4,
+    "tiers": {
+      "1": 10,
+      "2": 15,
+      "3": 20
+    }
+  },
+  "social": {
+    "etsy_shop": "https://www.etsy.com/shop/Streamochi",
+    "pinterest": "https://www.pinterest.com/streamochi",
+    "dribbble": "https://dribbble.com/streamochi",
+    "gumroad": "https://streamochi.gumroad.com"
+  },
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio",
+    "Meld Studio"
+  ],
+  "categories": [
+    {
+      "id": "stream-pets",
+      "label": "Stream Pets",
+      "name": "Stream Pets & Avatars",
+      "seo_title": "Stream Pets & Interactive Avatars for Twitch, YouTube & Kick | Streamochi",
+      "seo_description": "Chat-reactive StreamElements stream pets and PNGTuber+ avatars with evolving rank outfits, dances, expressions, and visual gags for OBS, Streamlabs, TikTok LIVE, and Meld Studio.",
+      "hero_blurb": "Chat-reactive companions with 5 evolving outfits, cute dances, visual gags, and built-in PNGTuber+ Auto Voice Mode.",
+      "accent": "#74C496"
+    },
+    {
+      "id": "stream-villages",
+      "label": "Stream Villages",
+      "name": "Interactive Stream Villages",
+      "seo_title": "Interactive Stream Villages & Worlds for Twitch & StreamElements | Streamochi",
+      "seo_description": "Persistent cozy stream villages where chat builds, explores, fishes, and unlocks biomes together inside StreamElements with zero external hosting.",
+      "hero_blurb": "Living community worlds where every viewer spawns, gathers resources, and plays mini-games right on stream.",
+      "accent": "#6BBDF6"
+    },
+    {
+      "id": "avatars-army",
+      "label": "Avatars Army",
+      "name": "Chat Crowds & Avatars Armies",
+      "seo_title": "Chat Crowds & Stream Avatars Armies for Twitch, YouTube & Kick | Streamochi",
+      "seo_description": "Spawn every active chatter as an animated chibi avatar walking, jumping, dancing, and battling across the bottom of your OBS overlay.",
+      "hero_blurb": "Turn every active viewer into a bouncy on-screen character with raids, dances, emotes, and chat battles.",
+      "accent": "#9E8CFC"
+    },
+    {
+      "id": "chat-widgets",
+      "label": "Chat Widgets",
+      "name": "Chat Widgets, Alerts & Goal Bars",
+      "seo_title": "StreamElements Chat Widgets, Alerts & Goal Bars (OBS, Streamlabs) | Streamochi",
+      "seo_description": "Cozy, ultra-legible chat boxes, animated follow/sub/raid alerts, subathon timers, and goal bars hosted free on StreamElements.",
+      "hero_blurb": "Crisp chat bubbles, alert boxes, event feeds, and goal bars tuned for legibility across every stream layout.",
+      "accent": "#FF6E8E"
+    },
+    {
+      "id": "overlays",
+      "label": "Overlays",
+      "name": "Full Stream Overlays & Scenes",
+      "seo_title": "Cozy Full Stream Overlays, Starting Soon, BRB & Scene Packs | Streamochi",
+      "seo_description": "Complete animated Starting Soon, BRB, Just Chatting, and Ending scene packs paired with matching frames and alerts for OBS and Streamlabs.",
+      "hero_blurb": "Complete coordinated scenes — Starting Soon, BRB, Gameplay, Just Chatting, and Ending — ready in 1 click.",
+      "accent": "#F09B46"
+    },
+    {
+      "id": "bundles",
+      "label": "Bundles",
+      "name": "Creator Bundles",
+      "seo_title": "Streamochi Creator Bundles — Save on Complete Stream Kits | Streamochi",
+      "seo_description": "All-in-one creator bundles combining Streamochi pets, overlays, chat widgets, alerts, and village kits in one coordinated aesthetic.",
+      "hero_blurb": "Complete matching stream kits pairing pets, widgets, and full scenes for instant channel branding.",
+      "accent": "#E66FA5"
+    }
+  ],
+  "tracked_utms": ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
+}

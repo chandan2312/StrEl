@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign In or Create Account | Streamochi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .auth-wrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:34px 16px}
+    .auth-card{width:min(100%,460px);background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:16px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:var(--radius-pill);background:var(--cream);border:1px solid var(--line)}
+    .auth-tab{padding:9px 14px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--ink-soft);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+    .auth-tab[aria-selected="true"]{background:var(--ink);color:#FFFFFF}
+    .field{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+    .field input{width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+    .oauth-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    @media(max-width:460px){.oauth-grid{grid-template-columns:1fr}.auth-card{padding:20px}}
+    .oauth-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;text-decoration:none}
+    .oauth-btn:hover:not([aria-disabled="true"]){background:var(--sky);border-color:var(--sky-strong)}
+    .oauth-btn[aria-disabled="true"]{opacity:.56;cursor:not-allowed}
+    .divider{display:flex;align-items:center;gap:10px;font-size:.76rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+    .alert{padding:10px 13px;border-radius:12px;font-size:.85rem;font-weight:700;background:var(--mint);color:#1A5C3B}
+    .alert.err{background:var(--berry);color:#8B1D3B}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="34" height="34">
+        <span>Streamochi</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/p/clover/setup/" class="hide-xs">Setup Hub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="auth-card">
+      <div style="text-align:center">
+        <h1 style="font-size:1.85rem">Welcome back</h1>
+        <p style="margin:6px 0 0;color:var(--ink-soft);font-size:.9rem">Manage your creator profile, wishlist, login methods &amp; Streamochi downloads.</p>
+      </div>
+
+      <div id="auth-msg" class="alert" hidden></div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" role="tab" class="auth-tab" aria-selected="true" data-mode="login">Sign In</button>
+        <button type="button" role="tab" class="auth-tab" aria-selected="false" data-mode="register">Create Account</button>
+      </div>
+
+      <form id="login-form" style="display:flex;flex-direction:column;gap:12px">
+        <label class="field">Email
+          <input type="email" name="email" autocomplete="email" required placeholder="you@channel.com">
+        </label>
+        <label class="field">Password
+          <input type="password" name="password" autocomplete="current-password" required placeholder="At least 8 characters">
+        </label>
+        <button type="submit" class="btn btn-dark btn-lg" style="width:100%">Sign In</button>
+        <button type="button" class="link-btn" id="forgot-toggle" style="align-self:center;font-size:.82rem">Forgot password?</button>
+      </form>
+
+      <form id="register-form" hidden style="display:flex;flex-direction:column;gap:12px">
+        <label class="field">Display Name
+          <input type="text" name="display_name" required maxlength="60" placeholder="MochiStreamer">
+        </label>
+        <label class="field">Username (optional)
+          <input type="text" name="username" pattern="[a-z0-9][a-z0-9_.-]{2,31}" placeholder="mochistreamer">
+        </label>
+        <label class="field">Email
+          <input type="email" name="email" autocomplete="email" required placeholder="you@channel.com">
+        </label>
+        <label class="field">Password
+          <input type="password" name="password" autocomplete="new-password" minlength="8" required placeholder="Min 8 characters">
+        </label>
+        <button type="submit" class="btn btn-strawberry btn-lg" style="width:100%">Create Account</button>
+      </form>
+
+      <form id="forgot-form" hidden style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--cream);border:1px solid var(--line)">
+        <strong style="font-size:.88rem">Reset your password</strong>
+        <label class="field">Account Email
+          <input type="email" name="email" required placeholder="you@channel.com">
+        </label>
+        <button type="submit" class="btn btn-outline btn-sm">Generate Reset Token</button>
+        <div id="reset-confirm" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <label class="field">Reset Token
+            <input type="text" id="reset-token-inp" placeholder="Paste reset token">
+          </label>
+          <label class="field">New Password
+            <input type="password" id="reset-new-pwd" minlength="8" placeholder="Min 8 characters">
+          </label>
+          <button type="button" class="btn btn-dark btn-sm" id="reset-submit-btn">Save New Password</button>
+        </div>
+      </form>
+
+      <div class="divider">Or continue with</div>
+      <div class="oauth-grid" id="oauth-grid"></div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const msg = document.getElementById('auth-msg');
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const forgotForm = document.getElementById('forgot-form');
+      const oauthGrid = document.getElementById('oauth-grid');
+      const showMsg = (txt, err = false) => {
+        msg.textContent = txt;
+        msg.className = 'alert' + (err ? ' err' : '');
+        msg.hidden = false;
+      };
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('error')) showMsg(`Sign-in error: ${params.get('error').replace(/_/g, ' ')}`, true);
+
+      fetch('/api/auth/me').then((r) => r.json()).then((d) => {
+        if (d.authenticated && d.user) {
+          location.replace(d.user.roles.includes('admin') || d.user.roles.includes('superadmin') ? '/admin/' : '/profile/');
+        }
+      }).catch(() => {});
+
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        b.onclick = () => {
+          const isLogin = b.dataset.mode === 'login';
+          document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+          loginForm.hidden = !isLogin;
+          regForm.hidden = isLogin;
+          forgotForm.hidden = true;
+        };
+      });
+
+      document.getElementById('forgot-toggle').onclick = () => {
+        forgotForm.hidden = !forgotForm.hidden;
+      };
+
+      loginForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(loginForm);
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') }),
+        });
+        const data = await res.json();
+        if (!res.ok) return showMsg(data.error || 'Sign-in failed', true);
+        const isAdmin = data.user.roles.includes('admin') || data.user.roles.includes('superadmin');
+        location.href = isAdmin ? '/admin/' : '/profile/';
+      };
+
+      regForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(regForm);
+        const body = {
+          display_name: fd.get('display_name'),
+          email: fd.get('email'),
+          password: fd.get('password'),
+        };
+        if (fd.get('username')) body.username = fd.get('username');
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) return showMsg(data.error || 'Registration failed', true);
+        location.href = '/profile/';
+      };
+
+      forgotForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const email = new FormData(forgotForm).get('email');
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        showMsg(data.dev_reset_token ? `Dev reset token: ${data.dev_reset_token}` : data.message, !res.ok);
+        document.getElementById('reset-confirm').hidden = false;
+        if (data.dev_reset_token) document.getElementById('reset-token-inp').value = data.dev_reset_token;
+      };
+
+      document.getElementById('reset-submit-btn').onclick = async () => {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token: document.getElementById('reset-token-inp').value.trim(),
+            new_password: document.getElementById('reset-new-pwd').value,
+          }),
+        });
+        const data = await res.json();
+        showMsg(data.error || 'Password updated! Sign in with your new password.', !res.ok);
+        if (res.ok) forgotForm.hidden = true;
+      };
+
+      fetch('/api/auth/providers').then((r) => r.json()).then((d) => {
+        oauthGrid.replaceChildren();
+        (d.providers || []).filter((p) => p.type === 'oauth').forEach((p) => {
+          const active = p.configured && p.enabled;
+          const el = document.createElement(active ? 'a' : 'button');
+          el.className = 'oauth-btn';
+          el.textContent = active ? `Continue with ${p.label}` : `${p.label} (Setup Needed)`;
+          if (active) {
+            el.href = `/api/auth/oauth/${encodeURIComponent(p.id)}/start`;
+          } else {
+            el.type = 'button';
+            el.setAttribute('aria-disabled', 'true');
+            el.title = `Add ${p.id.toUpperCase()}_CLIENT_ID & SECRET in .env to enable`;
+          }
+          oauthGrid.appendChild(el);
+        });
+      }).catch(() => {});
+    })();
+  </script>
+</body>
+</html>

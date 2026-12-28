@@ -1,0 +1,157 @@
+{
+  "slug": "ultimate-mochi-starter-bundle",
+  "category": "bundles",
+  "name": "Ultimate Mochi Starter Bundle",
+  "subtitle": "Pet + Full Overlays + Chat & Goal Pack",
+  "price_usd": 34.99,
+  "price_inr": 1599,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-BUNDLE",
+  "gumroad_url": "https://streamochi.gumroad.com/l/ultimate-mochi-bundle",
+  "india_upi_url": "https://streamochi.gumroad.com/l/ultimate-mochi-bundle-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-BUNDLE",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-BUNDLE/view",
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio",
+    "Meld Studio"
+  ],
+  "theme": {
+    "accent": "#E66FA5",
+    "dark": "#261822",
+    "soft": "#FFF2F7"
+  },
+  "demo_available": true,
+  "seo": {
+    "title": "Ultimate Mochi Starter Bundle — Pet, Overlays & Chat Kit | Streamochi",
+    "meta_description": "Everything to brand a cozy channel in one bundle: Clover Stream Pet, Sky Mochi Full Overlay Pack, and Strawberry Chat, Alerts & Goal Pack.",
+    "tags": [
+      "stream bundle",
+      "twitch starter kit",
+      "cozy overlay bundle",
+      "streamelements bundle",
+      "pet and overlay pack"
+    ],
+    "highlights": [
+      {
+        "label": "Includes",
+        "value": "3 Full Packs"
+      },
+      {
+        "label": "Value",
+        "value": "Save 25%"
+      },
+      {
+        "label": "Scenes",
+        "value": "5 Live Screens"
+      },
+      {
+        "label": "Pet",
+        "value": "Clover (5 Outfits)"
+      },
+      {
+        "label": "Widgets",
+        "value": "Chat, Alerts & Goal"
+      },
+      {
+        "label": "Updates",
+        "value": "Free Lifetime"
+      }
+    ],
+    "summary_bullets": [
+      "Clover Cozy Knit Stream Pet with 5 evolving outfits & PNGTuber+ Auto Voice Mode",
+      "Sky Mochi Full Overlay Pack (Starting Soon, BRB, Just Chatting, Gaming, Ending)",
+      "Strawberry Bubble Chat, Alert Box, Event Feed, and Liquid Goal Bar",
+      "Single unified setup guide & free future updates across all 3 packs"
+    ],
+    "description_markdown": "## Complete Cozy Stream Setup in One Click\n\nSkip matching mismatched assets from five different shops. The **Ultimate Mochi Starter Bundle** combines three flagship Streamochi kits tuned to the exact same Sky Mochi & Strawberry palette.\n\n- **Clover** Interactive Stream Pet ($14.99 value)\n- **Sky Mochi** Full Overlay Pack ($19.99 value)\n- **Strawberry** Chat, Alerts & Goal Pack ($11.99 value)"
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "ultimate-mochi-starter-bundle-pet-overlays-chat-hero.jpg",
+      "pin_title": "Ultimate Mochi Starter Bundle — 3 Full Packs in 1",
+      "alt_text": "Ultimate Mochi Starter Bundle hero cover combining Clover pet, overlays, and chat widgets"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "ultimate-mochi-bundle-clover-stream-pet-included.jpg",
+      "pin_title": "Includes Clover Stream Pet (5 Outfits + Voice Mode)",
+      "alt_text": "Clover cozy knit stream pet included in the Ultimate Mochi Bundle"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "ultimate-mochi-bundle-5-animated-scenes.jpg",
+      "pin_title": "Includes 5 Full Sky Mochi Scenes",
+      "alt_text": "Starting Soon, BRB, Just Chatting, Gaming, and Ending scenes included"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "ultimate-mochi-bundle-chat-alerts-goal-bars.jpg",
+      "pin_title": "Includes Strawberry Chat, Alerts & Goal Bars",
+      "alt_text": "Matching bubble chat, alerts, event ticker, and goal bar widgets"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "ultimate-mochi-bundle-matching-color-palette.jpg",
+      "pin_title": "Unified Sky Mochi & Strawberry Palette",
+      "alt_text": "Coordinated color system across every asset in the bundle"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "ultimate-mochi-bundle-12-channel-panels.jpg",
+      "pin_title": "Bonus: 12 Matching Channel Panels",
+      "alt_text": "Twelve bonus profile panels included in the starter bundle"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "ultimate-mochi-bundle-save-25-percent-comparison.jpg",
+      "pin_title": "3 Complete Kits — Save 25% vs Individual",
+      "alt_text": "Bundle value breakdown comparing individual packs to bundle price"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "ultimate-mochi-bundle-no-code-streamelements.jpg",
+      "pin_title": "100% Hosted Free on StreamElements",
+      "alt_text": "No-code StreamElements setup with cloud XP and alerts"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "ultimate-mochi-bundle-obs-streamlabs-tiktok-meld.jpg",
+      "pin_title": "Works on Every Major Streaming App",
+      "alt_text": "Compatible across Twitch, YouTube Live, Kick, OBS, Streamlabs, TikTok LIVE, and Meld"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "ultimate-mochi-bundle-whats-included-download.jpg",
+      "pin_title": "Instant Download & 1-Click Setup Hub",
+      "alt_text": "Complete contents and setup portal for Ultimate Mochi Starter Bundle"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "sky-mochi",
+      "strawberry"
+    ],
+    "sub_tags": [
+      "bundle",
+      "just-chatting",
+      "soft-blue",
+      "soft-green",
+      "scenes"
+    ],
+    "hidden_tags": [
+      "exclude-for:clover",
+      "exclude-for:sky-mochi-overlay-pack",
+      "exclude-for:strawberry-chat-goal-pack",
+      "starter-core"
+    ]
+  }
+}

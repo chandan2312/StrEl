@@ -1,0 +1,155 @@
+{
+  "slug": "sky-mochi-overlay-pack",
+  "category": "overlays",
+  "name": "Sky Mochi Overlay Pack",
+  "subtitle": "Complete Cozy Scene & Screen Suite",
+  "price_usd": 19.99,
+  "price_inr": 899,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-SKY-OVERLAY",
+  "gumroad_url": "https://streamochi.gumroad.com/l/sky-mochi-overlay-pack",
+  "india_upi_url": "https://streamochi.gumroad.com/l/sky-mochi-overlay-pack-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-SKYOVERLAY",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-SKYOVERLAY/view",
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "Meld Studio"
+  ],
+  "theme": {
+    "accent": "#5CAEE8",
+    "dark": "#182436",
+    "soft": "#EBF6FF"
+  },
+  "demo_available": true,
+  "seo": {
+    "title": "Sky Mochi Overlay Pack — Cozy Full Stream Scenes & Frames | Streamochi",
+    "meta_description": "Full cozy Sky Mochi stream overlay pack featuring animated Starting Soon, BRB, Just Chatting, Gaming, and Ending scenes with matching webcam frames and panels.",
+    "tags": [
+      "cozy stream overlay",
+      "starting soon screen",
+      "brb overlay pack",
+      "pastel twitch scenes",
+      "full obs overlay"
+    ],
+    "highlights": [
+      {
+        "label": "Scenes",
+        "value": "5 Animated"
+      },
+      {
+        "label": "Frames",
+        "value": "16:9 & 4:3 Cam"
+      },
+      {
+        "label": "Panels",
+        "value": "12 Twitch Panels"
+      },
+      {
+        "label": "Resolution",
+        "value": "1080p Full HD"
+      },
+      {
+        "label": "Timers",
+        "value": "Live Countdown"
+      },
+      {
+        "label": "Setup",
+        "value": "1-Click SE Scene"
+      }
+    ],
+    "summary_bullets": [
+      "5 coordinated live scenes: Starting Soon, Just Chatting, Gameplay, BRB, and Ending",
+      "Dynamic countdown clock and recent supporter badges built straight in",
+      "Matching 16:9 and 4:3 webcam frames plus 12 downloadable channel panels",
+      "Ultra-clean pastel sky-blue and strawberry cream aesthetic"
+    ],
+    "description_markdown": "## One Cohesive Brand From Intro to Credits\n\nLaunch with a calm, polished look across every scene switch. **Sky Mochi Overlay Pack** pairs smooth 1080p web scenes with matching webcam borders and Twitch/YouTube profile panels.\n\n- Edit titles, schedules, and socials directly inside StreamElements\n- Zero video re-rendering required whenever your schedule changes"
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "sky-mochi-overlay-pack-full-stream-scenes-hero.jpg",
+      "pin_title": "Sky Mochi Full Cozy Stream Overlay Pack",
+      "alt_text": "Sky Mochi complete stream overlay pack hero cover with coordinated scenes"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "sky-mochi-starting-soon-animated-scene.jpg",
+      "pin_title": "Animated Starting Soon Scene with Countdown",
+      "alt_text": "Starting Soon screen with live countdown timer in Sky Mochi pack"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "sky-mochi-brb-be-right-back-scene.jpg",
+      "pin_title": "Calm Be Right Back (BRB) Break Screen",
+      "alt_text": "Be Right Back break screen included in Sky Mochi overlay pack"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "sky-mochi-just-chatting-scene-layout.jpg",
+      "pin_title": "Just Chatting Dual-Frame Layout",
+      "alt_text": "Just Chatting cozy scene layout with chat and camera border"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "sky-mochi-gaming-hud-webcam-frame.jpg",
+      "pin_title": "Clean Gaming Frame (16:9 & 4:3)",
+      "alt_text": "Gameplay overlay borders and webcam frames in 16:9 and 4:3"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "sky-mochi-stream-ending-credits-screen.jpg",
+      "pin_title": "Stream Ending Thank-You Credits Screen",
+      "alt_text": "Ending scene celebrating recent supporters in Sky Mochi pack"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "sky-mochi-12-channel-profile-panels.jpg",
+      "pin_title": "12 Matching Channel Profile Panels",
+      "alt_text": "About, Schedule, Rules, Donate, and Social panels in Sky Mochi style"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "sky-mochi-streamelements-editable-text.jpg",
+      "pin_title": "Editable Schedules & Socials in Seconds",
+      "alt_text": "No-code editing of overlay headlines and social links in StreamElements"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "sky-mochi-obs-streamlabs-meld-compatibility.jpg",
+      "pin_title": "1080p Full HD for OBS, Streamlabs & Meld",
+      "alt_text": "Overlay pack compatibility across OBS Studio, Streamlabs, and Meld"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "sky-mochi-overlay-pack-whats-included.jpg",
+      "pin_title": "Full Pack Contents & 1-Click Install",
+      "alt_text": "Complete list of files included in Sky Mochi Overlay Pack"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "sky-mochi",
+      "strawberry",
+      "celestial"
+    ],
+    "sub_tags": [
+      "scenes",
+      "soft-blue",
+      "just-chatting",
+      "lofi",
+      "warm"
+    ],
+    "hidden_tags": [
+      "starter-core",
+      "low-cpu"
+    ]
+  }
+}

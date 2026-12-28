@@ -1,0 +1,155 @@
+{
+  "slug": "strawberry-chat-goal-pack",
+  "category": "chat-widgets",
+  "name": "Strawberry Chat & Goal Pack",
+  "subtitle": "Cozy Bubble Chat, Alerts & Goal Bars",
+  "price_usd": 11.99,
+  "price_inr": 499,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-CHAT-PACK",
+  "gumroad_url": "https://streamochi.gumroad.com/l/strawberry-chat-goal-pack",
+  "india_upi_url": "https://streamochi.gumroad.com/l/strawberry-chat-goal-pack-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-CHATPACK",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-CHATPACK/view",
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio"
+  ],
+  "theme": {
+    "accent": "#FF6E8E",
+    "dark": "#2D1922",
+    "soft": "#FFF0F4"
+  },
+  "demo_available": true,
+  "seo": {
+    "title": "Strawberry Chat & Goal Pack — StreamElements Chat, Alerts & Goals | Streamochi",
+    "meta_description": "Cozy strawberry bubble chat box, animated alert box, event ticker, and liquid goal bar kit designed for high readability on Twitch, YouTube Live, and Kick.",
+    "tags": [
+      "twitch chat widget",
+      "goal bar obs",
+      "streamelements alerts",
+      "kawaii chat box",
+      "cozy goal tracker"
+    ],
+    "highlights": [
+      {
+        "label": "Widgets",
+        "value": "Chat + Alerts + Goal"
+      },
+      {
+        "label": "Themes",
+        "value": "Light, Dark, Berry"
+      },
+      {
+        "label": "Audio",
+        "value": "Custom Chime Slots"
+      },
+      {
+        "label": "Readability",
+        "value": "High-Contrast Type"
+      },
+      {
+        "label": "Setup",
+        "value": "1-Click Install"
+      },
+      {
+        "label": "Sizes",
+        "value": "16:9 & Vertical"
+      }
+    ],
+    "summary_bullets": [
+      "Squishy rounded bubble chat box with VIP/Mod/Sub role pills & auto-fade timer",
+      "Matching Follow, Sub, Raid, Cheer, and Tip alert box with sparkle bursts",
+      "Animated follower/sub goal bar plus compact recent events ticker",
+      "3 built-in color themes (Cream, Midnight Plum, Strawberry Milk)"
+    ],
+    "description_markdown": "## Crisp, Legible Chat & Goals That Fit Any Cozy Layout\n\nEverything you need to give your channel clean community widgets in one matching aesthetic.\n\n- Zero CSS editing required — change fonts, colors, fade timers, and badges from dropdowns\n- Works cleanly inside **OBS Studio, Streamlabs Desktop, TikTok LIVE Studio, and Meld Studio**"
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "strawberry-chat-goal-pack-streamelements-widgets-hero.jpg",
+      "pin_title": "Strawberry Chat, Alerts & Goal Bar Pack",
+      "alt_text": "Strawberry bubble chat, alert box, and goal bar pack hero cover for StreamElements"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "strawberry-chat-box-light-dark-berry-themes.jpg",
+      "pin_title": "3 Color Themes: Cream, Midnight & Berry",
+      "alt_text": "Three switchable color themes for Strawberry chat box widget"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "strawberry-alert-box-follow-sub-raid-tips.jpg",
+      "pin_title": "Matching Follow, Sub, Raid & Tip Alerts",
+      "alt_text": "Coordinated alert box cards for follows, subs, raids, and tips"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "strawberry-liquid-goal-bar-tracker-obs.jpg",
+      "pin_title": "Animated Liquid Follower & Sub Goal Bar",
+      "alt_text": "Animated shimmering goal bar widget for OBS and StreamElements"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "strawberry-recent-events-ticker-strip.jpg",
+      "pin_title": "Compact Recent Events Feed Strip",
+      "alt_text": "Recent supporter event ticker strip included in the pack"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "strawberry-chat-badges-and-emote-scaling.jpg",
+      "pin_title": "Role Badges & Clean Emote Scaling",
+      "alt_text": "Readable chat typography with role pills and emote scaling"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "strawberry-widgets-no-code-fields-editor.jpg",
+      "pin_title": "No-Code StreamElements Fields Editor",
+      "alt_text": "Custom fields panel for editing colors, fonts, and alert durations"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "strawberry-widgets-vertical-tiktok-shorts.jpg",
+      "pin_title": "Clean Vertical 9:16 TikTok LIVE Fit",
+      "alt_text": "Vertical stream layout preview with Strawberry chat and goal bar"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "strawberry-widgets-twitch-youtube-kick-ready.jpg",
+      "pin_title": "Twitch, YouTube Live & Kick Compatible",
+      "alt_text": "Multi-platform support for Strawberry Chat and Goal Pack"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "strawberry-chat-goal-pack-whats-included.jpg",
+      "pin_title": "What's Included & 1-Click Setup",
+      "alt_text": "Complete contents of the Strawberry Chat and Goal Pack"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "strawberry",
+      "dark"
+    ],
+    "sub_tags": [
+      "chat-box",
+      "alerts",
+      "goal-bar",
+      "just-chatting",
+      "crimson"
+    ],
+    "hidden_tags": [
+      "starter-core",
+      "low-cpu",
+      "vertical-ready"
+    ]
+  }
+}

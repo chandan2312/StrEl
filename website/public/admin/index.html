@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Control Center | Streamochi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .adm-shell{max-width:1160px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:18px}
+    .adm-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+    @media(max-width:900px){.adm-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:520px){.adm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .stat-card{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:2px}
+    .stat-card span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--ink-soft)}
+    .stat-card strong{font-family:var(--font-display);font-size:1.5rem;color:var(--ink)}
+    .adm-card{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:14px}
+    .adm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    @media(max-width:720px){.adm-grid{grid-template-columns:1fr}.adm-card{padding:16px}}
+    .field{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+    .field input,.field select{width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+    .row-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-size:.86rem}
+    .alert{padding:10px 14px;border-radius:12px;font-size:.86rem;font-weight:700;background:var(--mint);color:#1A5C3B}
+    .alert.err{background:var(--berry);color:#8B1D3B}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="34" height="34">
+        <span>Streamochi Admin</span>
+      </a>
+      <nav class="header-nav" aria-label="Admin navigation">
+        <a href="/admin/addons.html">Add-ons</a>
+        <a href="/profile/" class="hide-xs">Profile</a>
+        <a href="/" class="btn btn-dark btn-sm">Storefront</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="adm-shell">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <h1 style="font-size:1.9rem">Admin Control Center</h1>
+        <p style="margin:4px 0 0;color:var(--ink-soft);font-size:.9rem">Users, RBAC roles, site settings, catalog relations, and security audit logs.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline btn-sm" id="rebuild-rel-btn">Rebuild Relation Graph</button>
+        <a class="btn btn-strawberry btn-sm" href="/admin/addons.html">Manage Add-ons &amp; Tags</a>
+      </div>
+    </div>
+
+    <div id="adm-msg" class="alert" hidden></div>
+    <div id="adm-auth-gate" class="adm-card" hidden>
+      <h2 style="font-size:1.25rem">Admin Sign-In Required</h2>
+      <p style="margin:0;color:var(--ink-soft)">Sign in with an Admin or Superadmin account (or use Bearer token on API routes).</p>
+      <a class="btn btn-dark" style="align-self:flex-start" href="/login/">Go to Sign In</a>
+    </div>
+
+    <div id="adm-app" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="adm-stats" id="adm-stats"></div>
+
+      <div class="tabs-bar" role="tablist" aria-label="Admin sections" id="adm-tabs">
+        <button type="button" role="tab" class="tab-btn" aria-selected="true" data-tab="panel-users">Users &amp; Roles</button>
+        <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="panel-settings">Admin Settings</button>
+        <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="panel-products">Catalog Products</button>
+        <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="panel-billing">Billing &amp; Dodo</button>
+        <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="panel-audit">Audit Logs</button>
+      </div>
+
+      <section class="adm-card" id="panel-users">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+          <label class="field" style="flex:1;min-width:200px">Search Users <input type="text" id="usr-search" placeholder="Email, name, or username"></label>
+          <label class="field">Role Filter
+            <select id="usr-role">
+              <option value="">All Roles</option>
+              <option value="user">user</option>
+              <option value="creator">creator</option>
+              <option value="moderator">moderator</option>
+              <option value="admin">admin</option>
+              <option value="superadmin">superadmin</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-dark btn-sm" id="usr-refresh">Search</button>
+        </div>
+        <div id="users-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
+      <section class="adm-card" id="panel-settings" hidden>
+        <h2 style="font-size:1.25rem">Persistent Site Admin Settings</h2>
+        <form id="settings-form" style="display:flex;flex-direction:column;gap:14px">
+          <div class="adm-grid">
+            <label class="field">Store Name <input type="text" id="set-name"></label>
+            <label class="field">Support Email <input type="email" id="set-email"></label>
+            <label class="field">Default Currency
+              <select id="set-curr"><option value="USD">USD</option><option value="INR">INR</option></select>
+            </label>
+            <label class="field">Media Provider
+              <select id="set-media"><option value="local">Local (/public)</option><option value="r2">Cloudflare R2</option></select>
+            </label>
+            <label class="field">R2 Public Base URL <input type="url" id="set-r2" placeholder="https://cdn.streamochi.com"></label>
+            <label class="field">Max Add-ons per Product <input type="number" id="set-max-addons" min="1" max="12"></label>
+            <label class="field">Tier 1 / 2 / 3 Discount %
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+                <input type="number" id="set-t1" min="0" max="70">
+                <input type="number" id="set-t2" min="0" max="70">
+                <input type="number" id="set-t3" min="0" max="70">
+              </div>
+            </label>
+            <label class="field">Announcement Banner Text <input type="text" id="set-ann-text" maxlength="200"></label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:.88rem;font-weight:700">
+            <label><input type="checkbox" id="set-reg"> Registrations Enabled</label>
+            <label><input type="checkbox" id="set-ann-on"> Show Announcement Banner</label>
+            <label><input type="checkbox" id="set-maint"> Maintenance Mode</label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;font-weight:600">
+            <span>Enabled OAuth Providers:</span>
+            <label><input type="checkbox" class="oauth-chk" value="google"> Google</label>
+            <label><input type="checkbox" class="oauth-chk" value="twitch"> Twitch</label>
+            <label><input type="checkbox" class="oauth-chk" value="discord"> Discord</label>
+            <label><input type="checkbox" class="oauth-chk" value="github"> GitHub</label>
+          </div>
+          <button type="submit" class="btn btn-strawberry" style="align-self:flex-start">Save Admin Settings</button>
+        </form>
+      </section>
+
+      <section class="adm-card" id="panel-products" hidden>
+        <h2 style="font-size:1.25rem">Live MongoDB Catalog</h2>
+        <div id="products-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+
+      <section class="adm-card" id="panel-billing" hidden>
+        <h2 style="font-size:1.25rem">Dodo Payments · Orders, Subscriptions &amp; Product IDs</h2>
+        <div id="billing-stats" class="adm-stats"></div>
+        <h3 style="font-size:1rem">Map Dodo Product IDs (<code>pdt_...</code>)</h3>
+        <div id="dodo-map-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <h3 style="font-size:1rem;margin-top:6px">Manual Grant / Revoke Product Access</h3>
+        <form id="grant-form" class="adm-grid" style="align-items:end">
+          <label class="field">Customer Email <input type="email" id="grant-email" placeholder="buyer@example.com" required></label>
+          <label class="field">Product Slug <input type="text" id="grant-slug" placeholder="clover" required></label>
+          <div style="display:flex;gap:8px">
+            <button type="submit" class="btn btn-dark btn-sm" data-grant-action="grant">Grant Access</button>
+            <button type="button" class="btn btn-soft btn-sm" id="revoke-btn">Revoke</button>
+          </div>
+        </form>
+        <h3 style="font-size:1rem;margin-top:6px">Recent Orders</h3>
+        <div id="orders-admin-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <h3 style="font-size:1rem;margin-top:6px">Subscriptions</h3>
+        <div id="subs-admin-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+
+      <section class="adm-card" id="panel-audit" hidden>
+        <h2 style="font-size:1.25rem">Recent Security &amp; Admin Audit Logs</h2>
+        <div id="audit-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const msg = document.getElementById('adm-msg');
+      const showMsg = (txt, err = false) => {
+        msg.textContent = txt;
+        msg.className = 'alert' + (err ? ' err' : '');
+        msg.hidden = false;
+      };
+
+      document.querySelectorAll('#adm-tabs [role="tab"]').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('#adm-tabs [role="tab"]').forEach((x) => x.setAttribute('aria-selected', x === btn ? 'true' : 'false'));
+          ['panel-users', 'panel-settings', 'panel-products', 'panel-billing', 'panel-audit'].forEach((id) => {
+            document.getElementById(id).hidden = id !== btn.dataset.tab;
+          });
+        };
+      });
+
+      async function loadOverview() {
+        const res = await fetch('/api/admin/overview');
+        if (res.status === 401 || res.status === 403) {
+          document.getElementById('adm-auth-gate').hidden = false;
+          return false;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg(data.error || 'Failed to load admin overview', true);
+          return false;
+        }
+        document.getElementById('adm-app').hidden = false;
+        const stats = document.getElementById('adm-stats');
+        stats.replaceChildren();
+        [
+          ['Users', data.counts.users],
+          ['Sessions', data.counts.active_sessions],
+          ['Products', data.counts.products],
+          ['Categories', data.counts.categories],
+          ['Tags', data.counts.tags],
+          ['Relations', data.counts.relations],
+        ].forEach(([lbl, val]) => {
+          const c = document.createElement('div');
+          c.className = 'stat-card';
+          const sp = document.createElement('span'); sp.textContent = lbl;
+          const st = document.createElement('strong'); st.textContent = String(val);
+          c.append(sp, st);
+          stats.appendChild(c);
+        });
+        return true;
+      }
+
+      async function loadUsers() {
+        const q = document.getElementById('usr-search').value.trim();
+        const role = document.getElementById('usr-role').value;
+        const qs = new URLSearchParams();
+        if (q) qs.set('q', q);
+        if (role) qs.set('role', role);
+        const res = await fetch(`/api/admin/users?${qs.toString()}`);
+        const data = await res.json();
+        const box = document.getElementById('users-list');
+        box.replaceChildren();
+        if (!res.ok) return;
+        (data.users || []).forEach((u) => {
+          const row = document.createElement('div');
+          row.className = 'row-card';
+          const left = document.createElement('div');
+          const name = document.createElement('strong');
+          name.textContent = `${u.display_name} (${u.email})`;
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font-size:.78rem;color:var(--ink-soft)';
+          meta.textContent = `Status: ${u.status} · Roles: ${(u.roles || []).join(', ')} · Logins: ${u.has_password ? 'password' : ''}${u.oauth_accounts?.length ? ' ' + u.oauth_accounts.map((a) => a.provider).join(', ') : ''}`;
+          left.append(name, meta);
+
+          const actions = document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+          const roleSel = document.createElement('select');
+          roleSel.style.cssText = 'width:auto;padding:5px 8px;font-size:.8rem';
+          ['user', 'creator', 'moderator', 'admin'].forEach((r) => {
+            const o = document.createElement('option');
+            o.value = r;
+            o.textContent = r;
+            if (u.roles.includes(r)) o.selected = true;
+            roleSel.appendChild(o);
+          });
+          const saveRole = document.createElement('button');
+          saveRole.type = 'button';
+          saveRole.className = 'btn btn-outline btn-sm';
+          saveRole.textContent = 'Set Role';
+          saveRole.onclick = async () => {
+            const nextRoles = u.roles.includes('superadmin') ? ['superadmin', roleSel.value] : [roleSel.value];
+            const r = await fetch(`/api/admin/users/${u.id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ roles: nextRoles }),
+            });
+            const d = await r.json();
+            showMsg(d.error || `Updated roles for ${u.email}`, !r.ok);
+            if (r.ok) loadUsers();
+          };
+          const toggleStatus = document.createElement('button');
+          toggleStatus.type = 'button';
+          toggleStatus.className = 'btn btn-soft btn-sm';
+          toggleStatus.textContent = u.status === 'suspended' ? 'Activate' : 'Suspend';
+          toggleStatus.onclick = async () => {
+            const r = await fetch(`/api/admin/users/${u.id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: u.status === 'suspended' ? 'active' : 'suspended' }),
+            });
+            const d = await r.json();
+            showMsg(d.error || `Status updated for ${u.email}`, !r.ok);
+            if (r.ok) loadUsers();
+          };
+          actions.append(roleSel, saveRole, toggleStatus);
+          row.append(left, actions);
+          box.appendChild(row);
+        });
+      }
+
+      async function loadSettings() {
+        const res = await fetch('/api/admin/settings');
+        const data = await res.json();
+        if (!res.ok) return;
+        const s = data.settings;
+        document.getElementById('set-name').value = s.store_name || '';
+        document.getElementById('set-email').value = s.support_email || '';
+        document.getElementById('set-curr').value = s.default_currency || 'USD';
+        document.getElementById('set-media').value = s.media_provider || 'local';
+        document.getElementById('set-r2').value = s.r2_public_base_url || '';
+        document.getElementById('set-max-addons').value = s.addons_max_count ?? 4;
+        document.getElementById('set-t1').value = s.addons_tiers?.tier1 ?? 10;
+        document.getElementById('set-t2').value = s.addons_tiers?.tier2 ?? 15;
+        document.getElementById('set-t3').value = s.addons_tiers?.tier3 ?? 20;
+        document.getElementById('set-ann-text').value = s.announcement_text || '';
+        document.getElementById('set-reg').checked = Boolean(s.registrations_enabled);
+        document.getElementById('set-ann-on').checked = Boolean(s.announcement_enabled);
+        document.getElementById('set-maint').checked = Boolean(s.maintenance_mode);
+        const en = new Set(s.enabled_oauth_providers || []);
+        document.querySelectorAll('.oauth-chk').forEach((chk) => { chk.checked = en.has(chk.value); });
+      }
+
+      async function loadProducts() {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        const box = document.getElementById('products-list');
+        box.replaceChildren();
+        const dodoBox = document.getElementById('dodo-map-list');
+        dodoBox.replaceChildren();
+        (data.products || []).forEach((p) => {
+          const mRow = document.createElement('div');
+          mRow.className = 'row-card';
+          const mLeft = document.createElement('div');
+          const mName = document.createElement('strong'); mName.textContent = `${p.name} (${p.slug})`;
+          const mPrice = document.createElement('div'); mPrice.style.cssText = 'font-size:.76rem;color:var(--ink-soft)'; mPrice.textContent = `$${Number(p.price_usd).toFixed(2)} USD`;
+          mLeft.append(mName, mPrice);
+          const mRight = document.createElement('div'); mRight.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+          const inpMain = document.createElement('input'); inpMain.type = 'text'; inpMain.placeholder = 'pdt_main...'; inpMain.value = p.dodo_product_id || ''; inpMain.style.cssText = 'width:155px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-strong)';
+          const inpAddon = document.createElement('input'); inpAddon.type = 'text'; inpAddon.placeholder = 'pdt_addon (opt)'; inpAddon.value = p.dodo_addon_product_id || ''; inpAddon.style.cssText = 'width:155px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-strong)';
+          const saveBtn = document.createElement('button'); saveBtn.type = 'button'; saveBtn.className = 'btn btn-outline btn-sm'; saveBtn.textContent = 'Save IDs';
+          saveBtn.onclick = async () => {
+            const mr = await fetch(`/api/admin/billing/products/${encodeURIComponent(p.slug)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ dodo_product_id: inpMain.value.trim(), dodo_addon_product_id: inpAddon.value.trim() }),
+            });
+            const md = await mr.json();
+            showMsg(md.error || `Saved Dodo IDs for ${p.slug}`, !mr.ok);
+          };
+          mRight.append(inpMain, inpAddon, saveBtn);
+          mRow.append(mLeft, mRight);
+          dodoBox.appendChild(mRow);
+          const row = document.createElement('div');
+          row.className = 'row-card';
+          const left = document.createElement('div');
+          const st = document.createElement('strong'); st.textContent = `${p.name} (${p.category})`;
+          const sub = document.createElement('div'); sub.style.cssText = 'font-size:.78rem;color:var(--ink-soft)'; sub.textContent = `$${Number(p.price_usd).toFixed(2)} USD · ${p.media_storage.toUpperCase()} · ${p.slug}`;
+          left.append(st, sub);
+          const right = document.createElement('div'); right.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+          const view = document.createElement('a'); view.className = 'btn btn-outline btn-sm'; view.href = `/p/${p.slug}/`; view.textContent = 'View';
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-soft btn-sm'; del.textContent = 'Delete';
+          del.onclick = async () => {
+            if (!confirm(`Delete ${p.name} from MongoDB?`)) return;
+            const r = await fetch(`/api/admin/products/${p.slug}`, { method: 'DELETE' });
+            const d = await r.json();
+            showMsg(d.error || `Deleted ${p.name}`, !r.ok);
+            if (r.ok) { loadOverview(); loadProducts(); }
+          };
+          right.append(view, del);
+          row.append(left, right);
+          box.appendChild(row);
+        });
+      }
+
+      async function loadAudit() {
+        const res = await fetch('/api/admin/audit-logs?limit=30');
+        const data = await res.json();
+        const box = document.getElementById('audit-list');
+        box.replaceChildren();
+        (data.logs || []).forEach((a) => {
+          const row = document.createElement('div');
+          row.className = 'row-card';
+          const left = document.createElement('div');
+          const st = document.createElement('strong'); st.textContent = `${a.action}`;
+          const sub = document.createElement('div'); sub.style.cssText = 'font-size:.76rem;color:var(--ink-soft)'; sub.textContent = `${a.actor_email} · ${a.target_type} ${a.target_id} · ${a.ip || 'local'}`;
+          left.append(st, sub);
+          const ts = document.createElement('span'); ts.style.cssText = 'font-size:.74rem;color:var(--ink-soft)'; ts.textContent = new Date(a.created_at).toLocaleString();
+          row.append(left, ts);
+          box.appendChild(row);
+        });
+      }
+
+      document.getElementById('usr-refresh').onclick = loadUsers;
+      document.getElementById('rebuild-rel-btn').onclick = async () => {
+        showMsg('Rebuilding two-sided relation graph...');
+        const r = await fetch('/api/admin/relations/rebuild', { method: 'POST' });
+        const d = await r.json();
+        showMsg(d.error || `Graph rebuilt: ${d.relations} edges across ${d.tags} tags!`, !r.ok);
+        if (r.ok) loadOverview();
+      };
+
+      document.getElementById('settings-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const providers = [...document.querySelectorAll('.oauth-chk:checked')].map((c) => c.value);
+        const r = await fetch('/api/admin/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            store_name: document.getElementById('set-name').value.trim(),
+            support_email: document.getElementById('set-email').value.trim(),
+            default_currency: document.getElementById('set-curr').value,
+            media_provider: document.getElementById('set-media').value,
+            r2_public_base_url: document.getElementById('set-r2').value.trim(),
+            addons_max_count: Number(document.getElementById('set-max-addons').value || 4),
+            addons_tiers: {
+              tier1: Number(document.getElementById('set-t1').value || 10),
+              tier2: Number(document.getElementById('set-t2').value || 15),
+              tier3: Number(document.getElementById('set-t3').value || 20),
+            },
+            announcement_text: document.getElementById('set-ann-text').value.trim(),
+            registrations_enabled: document.getElementById('set-reg').checked,
+            announcement_enabled: document.getElementById('set-ann-on').checked,
+            maintenance_mode: document.getElementById('set-maint').checked,
+            enabled_oauth_providers: providers,
+          }),
+        });
+        const d = await r.json();
+        showMsg(d.error || 'Admin settings saved to MongoDB!', !r.ok);
+      };
+
+      async function loadBilling() {
+        const res = await fetch('/api/admin/billing/orders');
+        const data = await res.json();
+        if (!res.ok) return;
+        const bs = document.getElementById('billing-stats');
+        bs.replaceChildren();
+        [
+          ['Orders', data.stats.total_orders],
+          ['Paid', data.stats.paid_orders],
+          ['Revenue', `$${Number(data.stats.paid_revenue_usd || 0).toFixed(2)}`],
+          ['Active Club', data.stats.active_subscriptions],
+        ].forEach(([lbl, val]) => {
+          const c = document.createElement('div'); c.className = 'stat-card';
+          const sp = document.createElement('span'); sp.textContent = lbl;
+          const st = document.createElement('strong'); st.textContent = String(val);
+          c.append(sp, st); bs.appendChild(c);
+        });
+        const oList = document.getElementById('orders-admin-list');
+        oList.replaceChildren();
+        (data.orders || []).forEach((o) => {
+          const row = document.createElement('div'); row.className = 'row-card';
+          const left = document.createElement('div');
+          const st = document.createElement('strong'); st.textContent = `${o.order_ref} · ${o.customer_email}`;
+          const sub = document.createElement('div'); sub.style.cssText = 'font-size:.76rem;color:var(--ink-soft)'; sub.textContent = `$${Number(o.total_usd).toFixed(2)} · ${(o.items || []).map((i) => i.slug).join(', ')}`;
+          left.append(st, sub);
+          const chip = document.createElement('span'); chip.className = 'chip ' + (o.status === 'paid' ? 'mint' : o.status === 'refunded' ? 'berry' : ''); chip.textContent = o.status;
+          row.append(left, chip); oList.appendChild(row);
+        });
+        const sList = document.getElementById('subs-admin-list');
+        sList.replaceChildren();
+        (data.subscriptions || []).forEach((s) => {
+          const row = document.createElement('div'); row.className = 'row-card';
+          const left = document.createElement('div');
+          const st = document.createElement('strong'); st.textContent = `${s.customer_email} · ${s.plan_name}`;
+          const sub = document.createElement('div'); sub.style.cssText = 'font-size:.76rem;color:var(--ink-soft)'; sub.textContent = s.provider_subscription_id;
+          left.append(st, sub);
+          const chip = document.createElement('span'); chip.className = 'chip ' + (s.status === 'active' ? 'mint' : ''); chip.textContent = s.status;
+          row.append(left, chip); sList.appendChild(row);
+        });
+      }
+
+      const sendGrant = async (action) => {
+        const email = document.getElementById('grant-email').value.trim();
+        const slug = document.getElementById('grant-slug').value.trim();
+        const r = await fetch('/api/admin/billing/grant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, slug, action }),
+        });
+        const d = await r.json();
+        showMsg(d.error || `${action === 'revoke' ? 'Revoked' : 'Granted'} ${slug} for ${email}`, !r.ok);
+      };
+      document.getElementById('grant-form').onsubmit = (e) => { e.preventDefault(); sendGrant('grant'); };
+      document.getElementById('revoke-btn').onclick = () => sendGrant('revoke');
+
+      loadOverview().then((ok) => {
+        if (ok) { loadUsers(); loadSettings(); loadProducts(); loadBilling(); loadAudit(); }
+      });
+    })();
+  </script>
+</body>
+</html>

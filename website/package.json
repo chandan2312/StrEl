@@ -1,0 +1,23 @@
+{
+  "name": "streammochi-site",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official StreamMochi generalized storefront, Google Images SEO hub, live demo portal, post-purchase setup hub, and 1-command Publishing API.",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "images:placeholders": "python scripts/make_placeholders.py",
+    "r2:sync": "node scripts/sync-r2.mjs",
+    "db:seed": "node scripts/seed-db.mjs",
+    "admin:create": "node scripts/create-admin.mjs"
+  },
+  "dependencies": {
+    "mongoose": "^9.13.6"
+  }
+}

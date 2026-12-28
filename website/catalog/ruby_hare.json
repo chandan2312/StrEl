@@ -1,0 +1,219 @@
+{
+  "slug": "ruby_hare",
+  "category": "stream-pets",
+  "name": "Ruby Hare",
+  "subtitle": "Gothic Bunny Stream Pet",
+  "price_usd": 14.99,
+  "price_inr": 699,
+  "theme": {
+    "primary": "#C93B62",
+    "soft": "#FCEEF2",
+    "accent": "#C93B62",
+    "dark": "#26161E",
+    "sky": "#ECEAF4",
+    "ink": "#26161E"
+  },
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop",
+    "TikTok LIVE Studio",
+    "Meld Studio"
+  ],
+  "demo_available": true,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-RUBYHARE",
+  "gumroad_url": "https://streamochi.gumroad.com/l/ruby-hare-stream-pet",
+  "india_upi_url": "https://streamochi.gumroad.com/l/ruby-hare-stream-pet-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-RUBYHARE",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-RUBYHARE/view",
+  "simulator_path": "simulator.html",
+  "seo": {
+    "title": "Ruby Hare — Gothic Bunny StreamElements Stream Pet Avatar | Streamochi",
+    "short_title": "Ruby Hare Gothic Bunny Pet",
+    "meta_description": "Adopt Ruby Hare, a charming gothic-lolita bunny StreamElements Stream Pet with 5 evolving velvet outfits, rose gags, cute dances, and PNGTuber+ Auto Voice Mode.",
+    "tags": [
+      "gothic bunny pet",
+      "kawaii goth overlay",
+      "streamelements pet",
+      "twitch bunny widget",
+      "ruby red avatar",
+      "pngtuber plus mode",
+      "obs gothic pet",
+      "youtube live pet",
+      "kick stream pet",
+      "lolita bunny cute",
+      "alt cozy streamer",
+      "tiktok live studio",
+      "streamochi ruby"
+    ],
+    "tags_13": [
+      "gothic bunny pet",
+      "kawaii goth overlay",
+      "streamelements pet",
+      "twitch bunny widget",
+      "ruby red avatar",
+      "pngtuber plus mode",
+      "obs gothic pet",
+      "youtube live pet",
+      "kick stream pet",
+      "lolita bunny cute",
+      "alt cozy streamer",
+      "tiktok live studio",
+      "streamochi ruby"
+    ],
+    "highlights": [
+      {
+        "label": "Outfits",
+        "value": "5 Evolving"
+      },
+      {
+        "label": "Animations",
+        "value": "6 Gothic Dances"
+      },
+      {
+        "label": "Expressions",
+        "value": "6 Mood States"
+      },
+      {
+        "label": "Visual Gags",
+        "value": "6 Rose & Berry FX"
+      },
+      {
+        "label": "Voice Mode",
+        "value": "PNGTuber+ Auto"
+      },
+      {
+        "label": "Controls",
+        "value": "109 SE Settings"
+      }
+    ],
+    "description_markdown": "## Dark-Cute Velvet Charm on Every Stream\n\n**Ruby Hare** pairs gothic-lolita velvet outfits with ruby heart showers, berry tea sips, and expressive animations — all customized without touching code.\n\n- **109-control StreamElements panel** with persistent cloud XP\n- Instant **1-click install** compatible with Twitch, YouTube Live, and Kick",
+    "summary_bullets": [
+      "5 evolving gothic velvet outfits from lace ribbon to crimson rose crown",
+      "Expressive dark-cute dances, poses, and rose-petal visual gags",
+      "Built-in PNGTuber+ Auto Voice Mode — reacts to your mic immediately",
+      "109-control StreamElements customization panel & cloud XP persistence",
+      "Compatible with OBS Studio, Streamlabs, TikTok LIVE Studio, and Meld Studio"
+    ]
+  },
+  "features": {
+    "outfits": [
+      "Lv.1 Lace Choker",
+      "Lv.2 Velvet Bow Cape",
+      "Lv.3 Ribbon Bonnet",
+      "Lv.4 Midnight Cloak",
+      "Lv.5 Crimson Rose Crown"
+    ],
+    "animations": [
+      "Poise Idle",
+      "Gothic Hop",
+      "Tea Waltz",
+      "Curtsey Wave",
+      "Bat Twirl",
+      "Velvet Nap"
+    ],
+    "expressions": [
+      "Cute Poise",
+      "Blink",
+      "Ruby Sparkle",
+      "Sleepy",
+      "Blush",
+      "Mischief Wink"
+    ],
+    "gags": [
+      "Ruby Hearts",
+      "Berry Tea",
+      "Petal Burst",
+      "Star Bonk",
+      "Velvet Sparkles",
+      "Crown Level-Up"
+    ]
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "ruby-hare-gothic-bunny-stream-pet-streamelements-avatar.jpg",
+      "pin_title": "Ruby Hare Gothic Bunny Stream Pet",
+      "alt_text": "Ruby Hare gothic bunny interactive StreamElements stream pet avatar hero cover"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "ruby-hare-5-evolving-gothic-velvet-outfits.jpg",
+      "pin_title": "Ruby Hare 5 Evolving Gothic Outfits",
+      "alt_text": "Five evolving gothic velvet outfits for Ruby Hare bunny stream pet"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "ruby-hare-stream-pet-cloud-xp-commands.jpg",
+      "pin_title": "Ruby Hare Cloud XP & Commands",
+      "alt_text": "Cloud XP progression and chat commands for Ruby Hare"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "ruby-hare-gothic-bunny-dances-animations.jpg",
+      "pin_title": "Ruby Hare Gothic Dances & Poses",
+      "alt_text": "Ruby Hare animations including tea waltz, curtsey wave, bat twirl, and velvet nap"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "ruby-hare-gothic-bunny-expressions-sheet.jpg",
+      "pin_title": "Ruby Hare Expressive Moods",
+      "alt_text": "Six cute gothic mood expressions for Ruby Hare stream pet"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "ruby-hare-visual-gags-rose-petals-hearts.jpg",
+      "pin_title": "Ruby Hare Rose & Heart Visual Gags",
+      "alt_text": "Ruby hearts, berry tea, petal burst, and velvet sparkle visual gags"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "ruby-hare-pngtuber-plus-auto-voice-mode.jpg",
+      "pin_title": "Ruby Hare PNGTuber+ Voice Mode",
+      "alt_text": "Built-in PNGTuber+ Auto Voice Mode for Ruby Hare"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "ruby-hare-streamelements-109-settings-panel.jpg",
+      "pin_title": "Ruby Hare 109-Control Settings Panel",
+      "alt_text": "StreamElements 109-control settings panel for Ruby Hare"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "ruby-hare-obs-streamlabs-tiktok-meld-compatibility.jpg",
+      "pin_title": "Ruby Hare Stream Compatibility",
+      "alt_text": "Ruby Hare compatibility across Twitch, YouTube Live, Kick, OBS, Streamlabs, TikTok LIVE, and Meld"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "ruby-hare-stream-pet-whats-included-setup.jpg",
+      "pin_title": "Ruby Hare Bundle & 1-Click Setup",
+      "alt_text": "Included files and 1-click StreamElements install for Ruby Hare"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "gothic-cute",
+      "kawaii",
+      "strawberry",
+      "dark",
+      "anime"
+    ],
+    "sub_tags": [
+      "bunny",
+      "crimson",
+      "velvet",
+      "alt-cozy",
+      "night-stream"
+    ],
+    "hidden_tags": [
+      "starter-core",
+      "low-cpu",
+      "pngtuber",
+      "vertical-ready"
+    ]
+  }
+}

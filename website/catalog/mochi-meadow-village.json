@@ -1,0 +1,155 @@
+{
+  "slug": "mochi-meadow-village",
+  "category": "stream-villages",
+  "name": "Mochi Meadow Village",
+  "subtitle": "Interactive Cozy Stream Village for Chat",
+  "price_usd": 24.99,
+  "price_inr": 1199,
+  "etsy_url": "https://www.etsy.com/listing/PLACEHOLDER-MEADOW-VILLAGE",
+  "gumroad_url": "https://streamochi.gumroad.com/l/mochi-meadow-village",
+  "india_upi_url": "https://streamochi.gumroad.com/l/mochi-meadow-village-upi",
+  "streamelements_share_url": "https://streamelements.com/dashboard/overlays/share/PLACEHOLDER-MEADOW",
+  "drive_zip_url": "https://drive.google.com/file/d/PLACEHOLDER-MEADOW/view",
+  "compatibility": [
+    "Twitch",
+    "YouTube Live",
+    "Kick",
+    "StreamElements",
+    "OBS Studio",
+    "Streamlabs Desktop"
+  ],
+  "theme": {
+    "accent": "#6BBDF6",
+    "dark": "#1B2836",
+    "soft": "#ECF7FF"
+  },
+  "demo_available": true,
+  "seo": {
+    "title": "Mochi Meadow Village — Interactive StreamElements Stream Village | Streamochi",
+    "meta_description": "Turn chat into a living village! Viewers spawn cottages, fish by the pond, unlock seasonal biomes, and trigger community festivals directly inside StreamElements.",
+    "tags": [
+      "stream village",
+      "interactive world",
+      "streamelements village",
+      "twitch minigame",
+      "cozy obs overlay"
+    ],
+    "highlights": [
+      {
+        "label": "Biomes",
+        "value": "4 Seasonal"
+      },
+      {
+        "label": "Mini-Games",
+        "value": "Fishing & Farming"
+      },
+      {
+        "label": "Persistence",
+        "value": "Cloud Saved"
+      },
+      {
+        "label": "Capacity",
+        "value": "60+ Viewers"
+      },
+      {
+        "label": "Commands",
+        "value": "!join !fish !build"
+      },
+      {
+        "label": "Hosting",
+        "value": "Free on StreamElements"
+      }
+    ],
+    "summary_bullets": [
+      "Viewers type !join to move into a persistent cozy meadow right on screen",
+      "4 switchable seasonal biomes: Spring Blossom, Summer Breeze, Autumn Maple, Winter Snow",
+      "Built-in fishing, crop planting, campfire hangouts, and raid festival fireworks",
+      "Cloud-saved village XP & buildings hosted free on StreamElements"
+    ],
+    "description_markdown": "## A Living World Built by Your Community\n\n**Mochi Meadow Village** transforms passive chatters into cozy village residents. Viewers earn coins from chatting, subs, and raids to upgrade houses, fish the meadow pond, and trigger festival nights.\n\n- Zero desktop software or external server required\n- Works across **Twitch, YouTube Live, and Kick** via StreamElements\n- Includes 1-click install link, backup ZIP, and quick setup guide"
+  },
+  "slides": [
+    {
+      "rank": 1,
+      "seo_filename": "mochi-meadow-village-interactive-stream-village-hero.jpg",
+      "pin_title": "Mochi Meadow — Interactive Stream Village for Twitch & OBS",
+      "alt_text": "Mochi Meadow interactive cozy stream village overlay hero cover for StreamElements"
+    },
+    {
+      "rank": 2,
+      "seo_filename": "mochi-meadow-village-4-seasonal-biomes.jpg",
+      "pin_title": "4 Seasonal Biomes — Spring, Summer, Autumn & Winter",
+      "alt_text": "Four switchable seasonal biomes inside Mochi Meadow Stream Village"
+    },
+    {
+      "rank": 3,
+      "seo_filename": "mochi-meadow-village-fishing-farming-minigames.jpg",
+      "pin_title": "Chat Mini-Games: Fishing, Farming & Campfires",
+      "alt_text": "Interactive viewer mini-games inside Mochi Meadow Stream Village"
+    },
+    {
+      "rank": 4,
+      "seo_filename": "mochi-meadow-village-cloud-saved-town-progress.jpg",
+      "pin_title": "Cloud-Saved Town Upgrades & Leaderboards",
+      "alt_text": "Persistent village upgrades and viewer town leaderboard in StreamElements"
+    },
+    {
+      "rank": 5,
+      "seo_filename": "mochi-meadow-village-raid-festival-fireworks.jpg",
+      "pin_title": "Raid Festival Fireworks & Sub Celebrations",
+      "alt_text": "Automatic raid fireworks and sub festival celebrations in Mochi Meadow Village"
+    },
+    {
+      "rank": 6,
+      "seo_filename": "mochi-meadow-village-chat-commands-guide.jpg",
+      "pin_title": "Easy Chat Commands: !join, !fish, !build",
+      "alt_text": "Command overview card for Mochi Meadow interactive stream village"
+    },
+    {
+      "rank": 7,
+      "seo_filename": "mochi-meadow-village-streamelements-settings.jpg",
+      "pin_title": "No-Code StreamElements Customization Panel",
+      "alt_text": "StreamElements settings panel for Mochi Meadow Village"
+    },
+    {
+      "rank": 8,
+      "seo_filename": "mochi-meadow-village-obs-streamlabs-compatibility.jpg",
+      "pin_title": "OBS Studio, Streamlabs & TikTok LIVE Ready",
+      "alt_text": "Mochi Meadow Village compatibility across major streaming software"
+    },
+    {
+      "rank": 9,
+      "seo_filename": "mochi-meadow-village-viewer-cottages-showcase.jpg",
+      "pin_title": "Upgradeable Viewer Cottages & Decorations",
+      "alt_text": "Upgradeable cozy cottages and props inside Mochi Meadow Village"
+    },
+    {
+      "rank": 10,
+      "seo_filename": "mochi-meadow-village-whats-included-setup.jpg",
+      "pin_title": "What's Included & 1-Click Install Link",
+      "alt_text": "Bundle contents and setup link for Mochi Meadow Stream Village"
+    }
+  ],
+  "taxonomy": {
+    "themes": [
+      "cozy",
+      "pastel",
+      "kawaii",
+      "spring",
+      "nature",
+      "sky-mochi"
+    ],
+    "sub_tags": [
+      "cottagecore",
+      "village",
+      "farming",
+      "fishing",
+      "soft-green"
+    ],
+    "hidden_tags": [
+      "community-game",
+      "low-cpu",
+      "just-chatting"
+    ]
+  }
+}
