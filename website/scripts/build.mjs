@@ -245,9 +245,6 @@ function normalizeProduct(raw, site) {
     videos,
     theme: { primary, accent, soft, sky, dark, ink: dark },
     demo_available: raw.demo_available !== false,
-    has_se_widget: Boolean(raw.has_se_widget),
-    se_field_count: Number(raw.se_field_count || 0),
-    se_groups: Array.isArray(raw.se_groups) ? raw.se_groups.map(String) : [],
     seo: {
       title: String(seo.title || `${raw.name} — ${raw.subtitle || 'StreamMochi'} | ${site.brand_name}`),
       short_title: String(seo.short_title || raw.name),
