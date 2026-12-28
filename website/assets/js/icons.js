@@ -56,4 +56,33 @@
       });
     });
   }
+
+  // 3. Single Icons directory (/icons/browse/) category + search filtering
+  const singleCatBtns = document.querySelectorAll('[data-single-cat]');
+  const singleSearch = document.getElementById('single-icons-search');
+  const singleEmpty = document.getElementById('single-empty');
+  let activeCat = 'all';
+
+  const applySingleFilters = () => {
+    if (!wall || (!singleCatBtns.length && !singleSearch)) return;
+    const q = (singleSearch?.value || '').trim().toLowerCase();
+    let visible = 0;
+    wall.querySelectorAll('[data-single-tile]').forEach((tile) => {
+      const cat = tile.getAttribute('data-cat') || '';
+      const name = tile.getAttribute('data-icon-name') || '';
+      const ok = (activeCat === 'all' || cat === activeCat) && (!q || name.includes(q));
+      tile.hidden = !ok;
+      if (ok) visible += 1;
+    });
+    if (singleEmpty) singleEmpty.hidden = visible > 0;
+  };
+
+  singleCatBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.getAttribute('data-single-cat') || 'all';
+      singleCatBtns.forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      applySingleFilters();
+    });
+  });
+  if (singleSearch) singleSearch.addEventListener('input', applySingleFilters);
 })();

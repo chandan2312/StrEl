@@ -387,3 +387,109 @@ export function generateIconPublishKit(pack, site, domain) {
     },
   };
 }
+
+const SINGLE_ICON_CATEGORY_RULES = [
+  ['camera', ['camera', 'photo', 'gallery', 'lens', 'selfie', 'snap', 'pic', 'editor', 'lightroom', 'vsco', 'capcut']],
+  ['messaging', ['discord', 'whatsapp', 'telegram', 'signal', 'messenger', 'mail', 'gmail', 'outlook', 'sms', 'message', 'slack', 'teams', 'chat']],
+  ['social', ['instagram', 'tiktok', 'twitter', 'x', 'facebook', 'reddit', 'pinterest', 'threads', 'bluesky', 'snapchat', 'linkedin', 'tumblr']],
+  ['media', ['spotify', 'music', 'youtube', 'netflix', 'prime', 'disney', 'apple music', 'soundcloud', 'vlc', 'podcast', 'video', 'twitch']],
+  ['gaming', ['steam', 'game', 'xbox', 'playstation', 'roblox', 'minecraft', 'genshin', 'epic', 'nintendo', 'valorant', 'league']],
+  ['finance', ['bank', 'wallet', 'pay', 'paypal', 'upi', 'gpay', 'phonepe', 'stripe', 'venmo', 'cash', 'crypto', 'finance']],
+  ['shopping', ['amazon', 'etsy', 'shop', 'store', 'cart', 'bag', 'ebay', 'flipkart', 'myntra', 'target', 'walmart']],
+  ['travel', ['map', 'maps', 'uber', 'lyft', 'flight', 'airline', 'booking', 'airbnb', 'travel', 'compass', 'clock', 'weather']],
+  ['productivity', ['notion', 'calendar', 'notes', 'todo', 'task', 'docs', 'drive', 'sheets', 'keep', 'obsidian', 'figma', 'canva', 'browser', 'chrome', 'safari', 'firefox']],
+  ['system', ['settings', 'gear', 'phone', 'dialer', 'contacts', 'files', 'folder', 'calculator', 'alarm', 'battery', 'wifi', 'bluetooth', 'home']],
+  ['utility', ['vpn', 'search', 'translate', 'qr', 'scanner', 'compass', 'flashlight', 'health', 'fitness', 'sleep', 'timer']],
+];
+
+export function detectIconCategory(name = '') {
+  const hay = ` ${String(name || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ')} `;
+  for (const [catId, terms] of SINGLE_ICON_CATEGORY_RULES) {
+    if (terms.some((t) => hay.includes(` ${t} `) || hay.includes(t))) return catId;
+  }
+  return 'other';
+}
+
+/**
+ * Auto-enriches an individual Single Icon record (`/icons/icon/<slug>/`).
+ */
+export function autoEnrichSingleIcon(rawMeta, { site, parentPack = null, existing = null } = {}) {
+  const meta = { ...(rawMeta || {}) };
+  const name = String(meta.name || existing?.name || 'App Icon').trim();
+  const packSlug = String(meta.pack_slug || parentPack?.slug || existing?.pack_slug || '').trim();
+  const packName = String(meta.pack_name || parentPack?.name || existing?.pack_name || '').trim();
+  const styles = Array.isArray(meta.styles) && meta.styles.length > 0
+    ? uniqueStrings(meta.styles, 5)
+    : Array.isArray(parentPack?.styles) && parentPack.styles.length > 0
+      ? parentPack.styles
+      : detectIconStyles(`${name} ${meta.description || ''} ${packName}`);
+  const styleLabel = titleCase(styles[0] || 'kawaii');
+  const defaultSlug = packSlug ? `${normSlug(packSlug)}-${normSlug(name)}` : `${normSlug(name)}-${normSlug(styles[0] || 'icon')}`;
+  const slug = normSlug(meta.slug || existing?.slug || defaultSlug, 'single-icon');
+  const category = meta.category && String(meta.category).trim()
+    ? String(meta.category).trim().toLowerCase()
+    : (existing?.category || detectIconCategory(`${name} ${meta.app_name || ''}`));
+  const priceUsd = Number(meta.price_usd ?? parentPack?.price_usd ?? existing?.price_usd ?? 0);
+  const isFree = Boolean(meta.is_free ?? (priceUsd === 0));
+
+  const tags = uniqueStrings([
+    `${name} icon`,
+    `${styleLabel} ${name} icon`,
+    `${name} app icon`,
+    `${styleLabel} icon`,
+    `${category} app icon`,
+    'android icon',
+    'ios app icon',
+    'custom app icon',
+    'png app icon',
+    ...styles,
+    ...(Array.isArray(meta.tags) ? meta.tags : []),
+  ], 12);
+
+  const subtitle = String(meta.subtitle || existing?.subtitle || `${styleLabel} ${name} App Icon for Android & iOS`).trim();
+  const seo = {
+    title: String(meta.seo?.title || `${name} — ${styleLabel} App Icon | ${site?.brand_name || 'Streamochi'} Icons`).trim(),
+    short_title: name,
+    meta_description: String(
+      meta.seo?.meta_description ||
+      meta.description ||
+      `${name} ${styleLabel.toLowerCase()} app icon for Android launchers & iPhone iOS Shortcuts${packName ? ` — part of the ${packName} pack` : ''}.`
+    ).slice(0, 158),
+    tags,
+    highlights: [
+      { label: 'Category', value: titleCase(category) },
+      { label: 'Style', value: styleLabel },
+      { label: 'Resolution', value: meta.resolution || parentPack?.resolution || '512×512 PNG' },
+      { label: 'Collection', value: packName || 'Standalone' },
+    ],
+  };
+
+  return {
+    slug,
+    meta: {
+      ...meta,
+      branch: 'icons',
+      slug,
+      name,
+      app_name: String(meta.app_name || name).trim(),
+      subtitle,
+      category,
+      styles,
+      tags,
+      price_usd: Math.max(0, priceUsd),
+      is_free: isFree,
+      pack_slug: packSlug,
+      pack_name: packName,
+      play_store_url: meta.play_store_url || parentPack?.play_store_url || existing?.play_store_url || '',
+      etsy_url: meta.etsy_url || parentPack?.etsy_url || existing?.etsy_url || '',
+      gumroad_url: meta.gumroad_url || parentPack?.gumroad_url || existing?.gumroad_url || '',
+      resolution: meta.resolution || parentPack?.resolution || '512×512 PNG',
+      formats: Array.isArray(meta.formats) && meta.formats.length > 0 ? meta.formats : ['PNG', 'iOS Shortcuts'],
+      dominant_colors: Array.isArray(meta.dominant_colors) && meta.dominant_colors.length > 0
+        ? meta.dominant_colors
+        : [parentPack?.theme?.primary || '#FF6E8E', parentPack?.theme?.accent || '#6BBDF6'],
+      alt_text: String(meta.alt_text || `${name} ${styleLabel.toLowerCase()} app icon for Android and iPhone home screens`).trim(),
+      seo,
+    },
+  };
+}

@@ -7,6 +7,8 @@ import {
   Tag,
   Product,
   IconPack,
+  Icon,
+  ICON_CATEGORY_IDS,
   ProductRelation,
   User,
   Session,
@@ -27,6 +29,8 @@ export {
   Tag,
   Product,
   IconPack,
+  Icon,
+  ICON_CATEGORY_IDS,
   ProductRelation,
   User,
   Session,
@@ -173,6 +177,94 @@ export async function upsertIconPackInDb(record) {
 }
 
 export async function deleteIconPackFromDb(slug) {
-  const res = await IconPack.deleteOne({ slug: String(slug) });
-  return Boolean(res.deletedCount);
+  const existing = await IconPack.findOne({ slug: String(slug) }).lean();
+  if (!existing) return false;
+  await Promise.all([
+    Icon.deleteMany({ pack_id: existing._id }),
+    IconPack.updateMany({ related_pack_ids: existing._id }, { $pull: { related_pack_ids: existing._id } }),
+    IconPack.deleteOne({ _id: existing._id }),
+  ]);
+  return true;
+}
+
+/* ---------- Single Icons CRUD (`icons` collection, two-way linked to `icon_packs`) ---------- */
+
+export async function listIconsFromDb({ category, style, packSlug } = {}) {
+  const filter = { is_published: { $ne: false } };
+  if (category) filter.category = String(category).toLowerCase();
+  if (style) filter.styles = String(style).toLowerCase();
+  if (packSlug) filter.pack_slug = String(packSlug);
+  const rows = await Icon.find(filter).sort({ createdAt: -1 }).lean();
+  return rows.map(stripInternal);
+}
+
+export async function getIconFromDb(slug) {
+  const doc = await Icon.findOne({ slug: String(slug) }).lean();
+  return stripInternal(doc);
+}
+
+export async function upsertIconInDb(record) {
+  const clean = { ...record };
+  delete clean._id;
+  delete clean.__v;
+  if (clean.pack_slug && !clean.pack_id) {
+    const parent = await IconPack.findOne({ slug: String(clean.pack_slug) }).select('_id name').lean();
+    if (parent) {
+      clean.pack_id = parent._id;
+      clean.pack_name = clean.pack_name || parent.name;
+    }
+  }
+  const doc = await Icon.findOneAndUpdate(
+    { slug: String(clean.slug) },
+    { $set: clean },
+    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
+  ).lean();
+  if (doc.pack_id) {
+    await IconPack.updateOne({ _id: doc.pack_id }, { $addToSet: { icon_ids: doc._id } });
+  }
+  return stripInternal(doc);
+}
+
+export async function deleteIconFromDb(slug) {
+  const existing = await Icon.findOne({ slug: String(slug) }).lean();
+  if (!existing) return false;
+  await Promise.all([
+    existing.pack_id
+      ? IconPack.updateOne({ _id: existing.pack_id }, { $pull: { icon_ids: existing._id } })
+      : Promise.resolve(),
+    Icon.updateMany({ related_icon_ids: existing._id }, { $pull: { related_icon_ids: existing._id } }),
+    Icon.deleteOne({ _id: existing._id }),
+  ]);
+  return true;
+}
+
+/**
+ * Rebuilds two-way `related_pack_ids` & `related_icon_ids` inside the Icons sub-branch ONLY.
+ */
+export async function rebuildIconRelations() {
+  const packs = await IconPack.find({ is_published: { $ne: false } }).lean();
+  const icons = await Icon.find({ is_published: { $ne: false } }).lean();
+  for (const p of packs) {
+    const pStyles = new Set(p.styles || []);
+    const related = packs
+      .filter((o) => String(o._id) !== String(p._id))
+      .map((o) => ({ id: o._id, score: (o.styles || []).filter((s) => pStyles.has(s)).length }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map((x) => x.id);
+    const childIds = icons.filter((ic) => String(ic.pack_id) === String(p._id)).map((ic) => ic._id);
+    await IconPack.updateOne({ _id: p._id }, { $set: { related_pack_ids: related, icon_ids: childIds } });
+  }
+  for (const ic of icons) {
+    const related = icons
+      .filter((o) => String(o._id) !== String(ic._id))
+      .map((o) => ({
+        id: o._id,
+        score: (o.category === ic.category ? 5 : 0) + (o.pack_slug === ic.pack_slug ? 2 : 0) + (o.styles || []).filter((s) => (ic.styles || []).includes(s)).length,
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((x) => x.id);
+    await Icon.updateOne({ _id: ic._id }, { $set: { related_icon_ids: related } });
+  }
 }

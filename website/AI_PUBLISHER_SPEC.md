@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.7` (Added `streamochi.com/icons/` Sub-Branch & `POST /api/publish-icon-pack` for Android/iOS Icon Packs)
+> **Version:** `2.8` (Fully Isolated `streamochi.com/icons/` Sub-Branch: `IconPack` + Single `Icon` Collections, `/icons/browse/`, `/icons/icon/<slug>/`, Dedicated Icon Sitemaps)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -204,19 +204,19 @@ Every successful `POST /api/publish-product` response automatically includes (an
 
 ---
 
-## 9. Streamochi Icons Sub-Branch (`https://streamochi.com/icons/` — v2.7)
-Dedicated sub-branch for Android & iOS app icon packs (separate `icon_packs` MongoDB collection, zero mixing with StreamElements products).
+## 9. Streamochi Icons Sub-Branch (`https://streamochi.com/icons/` — Strictly Isolated v2.8)
+Dedicated, **strictly isolated** sub-branch for Android & iOS icon packs + individual single icons:
+- **Zero Cross-Contamination:** Uses separate MongoDB collections (`icon_packs` and `icons`, both tagged `branch: 'icons'`), separate navigation (`Icon Packs` · `Single Icons`), and separate sitemaps (`/icons/sitemap.xml`, `/icons/image-sitemap.xml`, `/icons/video-sitemap.xml`). Streamochi main pages (`/`, `/<category>/`, `/p/<slug>/`, `/sitemap.xml`) never include icons, and `/icons/*` pages never include streaming widgets or overlays.
+- **Two-Way Relational Links:** `IconPack.icon_ids` ↔ `Icon.pack_id`, plus `IconPack.related_pack_ids` and `Icon.related_icon_ids` (auto-rebuilt on every publish!).
 
-- **Hub Page:** `GET https://streamochi.com/icons/` (style filter pills, live search, lazy-on-hover slide preview, Play Store / Direct / Etsy badges)
-- **Icon Pack Page:** `GET https://streamochi.com/icons/<slug>/` (hero carousel + dual video slots, Play Store + Direct Checkout + Etsy buttons, interactive **Light / Dark / Pastel / Sunset wallpaper preview wall** for sample icons, Android/iOS/Stream Deck install tabs, gallery, FAQ, related icon packs, `Product` + `MobileApplication` + `ImageObject[]` + `VideoObject[]` + `FAQPage` JSON-LD)
-- **Setup Hub:** `GET https://streamochi.com/icons/<slug>/setup/` (strictly Etsy-policy-compliant Android launcher + iOS Shortcuts onboarding)
-- **Publish Endpoint:** `POST https://streamochi.com/api/publish-icon-pack` (same `Authorization: Bearer <STREAMMOCHI_PUBLISH_TOKEN>`, `multipart/form-data`, max `100 MB`)
-  - **Required inside `metadata`:** `{ "name": "Pastel Mochi Icons", "price_usd": 2.99 }` *(set `0` for free packs)*
-  - **Optional `metadata` fields:** `slug`, `subtitle`, `description`, `price_inr`, `play_store_url`, `play_store_package_id`, `etsy_url`, `gumroad_url`, `india_upi_url`, `drive_zip_url`, `dodo_product_id`, `icon_count`, `wallpapers_included`, `resolution`, `formats[]`, `launchers[]`, `styles[]`, `tags[]`, `theme`, `seo`, `slides[]`, `icon_previews[]`, `dynamic_calendar`, `app_version`, `promo_video_url`, `promo_video_poster`, `promo_video_duration_ms`, `is_published`.
-  - **Multipart file parts:** `slides[]` (max 10), `icon_previews[]` (max 24 low-res sample thumbnails for the interactive wallpaper wall), `promo_video` (pos 2), `promo_video_poster`, `promo_video_2` (pos 5), `promo_video_2_poster`, `buyer_zip` (**strictly private** in `R2_PRIVATE_BUCKET` or `/private_assets/icons/<slug>/bundle.zip`).
-  - **Auto-generated response:** `icons_url`, `setup_url`, `kit_url`, `image_urls`, `preview_urls`, `indexnow` ping, and **`publish_kit`** (`play_store_copy` with 30-char title / 80-char short desc, 13 Etsy tags `<=20` chars, 5 Pinterest `2:3` pin blueprints, social posts, Etsy-safe `buyer_pdf_card`, IPTC template).
-- **Companion Endpoints:** `GET /api/icons` (`?style=<id>`), `GET /api/icons/:slug`, `GET /api/icons/:slug/kit` (Bearer/Admin), `DELETE /api/admin/icons/:slug` (Bearer/Admin).
-- **Auto-Indexed:** `/icons/`, `/icons/<slug>/`, `/icons/<slug>/setup/`, icon slides, and icon videos automatically flow into `/sitemap.xml`, `/image-sitemap.xml`, and `/video-sitemap.xml`.
+- **Icon Packs Listing:** `GET https://streamochi.com/icons/`
+- **Single Icons Listing:** `GET https://streamochi.com/icons/browse/` (app category filters, search, live Light/Dark/Pastel/Sunset wallpaper backdrop switcher)
+- **Icon Pack Detail:** `GET https://streamochi.com/icons/<slug>/` (Play Store + Direct + Etsy + UPI CTAs, clickable wallpaper preview wall linking straight to each `/icons/icon/<slug>/` page, `MobileApplication` + `Product` + `ImageObject[]` + `VideoObject[]` JSON-LD)
+- **Single Icon Detail:** `GET https://streamochi.com/icons/icon/<slug>/` (4 live wallpaper previews, dominant color swatches, parent pack CTA, Play Store/Direct/Etsy buttons, related icons across packs, licensable `ImageObject` JSON-LD)
+- **Setup Hub:** `GET https://streamochi.com/icons/<slug>/setup/` (strictly Etsy-policy-compliant Android launcher + iOS Shortcuts guide)
+- **Pack Publish API:** `POST https://streamochi.com/api/publish-icon-pack` — every uploaded `icon_previews[]` thumbnail **auto-creates/updates a linked Single `Icon` page** and returns `single_icon_urls[]`!
+- **Standalone Single Icon API:** `POST https://streamochi.com/api/publish-icon` (`metadata` + optional `icon_image`, auto-detects app category & links to `pack_slug` when provided)
+- **Companion Endpoints:** `GET /api/icons`, `GET /api/icons/:slug`, `GET /api/icons/:slug/kit` (Bearer), `DELETE /api/admin/icons/:slug` (Bearer), `GET /api/icons/items` (`?category=&style=&pack=`), `GET /api/icons/items/:slug`, `DELETE /api/admin/icons/items/:slug` (Bearer).
 
 ```bash
 curl -X POST https://streamochi.com/api/publish-icon-pack \
@@ -232,6 +232,7 @@ curl -X POST https://streamochi.com/api/publish-icon-pack \
 ---
 
 ## 10. Changelog
+- **v2.8 (2026-12-28):** Added dedicated `Icon` MongoDB schema (`icons` collection, two-way `pack_id` ↔ `IconPack.icon_ids` + `related_pack_ids`/`related_icon_ids`, immutable `branch: 'icons'`), **Single Icons listing (`/icons/browse/`)**, **Single Icon detail page (`/icons/icon/<slug>/`)**, standalone `POST /api/publish-icon` + `/api/icons/items*` endpoints, auto-creation of linked single icon docs from `icon_previews[]`, dedicated `/icons/sitemap.xml` · `/icons/image-sitemap.xml` · `/icons/video-sitemap.xml`, and **strict cross-branch isolation** (zero icons in main pages/nav/sitemaps; zero widgets/overlays in `/icons/*` pages/nav/sitemaps).
 - **v2.7 (2026-12-28):** Added the dedicated **`streamochi.com/icons/`** sub-branch (`IconPack` model, `iconsAutoClassify.mjs`, `iconsRenderer.mjs`, `icons.css`, `icons.js`), `POST /api/publish-icon-pack`, `GET /api/icons`, `GET /api/icons/:slug`, `GET /api/icons/:slug/kit`, `DELETE /api/admin/icons/:slug`, dual Play Store + Direct + Etsy CTAs, interactive Light/Dark/Pastel/Sunset icon wallpaper preview wall, `MobileApplication` JSON-LD, and automatic merging into `/sitemap.xml`, `/image-sitemap.xml`, and `/video-sitemap.xml`.
 - **v2.6 (2026-12-28):** Removed the raw StreamElements widget runtime runner (`scripts/lib/seWidgetRuntime.mjs`, `/api/simulator/:slug/runtime`, `widget_html`/`widget_css`/`widget_js`/`widget_fields`/`widget_data` upload parts, and `has_se_widget`/`se_field_count`/`se_groups` schema fields) so real widget source code never leaves the server. Kept the safe, source-free mockup simulator (`simulator.mjs`) with **1-tap Fullscreen Mobile Split Mode** (`Compact` / `Full 16:9` + search filter + `overscroll-behavior: contain` modal scroll lock).
 - **v2.4 (2026-12-28):** Offloaded heavy media processing off the 2-core VPS: added Cloudflare Image Transformations edge `srcset` (`CF_IMAGE_TRANSFORMS=1`, `metadata=copyright,format=auto`), `VPS_MEDIA_PROCESSING=0` default in R2 mode, non-blocking `nice -n 19 ionice -c3` + `-threads 1` + serial queue fallback, pre-built `promo_video_poster` / `promo_video_2_poster` uploads + `promo_video_duration_ms`/`width`/`height` fields, and `media_processing` field in `/api/health` & publish responses.

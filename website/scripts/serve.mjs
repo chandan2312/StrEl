@@ -59,14 +59,20 @@ import {
 } from './lib/mediaSeo.mjs';
 import {
   autoEnrichIconPack,
+  autoEnrichSingleIcon,
   generateIconPublishKit,
 } from './lib/iconsAutoClassify.mjs';
 import {
   enrichIconPacks,
+  enrichSingleIcons,
   buildIconsHubPage,
   buildIconPackPage,
   buildIconSetupPage,
-  buildIconsVideoSitemapXmlBlocks,
+  buildSingleIconsListingPage,
+  buildSingleIconPage,
+  buildIconsSitemapXml,
+  buildIconsImageSitemapXml,
+  buildIconsVideoSitemapXml,
 } from './lib/iconsRenderer.mjs';
 import {
   connectDb,
@@ -79,6 +85,11 @@ import {
   getIconPackFromDb,
   upsertIconPackInDb,
   deleteIconPackFromDb,
+  listIconsFromDb,
+  getIconFromDb,
+  upsertIconInDb,
+  deleteIconFromDb,
+  rebuildIconRelations,
   Category,
   Tag,
   Product,
@@ -269,11 +280,13 @@ export function createStreamMochiServer({
   useDb = false,
   dataStore = null,
   iconDataStore = null,
+  singleIconDataStore = null,
   logger = console,
 } = {}) {
   const distDir = path.resolve(rootDir, 'dist');
   const catalogDir = path.resolve(rootDir, 'catalog');
   const iconCatalogDir = path.resolve(rootDir, 'icon_catalog');
+  const singleIconCatalogDir = path.resolve(rootDir, 'single_icons_catalog');
   const publicDir = path.resolve(rootDir, 'public');
   const assetsDir = path.resolve(rootDir, 'assets');
   const privateDir = path.resolve(rootDir, 'private_assets');
@@ -392,6 +405,55 @@ export function createStreamMochiServer({
     const rows = await iconStore.list({});
     cachedIcons = rows;
     iconsCacheExpiresAt = Date.now() + 30_000;
+    return rows;
+  };
+
+  // Dedicated Single Icons store (`icons` Mongo collection OR local `single_icons_catalog/*.json`)
+  const singleIconDbActive = () => Boolean(singleIconDataStore || (useDb && isDbConnected()));
+  const singleIconStore = singleIconDataStore || {
+    list: async (filter) =>
+      useDb && isDbConnected()
+        ? listIconsFromDb(filter)
+        : (fs.existsSync(singleIconCatalogDir)
+            ? fs.readdirSync(singleIconCatalogDir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(singleIconCatalogDir, f), 'utf8')))
+            : []
+          ).filter((ic) =>
+            (!filter?.category || ic.category === filter.category) &&
+            (!filter?.style || (ic.styles || []).includes(filter.style)) &&
+            (!filter?.packSlug || ic.pack_slug === filter.packSlug),
+          ),
+    get: async (slug) => {
+      if (useDb && isDbConnected()) return getIconFromDb(slug);
+      const p = path.join(singleIconCatalogDir, `${slug}.json`);
+      return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+    },
+    upsert: async (record) => {
+      if (useDb && isDbConnected()) return upsertIconInDb(record);
+      const p = assertInsideDir(singleIconCatalogDir, path.join(singleIconCatalogDir, `${record.slug}.json`));
+      fs.mkdirSync(singleIconCatalogDir, { recursive: true });
+      fs.writeFileSync(p, JSON.stringify(record, null, 2) + '\n', 'utf8');
+      return record;
+    },
+    remove: async (slug) => {
+      if (useDb && isDbConnected()) return deleteIconFromDb(slug);
+      const p = assertInsideDir(singleIconCatalogDir, path.join(singleIconCatalogDir, `${slug}.json`));
+      if (!fs.existsSync(p)) return false;
+      fs.unlinkSync(p);
+      return true;
+    },
+  };
+  let cachedSingleIcons = null;
+  let singleIconsCacheExpiresAt = 0;
+  const invalidateSingleIconsCache = () => {
+    cachedSingleIcons = null;
+    singleIconsCacheExpiresAt = 0;
+  };
+  const getAllSingleIconsRaw = async () => {
+    if (!singleIconDbActive()) return singleIconStore.list({});
+    if (cachedSingleIcons && Date.now() < singleIconsCacheExpiresAt) return cachedSingleIcons;
+    const rows = await singleIconStore.list({});
+    cachedSingleIcons = rows;
+    singleIconsCacheExpiresAt = Date.now() + 30_000;
     return rows;
   };
 
@@ -550,7 +612,137 @@ export function createStreamMochiServer({
               : 'none',
         product_count: count,
         icon_pack_count: iconCount,
+        single_icon_count: (await getAllSingleIconsRaw()).length,
       });
+      return;
+    }
+
+    // ---- Single Icons APIs (`GET /api/icons/items`, `GET /api/icons/items/:slug`, `POST /api/publish-icon`, `DELETE /api/admin/icons/items/:slug`) ----
+    if (pathname === '/api/icons/items' && req.method === 'GET') {
+      const site = getSite();
+      const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+      const catFilter = String(parsedUrl.searchParams.get('category') || '').trim().toLowerCase();
+      const styleFilter = String(parsedUrl.searchParams.get('style') || '').trim().toLowerCase();
+      const packFilter = String(parsedUrl.searchParams.get('pack') || '').trim();
+      const list = enrichSingleIcons(await getAllSingleIconsRaw(), site, {
+        domain,
+        mediaBaseUrl: getMediaBase(site),
+        r2Prefix: String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, ''),
+      }).filter((ic) =>
+        (!catFilter || ic.category === catFilter) &&
+        (!styleFilter || (ic.styles || []).includes(styleFilter)) &&
+        (!packFilter || ic.pack_slug === packFilter),
+      );
+      sendJson(res, 200, {
+        count: list.length,
+        icons: list.map((ic) => ({
+          slug: ic.slug,
+          name: ic.name,
+          category: ic.category,
+          styles: ic.styles,
+          pack_slug: ic.pack_slug || null,
+          preview_url: ic.absoluteUrl,
+          icon_url: `${domain}/icons/icon/${ic.slug}/`,
+          is_free: ic.is_free,
+        })),
+      });
+      return;
+    }
+
+    const singleIconGetMatch = pathname.match(/^\/api\/icons\/items\/([a-z0-9][a-z0-9_-]{0,80})$/);
+    if (singleIconGetMatch && req.method === 'GET') {
+      const raw = await singleIconStore.get(singleIconGetMatch[1]);
+      if (!raw) { sendJson(res, 404, { error: 'Icon not found' }); return; }
+      const site = getSite();
+      const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+      const [ic] = enrichSingleIcons([raw], site, { domain, mediaBaseUrl: getMediaBase(site), r2Prefix: String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, '') });
+      sendJson(res, 200, { ...ic, icon_url: `${domain}/icons/icon/${ic.slug}/` });
+      return;
+    }
+
+    const adminDelSingleIconMatch = pathname.match(/^\/api\/admin\/icons\/items\/([a-z0-9][a-z0-9_-]{0,80})$/);
+    if (adminDelSingleIconMatch) {
+      if (req.method !== 'DELETE') { res.setHeader('Allow', 'DELETE'); sendJson(res, 405, { error: 'Method Not Allowed' }); return; }
+      const auth = await authorizeAdminOrBearer(req, { publishToken, permission: 'catalog:write', dbReady: useDb && isDbConnected() });
+      if (!auth.ok) { sendJson(res, auth.status, { error: auth.error }); return; }
+      const del = await singleIconStore.remove(adminDelSingleIconMatch[1]);
+      if (!del) { sendJson(res, 404, { error: 'Icon not found' }); return; }
+      invalidateSingleIconsCache();
+      invalidateIconsCache();
+      if (!dbActive()) buildSite({ rootDir, domain: (siteBaseUrl || getSite().domain).replace(/\/$/, ''), logger });
+      sendJson(res, 200, { status: 'deleted', slug: adminDelSingleIconMatch[1] });
+      return;
+    }
+
+    if (pathname === '/api/publish-icon') {
+      if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); sendJson(res, 405, { error: 'Method Not Allowed' }); return; }
+      const auth = await authorizeAdminOrBearer(req, { publishToken, permission: 'catalog:write', dbReady: useDb && isDbConnected() });
+      if (!auth.ok) { sendJson(res, auth.status, { error: auth.error }); return; }
+      try {
+        const bodyBuf = await readRequestBuffer(req, MAX_UPLOAD_BYTES);
+        const { fields, files } = parseMultipart(bodyBuf, req.headers['content-type'] || '');
+        const rawMeta = fields.metadata?.[0];
+        if (!rawMeta) { sendJson(res, 400, { error: 'Missing required "metadata" JSON field' }); return; }
+        let meta;
+        try { meta = JSON.parse(rawMeta); } catch { sendJson(res, 400, { error: '"metadata" field is not valid JSON' }); return; }
+        if (!meta.name || typeof meta.name !== 'string') { sendJson(res, 400, { error: 'Missing required "name" string in metadata' }); return; }
+        const site = getSite();
+        const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
+        const r2Prefix = String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, '');
+        const parentPack = meta.pack_slug ? await iconStore.get(String(meta.pack_slug)) : null;
+        const existing = meta.slug ? await singleIconStore.get(String(meta.slug)) : null;
+        const enriched = autoEnrichSingleIcon(meta, { site, parentPack, existing });
+        const iSlug = enriched.slug;
+        meta = enriched.meta;
+
+        const imgUpload = files.find((f) => f.fieldName === 'icon_image' || f.fieldName === 'image');
+        let previewUrl = meta.preview_url || existing?.preview_url || '';
+        let seoFilename = meta.seo_filename || existing?.seo_filename || `${iSlug}.png`;
+        let width = Number(meta.width || existing?.width || 256);
+        let height = Number(meta.height || existing?.height || 256);
+        let xmpEmbedded = Boolean(existing?.xmp_embedded);
+        if (imgUpload) {
+          const ext = path.extname(sanitizeFilename(imgUpload.filename, IMAGE_EXTS, 'icon_image')).toLowerCase();
+          seoFilename = `${iSlug}${ext}`;
+          const dims = readImageDimensions(imgUpload.data) || { width: 256, height: 256 };
+          width = dims.width; height = dims.height;
+          const xmp = embedJpegXmp(imgUpload.data, { title: meta.seo?.title || meta.name, description: meta.alt_text, creator: site.brand_name || 'Streamochi', licenseUrl: `${domain}/license/`, keywords: meta.tags || [] });
+          xmpEmbedded = xmp.embedded;
+          if (useR2Public) {
+            const k = `${r2Prefix}/icons/single/${iSlug}/${seoFilename}`;
+            await uploadObjectToR2(r2Config, { bucket: r2Config.bucket, key: k, body: xmp.buffer, contentType: MIME[ext] || 'image/png', cacheControl: 'public, max-age=31536000, immutable' });
+            previewUrl = `${r2Config.publicBaseUrl}/${k}`;
+          } else {
+            const dir = assertInsideDir(path.join(publicDir, 'icons', 'single'), path.join(publicDir, 'icons', 'single', iSlug));
+            fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(assertInsideDir(dir, path.join(dir, seoFilename)), xmp.buffer);
+            previewUrl = `/icons/single/${iSlug}/${seoFilename}`;
+          }
+        }
+        const saved = await singleIconStore.upsert({
+          ...(existing || {}),
+          ...meta,
+          seo_filename: seoFilename,
+          preview_url: previewUrl,
+          width,
+          height,
+          xmp_embedded: xmpEmbedded,
+        });
+        if (useDb && isDbConnected()) await rebuildIconRelations();
+        invalidateSingleIconsCache();
+        invalidateIconsCache();
+        if (!dbActive()) buildSite({ rootDir, domain, logger });
+        sendJson(res, 200, {
+          status: 'published',
+          slug: iSlug,
+          category: saved.category,
+          icon_url: `${domain}/icons/icon/${iSlug}/`,
+          browse_url: `${domain}/icons/browse/`,
+          preview_url: previewUrl ? (/^https?:/i.test(previewUrl) ? previewUrl : `${domain}${previewUrl}`) : null,
+        });
+      } catch (err) {
+        sendJson(res, err.statusCode || 400, { error: err.message || 'Single icon publish failed' });
+      }
       return;
     }
 
@@ -731,11 +923,18 @@ export function createStreamMochiServer({
           if (useR2Public) {
             const pKey = `${r2Prefix}/icons/${slug}/previews/${cleanName}`;
             await uploadObjectToR2(r2Config, { bucket: r2Config.bucket, key: pKey, body: xmp.buffer, contentType: MIME[ext] || 'image/png', cacheControl: 'public, max-age=31536000, immutable' });
-            finalPreviews[i] = { name: finalPreviews[i]?.name || baseLabel, filename: cleanName, url: `${r2Config.publicBaseUrl}/${pKey}`, width: dims.width, height: dims.height };
+            finalPreviews[i] = { name: finalPreviews[i]?.name || baseLabel, filename: cleanName, url: `${r2Config.publicBaseUrl}/${pKey}`, width: dims.width, height: dims.height, xmp_embedded: xmp.embedded };
           } else {
             fs.writeFileSync(assertInsideDir(prevDir, path.join(prevDir, cleanName)), xmp.buffer);
-            finalPreviews[i] = { name: finalPreviews[i]?.name || baseLabel, filename: cleanName, width: dims.width, height: dims.height };
+            finalPreviews[i] = { name: finalPreviews[i]?.name || baseLabel, filename: cleanName, width: dims.width, height: dims.height, xmp_embedded: xmp.embedded };
           }
+          // Pre-compute deterministic slug so every preview tile links cleanly to /icons/icon/<slug>/
+          const singleEnriched = autoEnrichSingleIcon(
+            { name: finalPreviews[i].name, pack_slug: slug, pack_name: meta.name, styles: meta.styles },
+            { site, parentPack: meta },
+          );
+          finalPreviews[i].slug = singleEnriched.slug;
+          finalPreviews[i].category = singleEnriched.meta.category;
         }
 
         // Save optional videos & pre-built posters (pos 2 & pos 5)
@@ -826,12 +1025,37 @@ export function createStreamMochiServer({
           icon_previews: finalPreviews,
         };
         const saved = await iconStore.upsert(iconRecord);
+        // Auto-upsert each preview thumbnail into the `icons` collection (two-way link: pack_id <-> icon_ids!)
+        const publishedIconUrls = [];
+        for (const pv of finalPreviews) {
+          if (!pv?.slug) continue;
+          const pvUrl = pv.url || `/icons/${slug}/previews/${pv.filename}`;
+          const singleEnr = autoEnrichSingleIcon(
+            {
+              slug: pv.slug,
+              name: pv.name,
+              category: pv.category,
+              pack_slug: slug,
+              pack_name: saved.name,
+              seo_filename: pv.filename,
+              preview_url: pvUrl,
+              width: pv.width,
+              height: pv.height,
+              xmp_embedded: Boolean(pv.xmp_embedded),
+            },
+            { site, parentPack: saved },
+          );
+          await singleIconStore.upsert(singleEnr.meta);
+          publishedIconUrls.push(`${domain}/icons/icon/${singleEnr.slug}/`);
+        }
+        if (useDb && isDbConnected()) await rebuildIconRelations();
         invalidateIconsCache();
+        invalidateSingleIconsCache();
         if (!dbActive()) buildSite({ rootDir, domain, mediaBaseUrl: useR2Public ? r2Config.publicBaseUrl : undefined, logger });
         const [enrichedView] = enrichIconPacks([saved], site, { domain, mediaBaseUrl: getMediaBase(site), r2Prefix });
         const publishKit = generateIconPublishKit(saved, site, domain);
         const indexNowResult = await notifyIndexNow({
-          urls: [`${domain}/icons/${slug}/`, `${domain}/icons/`],
+          urls: [`${domain}/icons/${slug}/`, `${domain}/icons/`, `${domain}/icons/browse/`, ...publishedIconUrls.slice(0, 10)],
           domain,
           key: indexNowKey,
           fetchImpl,
@@ -847,6 +1071,7 @@ export function createStreamMochiServer({
           kit_url: `${domain}/api/icons/${slug}/kit`,
           image_urls: enrichedView.slides.map((s) => s.absoluteUrl),
           preview_urls: enrichedView.icon_previews.map((p) => p.absoluteUrl),
+          single_icon_urls: publishedIconUrls,
           ...(enrichedView.videoUrl ? { video_url: enrichedView.videoUrl } : {}),
           ...(dodoId ? { dodo_product_id: dodoId } : {}),
           indexnow: indexNowResult,
@@ -2014,22 +2239,38 @@ export function createStreamMochiServer({
         !pathname.startsWith('/profile') &&
         !pathname.match(/\.(css|js|svg|jpg|jpeg|png|webp|mp4|webm|ico)$/)
       ) {
+        // Main Streamochi sitemaps (strictly streaming products ONLY — zero icon interference!)
         if (pathname === '/sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
-          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
-          sendText(res, 200, buildSitemapXml(site, domain, catalog, undefined, icons), 'application/xml; charset=utf-8');
+          sendText(res, 200, buildSitemapXml(site, domain, catalog), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/image-sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
-          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
-          sendText(res, 200, buildImageSitemapXml(domain, catalog, icons), 'application/xml; charset=utf-8');
+          sendText(res, 200, buildImageSitemapXml(domain, catalog), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/video-sitemap.xml') {
           const catalog = enrichCatalog(await getAllRaw(), site, { publicDir, domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildVideoSitemapXml(site, domain, catalog), 'application/xml; charset=utf-8');
+          return;
+        }
+        // Isolated Icons sub-branch sitemaps (zero widget/overlay interference!)
+        if (pathname === '/icons/sitemap.xml') {
           const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
-          sendText(res, 200, buildVideoSitemapXml(site, domain, catalog, undefined, buildIconsVideoSitemapXmlBlocks(site, domain, icons)), 'application/xml; charset=utf-8');
+          const singles = enrichSingleIcons(await getAllSingleIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildIconsSitemapXml(domain, icons, singles), 'application/xml; charset=utf-8');
+          return;
+        }
+        if (pathname === '/icons/image-sitemap.xml') {
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          const singles = enrichSingleIcons(await getAllSingleIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildIconsImageSitemapXml(domain, icons, singles), 'application/xml; charset=utf-8');
+          return;
+        }
+        if (pathname === '/icons/video-sitemap.xml') {
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendText(res, 200, buildIconsVideoSitemapXml(site, domain, icons), 'application/xml; charset=utf-8');
           return;
         }
         if (pathname === '/robots.txt') {
@@ -2074,6 +2315,22 @@ export function createStreamMochiServer({
         if (pathname === '/icons' || pathname === '/icons/' || pathname === '/icons/index.html') {
           const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
           sendHtml(res, 200, buildIconsHubPage(site, domain, icons));
+          return;
+        }
+        if (pathname === '/icons/browse' || pathname === '/icons/browse/' || pathname === '/icons/browse/index.html') {
+          const singles = enrichSingleIcons(await getAllSingleIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          sendHtml(res, 200, buildSingleIconsListingPage(site, domain, singles));
+          return;
+        }
+        const singleIconPageMatch = pathname.match(/^\/icons\/icon\/([a-z0-9][a-z0-9_-]{0,80})\/?$/);
+        if (singleIconPageMatch) {
+          const sSlug = singleIconPageMatch[1];
+          const singles = enrichSingleIcons(await getAllSingleIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          const icon = singles.find((x) => x.slug === sSlug);
+          if (!icon) { sendHtml(res, 404, build404(site, domain)); return; }
+          const icons = enrichIconPacks(await getAllIconsRaw(), site, { domain, mediaBaseUrl, r2Prefix });
+          const parentPack = icons.find((p) => p.slug === icon.pack_slug) || null;
+          sendHtml(res, 200, buildSingleIconPage(site, domain, icon, parentPack, singles));
           return;
         }
         const iconMatch = pathname.match(/^\/icons\/([a-z0-9][a-z0-9_-]{0,63})(?:\/(setup))?\/?$/);

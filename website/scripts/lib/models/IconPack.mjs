@@ -8,7 +8,9 @@ import { SlideSchema, VideoSchema, SeoSchema, ThemeSchema } from './specs.mjs';
 
 const IconPreviewSchema = new mongoose.Schema(
   {
+    slug: { type: String, default: '', trim: true },
     name: { type: String, required: true, trim: true },
+    category: { type: String, default: 'other', trim: true },
     filename: { type: String, required: true, trim: true },
     url: { type: String, default: '', trim: true },
     width: { type: Number, default: 256 },
@@ -19,6 +21,7 @@ const IconPreviewSchema = new mongoose.Schema(
 
 const IconPackSchema = new mongoose.Schema(
   {
+    branch: { type: String, default: 'icons', immutable: true, index: true },
     slug: {
       type: String,
       required: true,
@@ -57,8 +60,13 @@ const IconPackSchema = new mongoose.Schema(
     dynamic_calendar: { type: Boolean, default: false },
     app_version: { type: String, default: '1.0', trim: true },
     styles: { type: [String], default: ['kawaii'], index: true },
+    style_tags: { type: [String], default: [], index: true },
     tags: { type: [String], default: [], index: true },
     theme: { type: ThemeSchema, default: () => ({}) },
+
+    // Two-way relational references within the Icons sub-branch ONLY
+    icon_ids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Icon' }],
+    related_pack_ids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'IconPack' }],
 
     // Media (zero-VPS-CPU R2 + Cloudflare Image Transformations compatible)
     media_base_url: { type: String, default: '', trim: true },

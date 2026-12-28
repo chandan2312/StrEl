@@ -190,7 +190,9 @@ export function enrichIconPacks(
           safeHref(p.url, '') ||
           (itemBase ? `${itemBase}/${cleanPrefix}/icons/${slug}/previews/${fname}` : `/icons/${slug}/previews/${fname}`);
         return {
+          slug: String(p.slug || '').trim(),
           name: String(p.name || `Icon ${idx + 1}`),
+          category: String(p.category || 'other'),
           filename: fname,
           resolvedUrl,
           absoluteUrl: toAbs(resolvedUrl),
@@ -329,19 +331,19 @@ function renderIconHead({
 }
 
 function renderIconHeader(site, currentPath = '/icons/') {
+  const onBrowse = currentPath.startsWith('/icons/browse') || currentPath.startsWith('/icons/icon/');
+  const onPacks = !onBrowse;
   return `
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/" data-track-utm="true">
+      <a class="brand" href="/icons/" data-track-utm="true">
         <img class="brand-mark" src="/favicon.svg" alt="" width="34" height="34">
-        <span>${esc(site.brand_name)}</span>
+        <span>${esc(site.brand_name)} Icons</span>
       </a>
-      <nav class="header-nav" aria-label="Primary">
-        <a href="/" data-track-utm="true">Stream Packs</a>
-        <a href="/icons/" ${currentPath.startsWith('/icons') ? 'aria-current="page"' : ''} data-track-utm="true">Icons</a>
-        <a href="/stream-pets/" class="hide-xs" data-track-utm="true">Pets</a>
-        <a href="/overlays/" class="hide-xs" data-track-utm="true">Overlays</a>
+      <nav class="header-nav" aria-label="Icons Navigation">
+        <a href="/icons/" ${onPacks ? 'aria-current="page"' : ''} data-track-utm="true">Icon Packs</a>
+        <a href="/icons/browse/" ${onBrowse ? 'aria-current="page"' : ''} data-track-utm="true">Single Icons</a>
         <a href="/login/" id="nav-account-link">Sign In</a>
         ${site.social?.etsy_shop ? `<a class="btn btn-dark btn-sm" href="${esc(safeHref(site.social.etsy_shop))}" target="_blank" rel="noopener noreferrer">Etsy Shop</a>` : ''}
       </nav>
@@ -354,15 +356,15 @@ function renderIconFooter(site, { includeCheckout = false } = {}) {
   <footer class="site-footer">
     <div class="container footer-inner">
       <div><strong>${esc(site.brand_name)} Icons</strong> · Aesthetic Android &amp; iOS app icon packs</div>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="/icons/" data-track-utm="true">All Icon Packs</a>
-        <a href="/" data-track-utm="true">Stream Store</a>
+      <nav class="footer-links" aria-label="Icons Footer">
+        <a href="/icons/" data-track-utm="true">Icon Packs</a>
+        <a href="/icons/browse/" data-track-utm="true">Single Icons</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
         <a href="/refunds/">Refunds</a>
         <a href="/license/">License</a>
         <a href="/contact/">Contact</a>
-        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/icons/sitemap.xml">Icons Sitemap</a>
       </nav>
     </div>
   </footer>
@@ -502,11 +504,11 @@ export function buildIconsHubPage(site, domain, packs) {
         <div class="product-grid" id="icons-grid">
           ${packs.map((p, idx) => renderIconPackCard(p, idx)).join('\n')}
         </div>
-        <p id="icons-empty-filter" class="icons-empty" hidden>No icon packs match that filter yet — try another style.</p>` : `
+        <p class="icons-empty" hidden id="icons-empty-filter">No icon packs match that filter yet — try another style.</p>` : `
         <div class="icons-empty-card">
           <h2>New Icon Pack Drops Coming Soon</h2>
-          <p>Our handcrafted Android &amp; iOS icon packs are being prepared for launch. Check back shortly or explore our interactive streaming assets in the meantime.</p>
-          <a class="btn btn-dark" href="/">Explore Streamochi Catalog →</a>
+          <p>Our handcrafted Android &amp; iOS icon packs are being prepared for launch. Browse individual icon samples anytime or check back shortly.</p>
+          <a class="btn btn-dark" href="/icons/browse/">Browse Single Icons →</a>
         </div>`}
       </div>
     </section>
@@ -791,10 +793,12 @@ export function buildIconPackPage(site, domain, pack, allPacks) {
           </div>
         </div>
         <div class="icon-wall wp-light" id="icon-sample-wall">
-          ${pack.icon_previews.map((p) => `<div class="icon-sample-tile" data-icon-name="${esc(p.name.toLowerCase())}">
-            <img src="${esc(p.resolvedUrl)}" alt="${esc(pack.name)} ${esc(p.name)} app icon preview" width="${p.width}" height="${p.height}" loading="lazy" decoding="async">
-            <span>${esc(p.name)}</span>
-          </div>`).join('\n          ')}
+          ${pack.icon_previews.map((p) => {
+            const inner = `<img src="${esc(p.resolvedUrl)}" alt="${esc(pack.name)} ${esc(p.name)} app icon preview" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"><span>${esc(p.name)}</span>`;
+            return p.slug
+              ? `<a class="icon-sample-tile" href="/icons/icon/${esc(p.slug)}/" data-icon-name="${esc(p.name.toLowerCase())}" data-track-utm="true">${inner}</a>`
+              : `<div class="icon-sample-tile" data-icon-name="${esc(p.name.toLowerCase())}">${inner}</div>`;
+          }).join('\n          ')}
         </div>
       </div>
     </section>` : ''}
@@ -920,7 +924,347 @@ export function buildIconSetupPage(site, domain, pack, allPacks) {
   );
 }
 
-/* ---------- Sitemaps & Product Feeds Integration ---------- */
+/* ---------- Single Icons Enrichment, Listing Page & Detail Page ---------- */
+
+export function enrichSingleIcons(rawIcons, site, { domain, mediaBaseUrl = '', r2Prefix = 'p' } = {}) {
+  const cleanDomain = String(domain || site.domain).replace(/\/$/, '');
+  const cleanBase = String(mediaBaseUrl || '').trim().replace(/\/+$/, '');
+  const cleanPrefix = String(r2Prefix || site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, '');
+  const toAbs = (u) => (!u ? '' : /^https?:\/\//i.test(u) ? u : `${cleanDomain}${u.startsWith('/') ? '' : '/'}${u}`);
+
+  return (Array.isArray(rawIcons) ? rawIcons : []).map((raw) => {
+    const slug = String(raw.slug || '');
+    const fname = path.basename(String(raw.seo_filename || `${slug}.png`));
+    const resolvedUrl =
+      safeHref(raw.preview_url, '') ||
+      (raw.pack_slug
+        ? (cleanBase ? `${cleanBase}/${cleanPrefix}/icons/${raw.pack_slug}/previews/${fname}` : `/icons/${raw.pack_slug}/previews/${fname}`)
+        : (cleanBase ? `${cleanBase}/${cleanPrefix}/icons/single/${slug}/${fname}` : `/icons/single/${slug}/${fname}`));
+    const priceUsd = Math.max(0, Number(raw.price_usd ?? 0));
+    return {
+      ...raw,
+      slug,
+      name: String(raw.name || slug),
+      app_name: String(raw.app_name || raw.name || slug),
+      category: String(raw.category || 'other').toLowerCase(),
+      styles: Array.isArray(raw.styles) && raw.styles.length > 0 ? raw.styles.map((s) => String(s).toLowerCase()) : ['kawaii'],
+      tags: Array.isArray(raw.tags) ? raw.tags : [],
+      dominant_colors: Array.isArray(raw.dominant_colors) ? raw.dominant_colors : [],
+      price_usd: priceUsd,
+      is_free: Boolean(raw.is_free || priceUsd === 0),
+      play_store_url: safeHref(raw.play_store_url, ''),
+      etsy_url: safeHref(raw.etsy_url, ''),
+      gumroad_url: safeHref(raw.gumroad_url, ''),
+      download_url: safeHref(raw.download_url, ''),
+      resolvedUrl,
+      absoluteUrl: toAbs(resolvedUrl),
+      width: Number(raw.width || 256),
+      height: Number(raw.height || 256),
+    };
+  });
+}
+
+export function buildSingleIconsListingPage(site, domain, icons) {
+  const canonical = `${domain}/icons/browse/`;
+  const catCounts = new Map();
+  for (const ic of icons) catCounts.set(ic.category, (catCounts.get(ic.category) || 0) + 1);
+  const catList = [...catCounts.entries()].sort((a, b) => b[1] - a[1]);
+  const firstImg = icons[0]?.absoluteUrl || `${domain}/favicon.svg`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(site, domain),
+      buildWebSiteNode(site, domain),
+      buildBreadcrumbNode([
+        { name: 'Icons', url: `${domain}/icons/` },
+        { name: 'Single Icons', url: canonical },
+      ], canonical),
+      {
+        '@type': 'CollectionPage',
+        '@id': `${canonical}#webpage`,
+        url: canonical,
+        name: `Browse Individual App Icons | ${site.brand_name} Icons`,
+        description: 'Browse individual handcrafted Android & iOS app icons by app category and style on light, dark, pastel, or sunset wallpapers.',
+        inLanguage: 'en-US',
+        isPartOf: { '@id': `${domain}/#website` },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: icons.length,
+          itemListElement: icons.slice(0, 60).map((ic, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `${domain}/icons/icon/${ic.slug}/`,
+            name: `${ic.name} — ${titleCase(ic.styles[0] || 'kawaii')} App Icon`,
+          })),
+        },
+      },
+    ],
+  };
+
+  return (
+    renderIconHead({
+      site,
+      title: `Browse Single App Icons (Android & iOS) | ${site.brand_name} Icons`,
+      description: 'Search handcrafted Android & iOS app icons by app category and test them live on light, dark, pastel, and sunset wallpapers.',
+      canonical,
+      ogImage: firstImg,
+      jsonLd,
+      domain,
+    }) +
+    renderIconHeader(site, canonical) +
+    `
+  <main>
+    <section class="icons-hero">
+      <div class="container">
+        <span class="eyebrow">${esc(site.brand_name)} Icons · Individual Directory</span>
+        <h1>Browse Single App Icons</h1>
+        <p class="hero-lead">Preview individual handcrafted app icons across light, dark, pastel, and sunset phone wallpapers. Click any icon to inspect sizes, colors, and its full pack.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        ${icons.length > 0 ? `
+        <div class="icons-toolbar">
+          <div class="filter-pills" role="tablist" aria-label="Filter icons by app category">
+            <button type="button" class="filter-pill" role="tab" aria-selected="true" data-single-cat="all">All <span class="pill-count">${icons.length}</span></button>
+            ${catList.map(([c, cnt]) => `<button type="button" class="filter-pill" role="tab" aria-selected="false" data-single-cat="${esc(c)}">${esc(titleCase(c))} <span class="pill-count">${cnt}</span></button>`).join('\n            ')}
+          </div>
+          <div class="icon-wall-controls">
+            <input type="search" id="single-icons-search" class="icon-search-input" placeholder="Search app icon…" aria-label="Search app icons">
+            <div class="wp-toggles" role="group" aria-label="Wallpaper backdrop">
+              <button type="button" class="wp-btn active" data-wp="light">Light</button>
+              <button type="button" class="wp-btn" data-wp="dark">Dark</button>
+              <button type="button" class="wp-btn" data-wp="pastel">Pastel</button>
+              <button type="button" class="wp-btn" data-wp="sunset">Sunset</button>
+            </div>
+          </div>
+        </div>
+        <div class="icon-wall wp-light" id="icon-sample-wall">
+          ${icons.map((ic) => `<a class="icon-sample-tile" href="/icons/icon/${esc(ic.slug)}/" data-single-tile data-cat="${esc(ic.category)}" data-icon-name="${esc(`${ic.name} ${ic.app_name} ${ic.category} ${ic.styles.join(' ')} ${ic.pack_name || ''}`.toLowerCase())}" data-track-utm="true">
+            <img src="${esc(ic.resolvedUrl)}" alt="${esc(ic.alt_text || ic.name)}" width="${ic.width}" height="${ic.height}" loading="lazy" decoding="async">
+            <span>${esc(ic.name)}</span>
+          </a>`).join('\n          ')}
+        </div>
+        <p class="icons-empty" id="single-empty" hidden>No icons match that filter yet.</p>` : `
+        <div class="icons-empty-card">
+          <h2>Single Icons Directory Launching Soon</h2>
+          <p>Individual app icon pages appear automatically as soon as icon packs are published.</p>
+          <a class="btn btn-dark" href="/icons/">View Icon Packs →</a>
+        </div>`}
+      </div>
+    </section>
+  </main>` +
+    renderIconFooter(site)
+  );
+}
+
+export function buildSingleIconPage(site, domain, icon, parentPack, allIcons) {
+  const canonical = `${domain}/icons/icon/${icon.slug}/`;
+  const styleLabel = titleCase(icon.styles?.[0] || 'kawaii');
+  const year = new Date().getUTCFullYear();
+  const related = (allIcons || [])
+    .filter((o) => o.slug !== icon.slug)
+    .map((o) => ({
+      ic: o,
+      score: (o.category === icon.category ? 5 : 0) + (o.pack_slug && o.pack_slug === icon.pack_slug ? 2.5 : 0) + (o.styles || []).filter((s) => (icon.styles || []).includes(s)).length,
+    }))
+    .sort((a, b) => b.score - a.score || a.ic.name.localeCompare(b.ic.name))
+    .slice(0, 8)
+    .map((x) => x.ic);
+
+  const playUrl = icon.play_store_url || parentPack?.play_store_url || '';
+  const etsyUrl = icon.etsy_url || parentPack?.etsy_url || '';
+  const gumroadUrl = icon.gumroad_url || parentPack?.gumroad_url || '';
+  const priceLabel = icon.is_free ? 'FREE' : `$${Number(icon.price_usd || parentPack?.price_usd || 0).toFixed(2)} USD`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(site, domain),
+      buildWebSiteNode(site, domain),
+      buildBreadcrumbNode([
+        { name: 'Icons', url: `${domain}/icons/` },
+        ...(parentPack ? [{ name: parentPack.name, url: `${domain}/icons/${parentPack.slug}/` }] : [{ name: 'Single Icons', url: `${domain}/icons/browse/` }]),
+        { name: icon.name, url: canonical },
+      ], canonical),
+      {
+        '@type': 'ImageObject',
+        '@id': `${canonical}#image`,
+        url: icon.absoluteUrl,
+        contentUrl: icon.absoluteUrl,
+        encodingFormat: inferImageMime(icon.absoluteUrl),
+        name: `${icon.name} — ${styleLabel} App Icon`,
+        caption: icon.alt_text || `${icon.name} ${styleLabel.toLowerCase()} app icon`,
+        width: icon.width,
+        height: icon.height,
+        representativeOfPage: true,
+        creator: { '@id': `${domain}/#organization` },
+        copyrightHolder: { '@id': `${domain}/#organization` },
+        creditText: site.brand_name,
+        copyrightNotice: `© ${year} ${site.brand_name}. All rights reserved.`,
+        license: `${domain}/license/`,
+        acquireLicensePage: canonical,
+        keywords: (icon.tags || []).join(', '),
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${canonical}#webpage`,
+        url: canonical,
+        name: icon.seo?.title || `${icon.name} — ${styleLabel} App Icon`,
+        description: icon.seo?.meta_description || icon.subtitle,
+        inLanguage: 'en-US',
+        isPartOf: { '@id': `${domain}/#website` },
+        primaryImageOfPage: { '@id': `${canonical}#image` },
+      },
+    ],
+  };
+
+  return (
+    renderIconHead({
+      site,
+      title: icon.seo?.title || `${icon.name} — ${styleLabel} App Icon | ${site.brand_name} Icons`,
+      description: icon.seo?.meta_description || icon.subtitle || `${icon.name} aesthetic app icon for Android & iOS.`,
+      canonical,
+      ogImage: icon.absoluteUrl,
+      ogImageAlt: icon.alt_text || icon.name,
+      ogImageWidth: icon.width,
+      ogImageHeight: icon.height,
+      jsonLd,
+      domain,
+    }) +
+    renderIconHeader(site, canonical) +
+    `
+  <main>
+    <nav class="breadcrumb container" aria-label="Breadcrumb">
+      <a href="/icons/" data-track-utm="true">Icons</a> /
+      ${parentPack ? `<a href="/icons/${esc(parentPack.slug)}/" data-track-utm="true">${esc(parentPack.name)}</a> /` : `<a href="/icons/browse/" data-track-utm="true">Single Icons</a> /`}
+      <span aria-current="page">${esc(icon.name)}</span>
+    </nav>
+
+    <section class="container single-icon-hero">
+      <div class="single-icon-stage wp-light" id="icon-sample-wall">
+        <div class="single-icon-frame">
+          <img src="${esc(icon.resolvedUrl)}" alt="${esc(icon.alt_text || icon.name)}" width="${icon.width}" height="${icon.height}">
+          <span class="single-icon-label">${esc(icon.app_name || icon.name)}</span>
+        </div>
+        <div class="wp-toggles" role="group" aria-label="Test wallpaper theme">
+          <button type="button" class="wp-btn active" data-wp="light">Light</button>
+          <button type="button" class="wp-btn" data-wp="dark">Dark</button>
+          <button type="button" class="wp-btn" data-wp="pastel">Pastel</button>
+          <button type="button" class="wp-btn" data-wp="sunset">Sunset</button>
+        </div>
+      </div>
+
+      <div class="hero-info-col">
+        <div class="icon-style-row">
+          <span class="cat-badge-inline">${esc(titleCase(icon.category))}</span>
+          ${(icon.styles || []).slice(0, 3).map((st) => `<span class="icon-style-chip">${esc(titleCase(st))}</span>`).join('')}
+        </div>
+        <h1>${esc(icon.name)} — ${esc(styleLabel)} App Icon</h1>
+        <p class="hero-sub">${esc(icon.subtitle || `Handcrafted ${styleLabel.toLowerCase()} ${icon.name} icon for Android launchers & iPhone iOS Shortcuts.`)}</p>
+
+        ${icon.dominant_colors.length > 0 ? `<div class="swatch-row" aria-label="Color palette">
+          ${icon.dominant_colors.map((hex) => `<span class="color-swatch" title="${esc(hex)}" style="background:${esc(safeHex(hex, '#FF6E8E'))}"></span>`).join('')}
+        </div>` : ''}
+
+        <div class="icon-cta-stack">
+          ${parentPack ? `<a class="btn btn-primary" href="/icons/${esc(parentPack.slug)}/" data-track-utm="true">Get Full ${esc(parentPack.name)} Pack (${parentPack.icon_count}+ Icons · ${esc(priceLabel)})</a>` : ''}
+          ${playUrl ? `<a class="btn icon-btn-play" href="${esc(playUrl)}" target="_blank" rel="noopener noreferrer" data-track-utm="true"><span aria-hidden="true">▶</span> Get on Google Play Store</a>` : ''}
+          ${gumroadUrl ? `<a class="btn btn-outline" href="${esc(gumroadUrl)}" target="_blank" rel="noopener noreferrer" data-track-utm="true">Buy Direct — Instant ZIP</a>` : ''}
+          ${etsyUrl ? `<a class="btn btn-outline" href="${esc(etsyUrl)}" target="_blank" rel="noopener noreferrer" data-track-utm="true">Buy on Etsy</a>` : ''}
+          ${icon.is_free && icon.download_url ? `<a class="btn btn-dark" href="${esc(icon.download_url)}" target="_blank" rel="noopener noreferrer">Download Free PNG</a>` : ''}
+        </div>
+
+        <div class="icon-trust-strip">
+          <span>✓ ${esc(icon.resolution || '512×512 PNG')}</span>
+          <span>✓ Transparent BG</span>
+          <span>✓ Android &amp; iOS Shortcuts</span>
+        </div>
+      </div>
+    </section>
+
+    ${related.length > 0 ? `
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-head">
+          <h2>Related ${esc(titleCase(icon.category))} &amp; Matching Icons</h2>
+          <a class="btn btn-outline btn-sm" href="/icons/browse/" data-track-utm="true">Browse All Icons</a>
+        </div>
+        <div class="icon-wall wp-light">
+          ${related.map((r) => `<a class="icon-sample-tile" href="/icons/icon/${esc(r.slug)}/" data-track-utm="true">
+            <img src="${esc(r.resolvedUrl)}" alt="${esc(r.alt_text || r.name)}" width="${r.width}" height="${r.height}" loading="lazy" decoding="async">
+            <span>${esc(r.name)}</span>
+          </a>`).join('\n          ')}
+        </div>
+      </div>
+    </section>` : ''}
+  </main>` +
+    renderIconFooter(site)
+  );
+}
+
+/* ---------- Isolated Icons Sub-Branch Sitemaps (`/icons/sitemap.xml`, `/icons/image-sitemap.xml`, `/icons/video-sitemap.xml`) ---------- */
+
+export function buildIconsSitemapXml(domain, packs, singleIcons = [], today = new Date().toISOString().slice(0, 10)) {
+  const all = [...(packs || []), ...(singleIcons || [])];
+  const newest = all.reduce((max, p) => {
+    const dt = toIsoDate(p.updatedAt || p.createdAt, '');
+    return dt && dt > max ? dt : max;
+  }, '') || today;
+  const urls = [
+    { loc: `${domain}/icons/`, priority: '1.0', lastmod: newest },
+    { loc: `${domain}/icons/browse/`, priority: '0.85', lastmod: newest },
+    ...(packs || []).flatMap((p) => {
+      const lm = toIsoDate(p.updatedAt || p.createdAt, today);
+      return [
+        { loc: `${domain}/icons/${p.slug}/`, priority: '0.9', lastmod: lm },
+        { loc: `${domain}/icons/${p.slug}/setup/`, priority: '0.5', lastmod: lm },
+      ];
+    }),
+    ...(singleIcons || []).map((ic) => ({
+      loc: `${domain}/icons/icon/${ic.slug}/`,
+      priority: '0.8',
+      lastmod: toIsoDate(ic.updatedAt || ic.createdAt, today),
+    })),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url>\n    <loc>${xmlEsc(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n')}
+</urlset>
+`;
+}
+
+export function buildIconsImageSitemapXml(domain, packs, singleIcons = []) {
+  const packBlocks = buildIconsImageSitemapXmlBlocks(domain, packs);
+  const iconBlocks = (singleIcons || []).map((ic) => `  <url>
+    <loc>${xmlEsc(`${domain}/icons/icon/${ic.slug}/`)}</loc>
+    <image:image>
+      <image:loc>${xmlEsc(ic.absoluteUrl)}</image:loc>
+      <image:title>${xmlEsc(`${ic.name} — App Icon`)}</image:title>
+      <image:caption>${xmlEsc(ic.alt_text || ic.name)}</image:caption>
+    </image:image>
+  </url>`).join('\n');
+  const combined = [packBlocks, iconBlocks].filter(Boolean).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${combined}
+</urlset>
+`;
+}
+
+export function buildIconsVideoSitemapXml(site, domain, packs, today = new Date().toISOString().slice(0, 10)) {
+  const blocks = buildIconsVideoSitemapXmlBlocks(site, domain, packs, today);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${blocks}
+</urlset>
+`;
+}
+
+/* ---------- Sitemaps & Product Feeds Integration (Kept for Standalone Helpers) ---------- */
 
 export function buildIconsSitemapEntries(domain, packs, today = new Date().toISOString().slice(0, 10)) {
   const newest = (packs || []).reduce((max, p) => {
