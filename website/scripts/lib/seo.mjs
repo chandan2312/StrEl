@@ -320,10 +320,13 @@ export function buildVideoObjects(item, { domain, canonical, uploadDate = new Da
  * Official Google Video Sitemap (`/video-sitemap.xml`) using `xmlns:video`.
  * Indexes every real uploaded product video clip for Google Video Search & Discovery.
  */
-export function buildVideoSitemapXml(site, domain, items, today = new Date().toISOString().slice(0, 10), extraBlocks = '') {
+export function buildVideoSitemapXml(site, domain, items, today = new Date().toISOString().slice(0, 10)) {
   const cleanDomain = String(domain || site.domain || 'https://streamochi.com').replace(/\/+$/, '');
   const withVideos = (items || []).filter((i) => Array.isArray(i.resolvedVideos) && i.resolvedVideos.length > 0);
-  const mainBlocks = withVideos
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${withVideos
   .map((item) => {
     const pubDate = toFullIsoTimestamp(item.createdAt || item.updatedAt, today);
     const cat = (site.categories || []).find((c) => c.id === item.category);
@@ -353,12 +356,7 @@ ${tags.map((t) => `      <video:tag>${xmlEsc(t)}</video:tag>`).join('\n')}
   .join('\n')}
   </url>`;
   })
-  .join('\n');
-  const combined = [mainBlocks, String(extraBlocks || '').trim()].filter(Boolean).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${combined}
+  .join('\n')}
 </urlset>
 `;
 }

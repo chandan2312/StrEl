@@ -34,18 +34,6 @@ import {
   buildVideoSitemapXml,
 } from './lib/seo.mjs';
 import { buildCfVariantList } from './lib/mediaSeo.mjs';
-import {
-  enrichIconPacks,
-  enrichSingleIcons,
-  buildIconsHubPage,
-  buildIconPackPage,
-  buildIconSetupPage,
-  buildSingleIconsListingPage,
-  buildSingleIconPage,
-  buildIconsSitemapXml,
-  buildIconsImageSitemapXml,
-  buildIconsVideoSitemapXml,
-} from './lib/iconsRenderer.mjs';
 
 export { buildGoogleMerchantFeedXml, buildPinterestCatalogFeedXml, buildVideoSitemapXml };
 
@@ -2108,7 +2096,10 @@ ${urls
 
 export function buildImageSitemapXml(domain, items) {
   const withSlides = items.filter((i) => i.slides.length > 0);
-  const mainBlocks = withSlides
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${withSlides
   .map(
     (item) => `  <url>
     <loc>${xmlEsc(`${domain}/p/${item.slug}/`)}</loc>
@@ -2123,11 +2114,7 @@ ${item.slides
   .join('\n')}
   </url>`,
   )
-  .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${mainBlocks}
+  .join('\n')}
 </urlset>
 `;
 }
@@ -2387,9 +2374,6 @@ Disallow: /api/
 Sitemap: ${domain}/sitemap.xml
 Sitemap: ${domain}/image-sitemap.xml
 Sitemap: ${domain}/video-sitemap.xml
-Sitemap: ${domain}/icons/sitemap.xml
-Sitemap: ${domain}/icons/image-sitemap.xml
-Sitemap: ${domain}/icons/video-sitemap.xml
 `;
 }
 
@@ -2504,41 +2488,6 @@ export function buildSite({
     fs.mkdirSync(path.join(distDir, slug), { recursive: true });
     fs.writeFileSync(path.join(distDir, slug, 'index.html'), html, 'utf8');
   }
-  // Isolated Icons sub-branch (/icons/, /icons/browse/, /icons/<slug>/, /icons/icon/<slug>/)
-  const iconCatalogDir = path.join(rootDir, 'icon_catalog');
-  const singleIconCatalogDir = path.join(rootDir, 'single_icons_catalog');
-  const rawIcons = fs.existsSync(iconCatalogDir)
-    ? fs.readdirSync(iconCatalogDir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(iconCatalogDir, f), 'utf8')))
-    : [];
-  const rawSingleIcons = fs.existsSync(singleIconCatalogDir)
-    ? fs.readdirSync(singleIconCatalogDir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(singleIconCatalogDir, f), 'utf8')))
-    : [];
-  const iconPacks = enrichIconPacks(rawIcons, site, { domain, mediaBaseUrl, r2Prefix, cfImageTransforms: cfTransformsOverride });
-  const singleIcons = enrichSingleIcons(rawSingleIcons, site, { domain, mediaBaseUrl, r2Prefix });
-  const iconsDistDir = path.join(distDir, 'icons');
-  const browseDistDir = path.join(iconsDistDir, 'browse');
-  fs.mkdirSync(browseDistDir, { recursive: true });
-  fs.writeFileSync(path.join(iconsDistDir, 'index.html'), buildIconsHubPage(site, domain, iconPacks), 'utf8');
-  fs.writeFileSync(path.join(browseDistDir, 'index.html'), buildSingleIconsListingPage(site, domain, singleIcons), 'utf8');
-  for (const pack of iconPacks) {
-    const pDir = path.join(iconsDistDir, pack.slug);
-    const sDir = path.join(pDir, 'setup');
-    fs.mkdirSync(sDir, { recursive: true });
-    fs.writeFileSync(path.join(pDir, 'index.html'), buildIconPackPage(site, domain, pack, iconPacks), 'utf8');
-    fs.writeFileSync(path.join(sDir, 'index.html'), buildIconSetupPage(site, domain, pack, iconPacks), 'utf8');
-    totalSlides += pack.slides.length;
-  }
-  for (const ic of singleIcons) {
-    const icDir = path.join(iconsDistDir, 'icon', ic.slug);
-    fs.mkdirSync(icDir, { recursive: true });
-    const parentPack = iconPacks.find((p) => p.slug === ic.pack_slug) || null;
-    fs.writeFileSync(path.join(icDir, 'index.html'), buildSingleIconPage(site, domain, ic, parentPack, singleIcons), 'utf8');
-  }
-  fs.writeFileSync(path.join(iconsDistDir, 'sitemap.xml'), buildIconsSitemapXml(domain, iconPacks, singleIcons, today), 'utf8');
-  fs.writeFileSync(path.join(iconsDistDir, 'image-sitemap.xml'), buildIconsImageSitemapXml(domain, iconPacks, singleIcons), 'utf8');
-  fs.writeFileSync(path.join(iconsDistDir, 'video-sitemap.xml'), buildIconsVideoSitemapXml(site, domain, iconPacks, today), 'utf8');
-
-  // Main Streamochi feeds & sitemaps (strictly streaming products ONLY — zero icon interference!)
   fs.mkdirSync(path.join(distDir, 'feeds'), { recursive: true });
   fs.writeFileSync(path.join(distDir, 'feeds', 'google-merchant.xml'), buildGoogleMerchantFeedXml(site, domain, catalog), 'utf8');
   fs.writeFileSync(path.join(distDir, 'feeds', 'pinterest-catalog.xml'), buildPinterestCatalogFeedXml(site, domain, catalog), 'utf8');
