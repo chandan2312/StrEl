@@ -83,6 +83,7 @@ import {
 } from './lib/relations.mjs';
 import { handleAuthProfileAdmin, authorizeAdminOrBearer } from './lib/routes/authAdmin.mjs';
 import { handleBillingRoutes } from './lib/routes/billing.mjs';
+import { handlePinterestRoutes } from './lib/routes/pinterest.mjs';
 import { getDodoConfig, isDodoConfigured, createDodoProduct } from './lib/billing/dodo.mjs';
 import {
   getR2Config,
@@ -475,6 +476,16 @@ export function createStreamMochiServer({
       fetchImpl,
     });
     if (handledBilling) return;
+
+    // ---- Pinterest API v5 OAuth & Pin Publishing Studio ----
+    const handledPinterest = await handlePinterestRoutes(req, res, parsedUrl, pathname, {
+      dbReady: useDb && isDbConnected(),
+      publishToken,
+      siteBaseUrl,
+      getSite,
+      fetchImpl,
+    });
+    if (handledPinterest) return;
 
     // ---- Health Endpoint ----
     if (pathname === '/api/health') {

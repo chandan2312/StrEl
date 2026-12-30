@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pinterest Studio &amp; OAuth | Streamochi Admin</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .pin-shell{max-width:1120px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:18px}
+    .pin-card{background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:14px}
+    .pin-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+    .pin-brand{display:flex;align-items:center;gap:14px;min-width:0}
+    .pin-logo{width:52px;height:52px;border-radius:14px;border:2px solid var(--ink);background:var(--sky);padding:6px;flex-shrink:0}
+    .pin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    @media(max-width:820px){.pin-grid{grid-template-columns:1fr}.pin-card{padding:16px}}
+    .field{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+    .field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+    .scope-row{display:flex;flex-wrap:wrap;gap:6px}
+    .copy-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-family:var(--font-mono);font-size:.82rem;word-break:break-all}
+    .acct-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:14px;background:var(--mint);border:1px solid rgba(61,166,114,.4)}
+    .acct-left{display:flex;align-items:center;gap:12px;min-width:0}
+    .acct-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #1A5C3B;background:#fff;flex-shrink:0}
+    .board-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-size:.86rem}
+    .pin-preview-box{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line-strong)}
+    .pin-preview-box img{width:110px;height:110px;border-radius:10px;object-fit:cover;background:var(--cream);border:1px solid var(--line)}
+    .pins-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+    .pin-tile{border-radius:14px;border:1px solid var(--line-strong);overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+    .pin-tile img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--cream)}
+    .pin-tile-body{padding:10px;display:flex;flex-direction:column;gap:4px;font-size:.8rem}
+    .alert{padding:11px 14px;border-radius:12px;font-size:.88rem;font-weight:700;background:var(--mint);color:#1A5C3B}
+    .alert.err{background:var(--berry);color:#8B1D3B}
+    .alert.warn{background:#FFF4D1;color:#3D2B00;border:1px solid #E5C158}
+    .btn-pinterest{background:#E60023;color:#fff;border-color:#E60023}
+    .btn-pinterest:hover{background:#B8001C;border-color:#B8001C}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="Streamochi logo" width="34" height="34">
+        <span>Streamochi · Pinterest Studio</span>
+      </a>
+      <nav class="header-nav" aria-label="Admin navigation">
+        <a href="/admin/">Admin</a>
+        <a href="/admin/addons.html" class="hide-xs">Add-ons</a>
+        <a href="/privacy/" class="hide-xs">Privacy</a>
+        <a href="/" class="btn btn-dark btn-sm">Storefront</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pin-shell">
+    <div id="pin-msg" class="alert" role="status" hidden></div>
+
+    <div id="auth-gate" class="pin-card" hidden>
+      <h1 style="font-size:1.4rem">Admin Sign-In Required</h1>
+      <p style="margin:0;color:var(--ink-soft)">Sign in as a Streamochi admin to connect Pinterest OAuth 2.0, manage boards, and publish catalog Pins.</p>
+      <a class="btn btn-dark" style="align-self:flex-start" href="/login/?next=%2Fadmin%2Fpinterest.html">Sign In as Admin</a>
+    </div>
+
+    <div id="pin-app" hidden style="display:flex;flex-direction:column;gap:18px">
+      <section class="pin-card">
+        <div class="pin-hero">
+          <div class="pin-brand">
+            <img class="pin-logo" src="/favicon.svg" alt="Streamochi logo" width="52" height="52">
+            <div>
+              <h1 style="font-size:clamp(1.45rem,2.6vw,1.9rem)">Streamochi Pinterest OAuth 2.0 Integration</h1>
+              <p style="margin:3px 0 0;color:var(--ink-soft);font-size:.9rem">Connect your Pinterest Business account via official OAuth 2.0 to read boards and publish Streamochi product Pins directly from <strong>streamochi.com</strong>.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span class="chip" id="env-badge">production</span>
+            <a class="btn btn-pinterest btn-lg" id="connect-btn" href="/api/admin/pinterest/connect">Connect Pinterest Account</a>
+            <button type="button" class="btn btn-outline btn-sm" id="disconnect-btn" hidden>Disconnect</button>
+          </div>
+        </div>
+
+        <div id="cred-warning" class="alert warn" hidden></div>
+
+        <div id="connected-card" class="acct-row" hidden>
+          <div class="acct-left">
+            <img id="acct-avatar" class="acct-avatar" src="/favicon.svg" alt="">
+            <div>
+              <strong id="acct-name" style="color:#1A5C3B;font-size:1rem"></strong>
+              <div id="acct-meta" style="font-size:.8rem;color:#1A5C3B"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-outline btn-sm" id="acct-link" href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer">Open Pinterest Profile</a>
+            <button type="button" class="btn btn-dark btn-sm" id="refresh-all-btn">Refresh Boards &amp; Pins</button>
+          </div>
+        </div>
+
+        <div class="pin-grid">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;font-weight:800;color:var(--ink-soft)">Registered OAuth Redirect URI</span>
+            <div class="copy-box">
+              <span id="redirect-uri" style="flex:1">https://streamochi.com/api/admin/pinterest/callback</span>
+              <button type="button" class="btn btn-outline btn-sm" id="copy-redirect-btn">Copy</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;font-weight:800;color:var(--ink-soft)">Requested Pinterest API v5 Scopes</span>
+            <div class="scope-row" id="scopes-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="pin-grid">
+        <section class="pin-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h2 style="font-size:1.2rem">Pinterest Boards</h2>
+            <span class="chip" id="boards-count">0 boards</span>
+          </div>
+          <div id="boards-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <form id="board-form" style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px dashed var(--line)">
+            <strong style="font-size:.9rem">Create New Board</strong>
+            <label class="field">Board Name
+              <input type="text" id="board-name" required maxlength="180" placeholder="Cozy Twitch Overlays & Stream Widgets">
+            </label>
+            <label class="field">Description
+              <input type="text" id="board-desc" maxlength="500" placeholder="StreamElements widgets, chat boxes, and stream pets by Streamochi.">
+            </label>
+            <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+              <label class="field" style="flex:1;min-width:140px">Privacy
+                <select id="board-privacy">
+                  <option value="PUBLIC">PUBLIC</option>
+                  <option value="SECRET">SECRET</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn-dark">Create Board</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="pin-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 style="font-size:1.2rem">Publish Pin to Pinterest</h2>
+            <select id="product-prefill" aria-label="Autofill from Streamochi product" style="padding:7px 10px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);font:inherit;font-size:.82rem;font-weight:700">
+              <option value="">Autofill from product…</option>
+            </select>
+          </div>
+          <form id="pin-form" style="display:flex;flex-direction:column;gap:10px">
+            <label class="field">Destination Board
+              <select id="pin-board" required>
+                <option value="">Connect Pinterest first…</option>
+              </select>
+            </label>
+            <label class="field">Pin Title
+              <input type="text" id="pin-title" required maxlength="100" placeholder="Rooftop Neon 2072 Chat Widget for Twitch & OBS">
+            </label>
+            <label class="field">Pin Description
+              <textarea id="pin-desc" rows="2" maxlength="800" placeholder="Cyberpunk neon StreamElements chat widget with 1-click setup…"></textarea>
+            </label>
+            <label class="field">Destination URL
+              <input type="url" id="pin-link" placeholder="https://streamochi.com/p/rooftop-neon-2072-chat-widget/?utm_source=pinterest">
+            </label>
+            <label class="field">Public Image URL (https://)
+              <input type="url" id="pin-image" required placeholder="https://streamochi.com/p/...">
+            </label>
+            <div class="pin-preview-box">
+              <img id="pin-preview-img" src="/favicon.svg" alt="Pin preview">
+              <div style="display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--ink-soft)">
+                <strong id="pin-preview-title" style="color:var(--ink)">Pin Preview</strong>
+                <span id="pin-preview-link">Select a Streamochi product or paste an image URL above.</span>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-pinterest btn-lg" id="publish-pin-btn">Publish Pin to Pinterest</button>
+          </form>
+          <div id="created-pin-result" class="alert" hidden></div>
+        </section>
+      </div>
+
+      <section class="pin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h2 style="font-size:1.2rem">Recent Pins on Connected Account</h2>
+          <span class="chip" id="pins-count">0 pins</span>
+        </div>
+        <div id="pins-gallery" class="pins-gallery"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const msg = document.getElementById('pin-msg');
+      const authGate = document.getElementById('auth-gate');
+      const app = document.getElementById('pin-app');
+      const showMsg = (txt, cls = '') => {
+        msg.textContent = txt;
+        msg.className = 'alert' + (cls ? ` ${cls}` : '');
+        msg.hidden = false;
+      };
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('connected') === '1') {
+        showMsg('Pinterest account connected via OAuth 2.0! Loading your boards and Pins…');
+      } else if (params.get('error')) {
+        const errCode = params.get('error');
+        const readable =
+          errCode === 'missing_app_credentials'
+            ? 'Set PINTEREST_APP_ID and PINTEREST_APP_SECRET in the server .env file before connecting.'
+            : errCode === 'invalid_state'
+              ? 'OAuth state verification failed (session expired). Please click Connect Pinterest Account again.'
+              : `Pinterest OAuth returned: ${errCode}`;
+        showMsg(readable, 'err');
+      }
+
+      let liveProducts = [];
+      let isConnected = false;
+
+      const safeUrl = (raw) => {
+        if (!raw) return '';
+        try {
+          const u = new URL(String(raw), location.href);
+          return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : '';
+        } catch {
+          return '';
+        }
+      };
+
+      const syncPreview = () => {
+        const imgUrl = safeUrl(document.getElementById('pin-image').value.trim());
+        document.getElementById('pin-preview-img').src = imgUrl || '/favicon.svg';
+        document.getElementById('pin-preview-title').textContent = document.getElementById('pin-title').value.trim() || 'Pin Preview';
+        document.getElementById('pin-preview-link').textContent = document.getElementById('pin-link').value.trim() || 'No destination URL set yet.';
+      };
+
+      ['pin-image', 'pin-title', 'pin-link'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', syncPreview);
+      });
+
+      document.getElementById('copy-redirect-btn').onclick = async () => {
+        const txt = document.getElementById('redirect-uri').textContent;
+        try {
+          await navigator.clipboard.writeText(txt);
+          showMsg(`Copied Redirect URI: ${txt}`);
+        } catch {
+          showMsg('Copy manually from the box above.', 'warn');
+        }
+      };
+
+      const loadProducts = async () => {
+        const r = await fetch('/api/products');
+        if (!r.ok) return;
+        const d = await r.json();
+        liveProducts = d.products || [];
+        const sel = document.getElementById('product-prefill');
+        sel.replaceChildren();
+        const def = document.createElement('option');
+        def.value = '';
+        def.textContent = 'Autofill from product…';
+        sel.appendChild(def);
+        liveProducts.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.slug;
+          opt.textContent = `${p.name} ($${Number(p.price_usd || 0).toFixed(2)})`;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => {
+          const p = liveProducts.find((x) => x.slug === sel.value);
+          if (!p) return;
+          document.getElementById('pin-title').value = `${p.name} — ${p.subtitle || 'Streamochi Widget'}`.slice(0, 100);
+          document.getElementById('pin-desc').value = String(p.seo?.meta_description || p.subtitle || '').slice(0, 800);
+          document.getElementById('pin-link').value = `${p.product_url}?utm_source=pinterest&utm_medium=pin&utm_campaign=studio`;
+          document.getElementById('pin-image').value = (p.slides && p.slides[0]?.url) || (p.image_urls && p.image_urls[0]) || '';
+          syncPreview();
+        };
+      };
+
+      const loadBoards = async () => {
+        const list = document.getElementById('boards-list');
+        const sel = document.getElementById('pin-board');
+        list.replaceChildren();
+        sel.replaceChildren();
+        if (!isConnected) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'Connect your Pinterest account above to load boards.';
+          list.appendChild(p);
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Connect Pinterest first…';
+          sel.appendChild(opt);
+          document.getElementById('boards-count').textContent = '0 boards';
+          return;
+        }
+        const r = await fetch('/api/admin/pinterest/boards');
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          showMsg(d.error || 'Failed to load Pinterest boards', 'err');
+          return;
+        }
+        const boards = d.boards || [];
+        document.getElementById('boards-count').textContent = `${boards.length} ${boards.length === 1 ? 'board' : 'boards'}`;
+        if (!boards.length) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'No boards yet — create one below!';
+          list.appendChild(p);
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Create a board first…';
+          sel.appendChild(opt);
+          return;
+        }
+        boards.forEach((b) => {
+          const row = document.createElement('div');
+          row.className = 'board-item';
+          const left = document.createElement('div');
+          const st = document.createElement('strong');
+          st.textContent = b.name;
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:.76rem;color:var(--ink-soft)';
+          sub.textContent = `${b.pin_count} pins · ${b.privacy}`;
+          left.append(st, sub);
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = `ID ${String(b.id).slice(-6)}`;
+          row.append(left, chip);
+          list.appendChild(row);
+
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = `${b.name} (${b.pin_count})`;
+          sel.appendChild(opt);
+        });
+      };
+
+      const loadPins = async () => {
+        const box = document.getElementById('pins-gallery');
+        box.replaceChildren();
+        if (!isConnected) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'Recent Pins appear here once connected.';
+          box.appendChild(p);
+          document.getElementById('pins-count').textContent = '0 pins';
+          return;
+        }
+        const r = await fetch('/api/admin/pinterest/pins');
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          showMsg(d.error || 'Failed to load Pinterest pins', 'err');
+          return;
+        }
+        const pins = d.pins || [];
+        document.getElementById('pins-count').textContent = `${pins.length} ${pins.length === 1 ? 'pin' : 'pins'}`;
+        if (!pins.length) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--ink-soft);font-size:.86rem';
+          p.textContent = 'No Pins yet on this account. Publish your first Pin above!';
+          box.appendChild(p);
+          return;
+        }
+        pins.forEach((pin) => {
+          const card = document.createElement('article');
+          card.className = 'pin-tile';
+          const im = document.createElement('img');
+          im.src = safeUrl(pin.image_url) || '/favicon.svg';
+          im.alt = pin.title || 'Pinterest Pin';
+          im.loading = 'lazy';
+          const body = document.createElement('div');
+          body.className = 'pin-tile-body';
+          const t = document.createElement('strong');
+          t.textContent = pin.title || 'Untitled Pin';
+          const link = document.createElement('a');
+          link.href = safeUrl(pin.url) || 'https://www.pinterest.com/';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.style.cssText = 'color:#E60023;font-weight:700;text-decoration:underline';
+          link.textContent = 'View on Pinterest →';
+          body.append(t, link);
+          card.append(im, body);
+          box.appendChild(card);
+        });
+      };
+
+      const loadStatus = async () => {
+        const res = await fetch('/api/admin/pinterest/status');
+        if (res.status === 401 || res.status === 403) {
+          authGate.hidden = false;
+          app.hidden = true;
+          return;
+        }
+        const d = await res.json();
+        authGate.hidden = true;
+        app.hidden = false;
+
+        document.getElementById('env-badge').textContent = d.environment || 'production';
+        document.getElementById('redirect-uri').textContent = d.redirect_uri;
+        const sRow = document.getElementById('scopes-row');
+        sRow.replaceChildren();
+        (d.scopes || []).forEach((sc) => {
+          const span = document.createElement('span');
+          span.className = 'chip berry';
+          span.textContent = sc;
+          sRow.appendChild(span);
+        });
+
+        const warn = document.getElementById('cred-warning');
+        if (!d.configured) {
+          const missing = [];
+          if (!d.app_id_set) missing.push('PINTEREST_APP_ID');
+          if (!d.secret_set) missing.push('PINTEREST_APP_SECRET');
+          warn.textContent = `Missing in server .env: ${missing.join(', ')}. Add these values and restart PM2 to enable the Connect button.`;
+          warn.hidden = false;
+        } else {
+          warn.hidden = true;
+        }
+
+        isConnected = Boolean(d.connected);
+        document.getElementById('disconnect-btn').hidden = !isConnected;
+        document.getElementById('connect-btn').textContent = isConnected ? 'Reconnect Pinterest' : 'Connect Pinterest Account';
+
+        const card = document.getElementById('connected-card');
+        if (isConnected && d.account) {
+          card.hidden = false;
+          document.getElementById('acct-avatar').src = safeUrl(d.account.profile_image) || '/favicon.svg';
+          document.getElementById('acct-name').textContent = `@${d.account.username}${d.account.business_name ? ` · ${d.account.business_name}` : ''}`;
+          document.getElementById('acct-meta').textContent = `${d.account.account_type || 'ACCOUNT'} · ${d.environment}${d.expires_at ? ` · Token expires ${new Date(d.expires_at).toLocaleString()}` : ''}`;
+          document.getElementById('acct-link').href = `https://www.pinterest.com/${encodeURIComponent(d.account.username)}/`;
+        } else {
+          card.hidden = true;
+        }
+
+        await Promise.all([loadProducts(), loadBoards(), loadPins()]);
+      };
+
+      document.getElementById('refresh-all-btn').onclick = () => loadStatus();
+
+      document.getElementById('disconnect-btn').onclick = async () => {
+        const r = await fetch('/api/admin/pinterest/disconnect', { method: 'POST' });
+        if (r.ok) {
+          showMsg('Disconnected Pinterest account and cleared stored tokens.');
+          loadStatus();
+        } else {
+          const d = await r.json().catch(() => ({}));
+          showMsg(d.error || 'Failed to disconnect', 'err');
+        }
+      };
+
+      document.getElementById('board-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const r = await fetch('/api/admin/pinterest/boards', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('board-name').value.trim(),
+            description: document.getElementById('board-desc').value.trim(),
+            privacy: document.getElementById('board-privacy').value,
+          }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return showMsg(d.error || 'Could not create board', 'err');
+        showMsg(`Created board "${d.board.name}"!`);
+        e.target.reset();
+        await loadBoards();
+      };
+
+      document.getElementById('pin-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('publish-pin-btn');
+        btn.disabled = true;
+        btn.textContent = 'Publishing…';
+        try {
+          const r = await fetch('/api/admin/pinterest/pins', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              board_id: document.getElementById('pin-board').value,
+              title: document.getElementById('pin-title').value.trim(),
+              description: document.getElementById('pin-desc').value.trim(),
+              link: document.getElementById('pin-link').value.trim(),
+              image_url: document.getElementById('pin-image').value.trim(),
+              alt_text: document.getElementById('pin-title').value.trim(),
+            }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            showMsg(d.error || 'Could not publish Pin', 'err');
+            return;
+          }
+          const box = document.getElementById('created-pin-result');
+          box.replaceChildren();
+          box.appendChild(document.createTextNode(`Published Pin "${d.pin.title}"! `));
+          if (safeUrl(d.pin.url)) {
+            const a = document.createElement('a');
+            a.href = safeUrl(d.pin.url);
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.style.textDecoration = 'underline';
+            a.textContent = 'Open on Pinterest →';
+            box.appendChild(a);
+          }
+          box.hidden = false;
+          showMsg('Pin published live via Pinterest API v5!');
+          await Promise.all([loadBoards(), loadPins()]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Publish Pin to Pinterest';
+        }
+      };
+
+      loadStatus();
+    })();
+  </script>
+</body>
+</html>
