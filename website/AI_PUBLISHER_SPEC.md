@@ -1,6 +1,6 @@
 # Streamochi AI Publisher API Specification (`AI_PUBLISHER_SPEC.md`)
 
-> **Version:** `2.9` (Gated Post-Purchase SE/ZIP Delivery, Upgraded Orders & Library UI & Toggleable Product-Page WIP Notice)
+> **Version:** `3.0` (Self-Service Dynamic Categories & Tags API for AI Publishing Agents)
 > **Live Base URL:** `https://streamochi.com`
 > **Rule:** Keep this file updated whenever publishing endpoints, fields, or automation rules change so your AI publisher agent always has the exact source of truth.
 
@@ -69,7 +69,8 @@ Streamochi automatically generates:
 | `price_usd` | `number` *(required)* | Non-negative USD price (e.g., `14.99`) |
 | `description` | `string` | Plain text description (used for auto-classification, SEO & markdown if `seo.*` omitted) |
 | `slug` | `string` | Optional (`a-z`, `0-9`, `-`, `_`, max 64). Auto-generated from `name` if omitted. |
-| `category` | `string` | Optional (`auto` or omit for auto-detection). Explicit values: `stream-pets`, `stream-villages`, `avatars-army`, `chat-widgets`, `overlays`, `bundles`. |
+| `category` | `string` | Optional (`auto` or omit for auto-detection). Supports existing categories (`stream-pets`, `stream-villages`, `avatars-army`, `chat-widgets`, `overlays`, `bundles`) **AND any new valid category slug** (lowercase letters, numbers, hyphens, max 48 chars — non-reserved). Missing categories are **auto-created instantly** in MongoDB (and immediately served at `/<category>/`, in nav, and in `/sitemap.xml`). |
+| `category_meta` | `object` | Optional metadata used when auto-creating or updating a custom `category`: `{ label, name, seo_title, seo_description, hero_blurb, accent, display_order, complementary_categories[], default_tags[] }`. |
 | `subtitle` | `string` | Short tagline under title |
 | `price_inr` | `number` | Optional INR price |
 | `etsy_url` | `string` | Real Etsy listing URL *(never send `PLACEHOLDER` URLs!)* |
@@ -164,6 +165,14 @@ curl -X POST https://streamochi.com/api/publish-product \
 | Update Dodo Product IDs | `PUT /api/admin/billing/products/:slug` | Bearer or Admin session |
 | Override add-ons / taxonomy | `PUT /api/admin/products/:slug/addons` | Bearer or Admin session |
 | Force full relation graph rebuild | `POST /api/admin/relations/rebuild` | Bearer or Admin session |
+| List all categories (incl. dynamic) | `GET /api/categories` | Public |
+| Create / upsert category | `POST /api/admin/categories` | Bearer or Admin session |
+| Update category metadata | `PATCH /api/admin/categories/:id` | Bearer or Admin session |
+| Delete empty category | `DELETE /api/admin/categories/:id` | Bearer or Admin session |
+| List tags (`?kind=`, `?include_hidden=1`) | `GET /api/tags` | Public |
+| Create / upsert 1 or up to 50 tags | `POST /api/admin/tags` | Bearer or Admin session |
+| Update tag metadata | `PATCH /api/admin/tags/:slug` | Bearer or Admin session |
+| Delete tag (pulls refs) | `DELETE /api/admin/tags/:slug` | Bearer or Admin session |
 
 ---
 
@@ -205,6 +214,7 @@ Every successful `POST /api/publish-product` response automatically includes (an
 ---
 
 ## 9. Changelog
+- **v3.0 (2027-01-02):** Enabled fully dynamic **Categories & Tags** for AI publishing agents! Removed hardcoded `enum: CATEGORY_IDS` from `Category` and `Product` schemas (now validated via `CATEGORY_SLUG_RE` + `RESERVED_CATEGORY_SLUGS`); `POST /api/publish-product` now auto-creates any new valid category on the fly (accepting optional `category_meta` and returning `auto_created_category` & `category_url`); added live SSR merging (`getEffectiveSite()`) so new categories immediately appear on `/`, `/<category>/`, header/footer nav, and `/sitemap.xml`; added full CRUD APIs `POST/PATCH/DELETE /api/admin/categories` and `POST/PATCH/DELETE /api/admin/tags` (supports batch `{ tags: [...] }` up to 50 tags); updated `syncCategoriesFromSite` to `$setOnInsert` so custom overrides are preserved across graph rebuilds.
 - **v2.9 (2026-12-29):** Locked down paid delivery links — stripped `streamelements_share_url` & `drive_zip_url` from public `/api/products*` (exposing safe `has_se_install` & `has_backup_zip` booleans) and public `/p/<slug>/setup/` HTML (progressively unlocked via `/api/billing/downloads/:slug` for verified buyers); enriched `GET /api/billing/me` with `owned_items[]` and per-item delivery links strictly on `paid` orders; upgraded `/profile/` **Orders & Library** with thumbnails, names, side-by-side `1-Click SE Install` + `Download .ZIP` + `Setup Hub` buttons, and `?checkout=success` auto-tab focus; added safe `?next=` return redirects on `/login/`; added toggleable sticky floating Work-in-Progress alert banner (`site.config.json` `store_notice`) at the top of all product pages.
 - **v2.8 (2026-12-28):** Added 6 mandatory info & legal pages (`/about/`, `/faq/` with `FAQPage` JSON-LD, `/shipping/` Digital Delivery, `/dmca/`, `/cookies/`, `/disclaimer/`) alongside existing `/privacy/`, `/terms/`, `/refunds/`, `/license/`, `/contact/`; rebuilt the footer into a structured 4-column responsive menu linking every category, help, and legal page; added all new routes to `/sitemap.xml` & live SSR; upgraded `#addons` `View details` into a responsive native `<dialog closedby="any">` **Add-on Quick View popup** (desktop 2-column modal + mobile bottom sheet, mini slide gallery, `GET /api/products/:slug` live hydration with cache & XSS-safe DOM rendering, and two-way bundle checkbox sync).
 - **v2.7 (2026-12-28):** Removed Interactive Studio / mockup simulator completely (`scripts/lib/simulator.mjs`, `demo.html` route, `demo_html`/`demo_url` API fields, `#live-preview`, `#simulator-dialog`, Setup Hub iframe), removed the duplicate bottom `#gallery`/`#videos` section from product pages (keeping the unified top `#hero-carousel` with slides + videos at pos 2 & 5), and added `splitDescriptionAndFaqs()` so FAQs inside `seo.description_markdown` render once in `#faq` (matching `FAQPage` JSON-LD) instead of doubling inside `Details & what's included`.

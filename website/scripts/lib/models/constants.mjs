@@ -11,6 +11,49 @@ export const CATEGORY_IDS = [
   'bundles',
 ];
 
+export const CATEGORY_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
+
+export const RESERVED_CATEGORY_SLUGS = new Set([
+  'api',
+  'admin',
+  'login',
+  'profile',
+  'p',
+  'assets',
+  'feeds',
+  'about',
+  'faq',
+  'shipping',
+  'license',
+  'privacy',
+  'terms',
+  'refunds',
+  'dmca',
+  'cookies',
+  'disclaimer',
+  'contact',
+  'favicon',
+  'robots',
+  'sitemap',
+  'image-sitemap',
+  'video-sitemap',
+  'auto',
+  'all',
+  'new',
+  'static',
+  'public',
+]);
+
+export function slugifyCategory(raw) {
+  return String(raw ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
 export const TAG_KINDS = [
   'theme',
   'sub_tag',

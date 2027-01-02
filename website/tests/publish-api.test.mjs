@@ -111,9 +111,9 @@ test('POST /api/publish-product enforces Bearer auth, validates inputs, publishe
     });
     assert.equal(res.status, 400);
 
-    // 4. Invalid category -> 400
+    // 4. Reserved / invalid category -> 400 (valid new category slugs are now auto-created dynamically!)
     const badCat = buildMultipart([
-      { name: 'metadata', value: JSON.stringify({ slug: 'bad-cat', category: 'invalid-cat', name: 'Bad', price_usd: 5 }) },
+      { name: 'metadata', value: JSON.stringify({ slug: 'bad-cat', category: 'admin', name: 'Bad', price_usd: 5 }) },
     ]);
     res = await fetch(`${baseUrl}/api/publish-product`, {
       method: 'POST',

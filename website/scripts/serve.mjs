@@ -84,6 +84,12 @@ import {
 import { handleAuthProfileAdmin, authorizeAdminOrBearer } from './lib/routes/authAdmin.mjs';
 import { handleBillingRoutes } from './lib/routes/billing.mjs';
 import { handlePinterestRoutes } from './lib/routes/pinterest.mjs';
+import {
+  handleTaxonomyAdminRoutes,
+  ensureCategoryExists,
+  mergeSiteCategories,
+  validateCategoryId,
+} from './lib/routes/taxonomy.mjs';
 import { getDodoConfig, isDodoConfigured, createDodoProduct } from './lib/billing/dodo.mjs';
 import {
   getR2Config,
@@ -328,12 +334,18 @@ export function createStreamMochiServer({
     },
   };
 
-  // Short-lived in-memory catalog cache busted instantly on every write/update/delete
+  // Short-lived in-memory catalog & dynamic-category caches busted instantly on every write/update/delete
   let cachedCatalog = null;
   let cacheExpiresAt = 0;
+  let cachedDbCategories = null;
+  let siteCacheExpiresAt = 0;
   const invalidateCache = () => {
     cachedCatalog = null;
     cacheExpiresAt = 0;
+  };
+  const invalidateSiteCache = () => {
+    cachedDbCategories = null;
+    siteCacheExpiresAt = 0;
   };
   const getAllRaw = async () => {
     if (!dbActive()) return store.list({});
@@ -345,6 +357,21 @@ export function createStreamMochiServer({
   };
 
   const getSite = () => JSON.parse(fs.readFileSync(siteConfigPath, 'utf8'));
+  const getEffectiveSite = async () => {
+    const base = getSite();
+    if (!(useDb && isDbConnected())) return base;
+    if (cachedDbCategories && Date.now() < siteCacheExpiresAt) {
+      return mergeSiteCategories(base, cachedDbCategories);
+    }
+    try {
+      const dbCats = await Category.find({}).sort({ display_order: 1 }).lean();
+      cachedDbCategories = dbCats;
+      siteCacheExpiresAt = Date.now() + 30_000;
+      return mergeSiteCategories(base, dbCats);
+    } catch {
+      return base;
+    }
+  };
   const getMediaBase = (site) =>
     String(
       (useR2Public ? r2Config.publicBaseUrl : '') ||
@@ -487,6 +514,18 @@ export function createStreamMochiServer({
     });
     if (handledPinterest) return;
 
+    // ---- Dynamic Category & Tag Management API (AI Agents + Admin) ----
+    const handledTaxonomy = await handleTaxonomyAdminRoutes(req, res, parsedUrl, pathname, {
+      dbReady: useDb && isDbConnected(),
+      publishToken,
+      siteConfigPath,
+      getSite: getEffectiveSite,
+      invalidateCache,
+      invalidateSiteCache,
+      logger,
+    });
+    if (handledTaxonomy) return;
+
     // ---- Health Endpoint ----
     if (pathname === '/api/health') {
       const count = (await getAllRaw()).length;
@@ -520,7 +559,7 @@ export function createStreamMochiServer({
         sendJson(res, auth.status, { error: auth.error });
         return;
       }
-      const site = getSite();
+      const site = await getEffectiveSite();
       const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
       const raw = (await getAllRaw()).find((p) => p.slug === kitMatch[1]);
       if (!raw) {
@@ -565,7 +604,7 @@ export function createStreamMochiServer({
         sendJson(res, 405, { error: 'Method Not Allowed' });
         return;
       }
-      const site = getSite();
+      const site = await getEffectiveSite();
       if (useDb && isDbConnected()) {
         const cats = await Category.find({}).sort({ display_order: 1 }).lean();
         sendJson(res, 200, {
@@ -703,7 +742,7 @@ export function createStreamMochiServer({
         sendJson(res, 503, { error: 'Relation rebuild requires MongoDB connection' });
         return;
       }
-      const stats = await rebuildAllRelations(getSite());
+      const stats = await rebuildAllRelations(await getEffectiveSite());
       invalidateCache();
       sendJson(res, 200, { status: 'rebuilt', ...stats });
       return;
@@ -752,7 +791,7 @@ export function createStreamMochiServer({
         }
         if (req.method === 'DELETE') {
           const result = await removeBidirectionalRelation({ fromProduct, toProduct, relationType });
-          await rebuildAllRelations(getSite());
+          await rebuildAllRelations(await getEffectiveSite());
           invalidateCache();
           sendJson(res, 200, { status: 'deleted', from_slug: fromSlug, to_slug: toSlug, relation_type: relationType, ...result });
           return;
@@ -768,7 +807,7 @@ export function createStreamMochiServer({
           discountBadge: String(body.discount_badge || '').slice(0, 40),
           reason: String(body.reason || 'Manual admin link').slice(0, 140),
         });
-        await rebuildAllRelations(getSite());
+        await rebuildAllRelations(await getEffectiveSite());
         invalidateCache();
         sendJson(res, 200, {
           status: 'linked',
@@ -788,7 +827,7 @@ export function createStreamMochiServer({
         sendJson(res, 405, { error: 'Method Not Allowed' });
         return;
       }
-      const site = getSite();
+      const site = await getEffectiveSite();
       const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
 
       if (pathname === '/api/products') {
@@ -848,7 +887,7 @@ export function createStreamMochiServer({
       }
       invalidateCache();
       if (!dbActive()) {
-        const site = getSite();
+        const site = await getEffectiveSite();
         const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
         buildSite({ rootDir, domain, mediaBaseUrl: useR2Public ? r2Config.publicBaseUrl : undefined, logger });
       }
@@ -879,7 +918,7 @@ export function createStreamMochiServer({
         return;
       }
 
-      const site = getSite();
+      const site = await getEffectiveSite();
       const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
 
       if (req.method === 'GET') {
@@ -1034,7 +1073,7 @@ export function createStreamMochiServer({
           return;
         }
 
-        const site = getSite();
+        let site = await getEffectiveSite();
         const r2Required = site.media?.provider === 'r2' || process.env.R2_REQUIRED === '1';
         if (r2Required && !useR2Public) {
           sendJson(res, 503, {
@@ -1042,7 +1081,6 @@ export function createStreamMochiServer({
           });
           return;
         }
-        const validCategories = new Set((site.categories || []).map((c) => c.id));
         if (!meta.name || typeof meta.name !== 'string') {
           sendJson(res, 400, { error: 'Missing required "name" string in metadata' });
           return;
@@ -1053,17 +1091,33 @@ export function createStreamMochiServer({
           return;
         }
 
-        // Validate explicit slug/category BEFORE auto-enrichment so invalid caller values still return 400
+        // Validate explicit slug BEFORE auto-enrichment so invalid caller values still return 400
         if (meta.slug != null && String(meta.slug).trim() !== '' && !SLUG_RE.test(String(meta.slug).trim())) {
           sendJson(res, 400, { error: 'Invalid "slug": use lowercase letters, numbers, hyphens, or underscores (max 64 chars)' });
           return;
         }
-        const explicitCat = String(meta.category || '').trim().toLowerCase();
-        if (explicitCat && explicitCat !== 'auto' && !validCategories.has(explicitCat)) {
-          sendJson(res, 400, {
-            error: `Invalid "category". Allowed values: ${[...validCategories].join(', ')} (or omit/"auto" for auto-classification)`,
+
+        // Support dynamic category creation! Any valid non-reserved category slug is auto-created if missing.
+        let autoCreatedCategory = false;
+        const explicitCatRaw = String(meta.category || '').trim().toLowerCase();
+        if (explicitCatRaw && explicitCatRaw !== 'auto') {
+          const catCheck = validateCategoryId(explicitCatRaw);
+          if (!catCheck.ok) {
+            sendJson(res, 400, { error: catCheck.error });
+            return;
+          }
+          const ensured = await ensureCategoryExists({
+            rawId: catCheck.id,
+            categoryMeta: meta.category_meta && typeof meta.category_meta === 'object' ? meta.category_meta : {},
+            site,
+            useDb: useDb && isDbConnected(),
+            siteConfigPath,
+            overwriteExisting: Boolean(meta.category_meta && typeof meta.category_meta === 'object' && Object.keys(meta.category_meta).length > 0),
           });
-          return;
+          meta.category = ensured.category.id;
+          autoCreatedCategory = ensured.created;
+          invalidateSiteCache();
+          site = await getEffectiveSite();
         }
 
         const slideUploads = files.filter((f) => /^slides(\[\d*\])?$/.test(f.fieldName));
@@ -1506,6 +1560,8 @@ export function createStreamMochiServer({
           status: 'published',
           slug,
           category,
+          category_url: `${domain}/${category}/`,
+          auto_created_category: autoCreatedCategory,
           auto_generated_fields: autoFields,
           taxonomy: savedRecord.taxonomy || meta.taxonomy,
           dodo_product_id: dodoMain || null,
@@ -1624,7 +1680,7 @@ export function createStreamMochiServer({
     if (legacyMatch && legacyMatch[1] !== 'p' && legacyMatch[1] !== 'assets' && legacyMatch[1] !== 'admin') {
       const candidateSlug = legacyMatch[1];
       const isSetup = Boolean(legacyMatch[2]);
-      const site = getSite();
+      const site = await getEffectiveSite();
       const isCategory = (site.categories || []).some((c) => c.id === candidateSlug);
       if (!isCategory) {
         const movedProduct = dbActive()
@@ -1642,7 +1698,7 @@ export function createStreamMochiServer({
 
     // ---- Dynamic SSR from MongoDB (Zero-Rebuild Live Storefront!) ----
     if (dbActive() && (req.method === 'GET' || req.method === 'HEAD')) {
-      const site = getSite();
+      const site = await getEffectiveSite();
       const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
       const mediaBaseUrl = getMediaBase(site);
       const r2Prefix = String(site.media?.r2_prefix || 'p').replace(/^\/+|\/+$/g, '');
@@ -1794,7 +1850,7 @@ export function createStreamMochiServer({
 
     if (!target) {
       if (dbActive()) {
-        const site = getSite();
+        const site = await getEffectiveSite();
         const domain = (siteBaseUrl || site.domain).replace(/\/$/, '');
         sendHtml(res, 404, build404(site, domain));
         return;

@@ -2,11 +2,11 @@
  * Normalized Category collection with two-way product references and complementary affinities.
  */
 import mongoose from 'mongoose';
-import { CATEGORY_IDS } from './constants.mjs';
+import { CATEGORY_SLUG_RE } from './constants.mjs';
 
 const CategorySchema = new mongoose.Schema(
   {
-    id: { type: String, required: true, unique: true, index: true, enum: CATEGORY_IDS },
+    id: { type: String, required: true, unique: true, index: true, match: CATEGORY_SLUG_RE },
     slug: { type: String, required: true, unique: true, trim: true },
     label: { type: String, required: true, trim: true },
     name: { type: String, required: true, trim: true },

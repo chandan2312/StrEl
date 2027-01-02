@@ -77,7 +77,7 @@ export async function syncCategoriesFromSite(site) {
     await Category.findOneAndUpdate(
       { id: c.id },
       {
-        $set: {
+        $setOnInsert: {
           id: c.id,
           slug: c.id,
           label: c.label,

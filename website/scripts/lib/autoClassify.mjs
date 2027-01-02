@@ -368,7 +368,7 @@ export function autoEnrichMetadata(rawMeta, { site, existing = null, slideUpload
   const rawCat = String(meta.category || '').trim().toLowerCase();
   let category;
   if (!rawCat || rawCat === 'auto') {
-    category = existing?.category && validCategories.has(existing.category)
+    category = existing?.category
       ? existing.category
       : detectCategory(baseText, validCategories);
     autoFields.push('category');

@@ -6,7 +6,7 @@
  * Plus validated category-specific typed `specs` inside `Product.specs`.
  */
 import mongoose from 'mongoose';
-import { CATEGORY_IDS } from './constants.mjs';
+import { CATEGORY_SLUG_RE } from './constants.mjs';
 import {
   SlideSchema,
   VideoSchema,
@@ -36,12 +36,13 @@ const ProductSchema = new mongoose.Schema(
       required: true,
       index: true,
       trim: true,
-      enum: CATEGORY_IDS,
+      match: CATEGORY_SLUG_RE,
     },
     product_type: {
       type: String,
       index: true,
-      enum: CATEGORY_IDS,
+      trim: true,
+      match: CATEGORY_SLUG_RE,
       default: function () {
         return this.category;
       },
