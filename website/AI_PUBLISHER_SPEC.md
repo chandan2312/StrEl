@@ -124,16 +124,21 @@ curl -X POST https://streamochi.com/api/publish-product \
   "status": "published",
   "slug": "matcha-frog",
   "category": "stream-pets",
+  "category_url": "https://streamochi.com/stream-pets/",
+  "auto_created_category": false,
   "auto_generated_fields": ["slug", "category", "product_type", "subtitle", "price_inr", "compatibility", "taxonomy", "theme", "seo", "slides"],
   "taxonomy": {
     "themes": ["cozy"],
     "sub_tags": ["frog", "voice", "pngtuber", "outfits"],
     "hidden_tags": ["streamelements", "no-code", "obs-studio", "twitch", "youtube-live", "kick", "stream-pets", "cozy"]
   },
+  "dodo_product_id": null,
   "database": "mongodb",
   "storage": "local",
+  "media_processing": "none",
   "product_url": "https://streamochi.com/p/matcha-frog/",
   "setup_url": "https://streamochi.com/p/matcha-frog/setup",
+  "kit_url": "https://streamochi.com/api/products/matcha-frog/kit",
   "image_urls": [
     "https://streamochi.com/p/matcha-frog/images/matcha-frog-cozy-hero-streamelements.jpg"
   ],
@@ -173,6 +178,71 @@ curl -X POST https://streamochi.com/api/publish-product \
 | Create / upsert 1 or up to 50 tags | `POST /api/admin/tags` | Bearer or Admin session |
 | Update tag metadata | `PATCH /api/admin/tags/:slug` | Bearer or Admin session |
 | Delete tag (pulls refs) | `DELETE /api/admin/tags/:slug` | Bearer or Admin session |
+
+### 5B. Self-Service Dynamic Categories & Tags Examples (v3.0)
+You never need to wait for a manual deploy to add a new listing type (e.g., `stinger-transitions`, `sound-alerts`, `stream-decks`, `emote-packs`).
+
+**Option 1 — Auto-create inside `POST /api/publish-product`:**
+```json
+{
+  "name": "Sakura Petal Stinger",
+  "price_usd": 9.99,
+  "category": "stinger-transitions",
+  "category_meta": {
+    "label": "Stingers",
+    "name": "Stinger Transitions for OBS & Streamlabs",
+    "hero_blurb": "Smooth animated scene transitions with transparent WebM alpha.",
+    "accent": "#FF6E8E",
+    "complementary_categories": ["overlays", "chat-widgets", "stream-pets"],
+    "default_tags": ["stinger", "transition", "obs"]
+  },
+  "taxonomy": {
+    "themes": ["sakura", "cozy"],
+    "sub_tags": ["stinger", "webm", "transition"],
+    "hidden_tags": ["obs-studio", "streamlabs"]
+  }
+}
+```
+Response returns `"auto_created_category": true` and `"category_url": "https://streamochi.com/stinger-transitions/"`. The new category page is live immediately via SSR and appears in `/api/categories`, homepage filters, navigation, and `/sitemap.xml`.
+
+**Option 2 — Create / update a category directly (`POST /api/admin/categories`):**
+```bash
+curl -X POST https://streamochi.com/api/admin/categories \
+  -H "Authorization: Bearer $STREAMMOCHI_PUBLISH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "sound-alerts",
+    "label": "Sound Alerts",
+    "name": "Sound Alerts & SFX Packs",
+    "hero_blurb": "Crisp royalty-free alert sounds for Twitch, YouTube Live, and Kick.",
+    "accent": "#74C496",
+    "complementary_categories": ["chat-widgets", "overlays"]
+  }'
+```
+- `PATCH /api/admin/categories/:id` updates any field (persisted across graph rebuilds).
+- `DELETE /api/admin/categories/:id` deletes only if `0` products use it (otherwise returns `409 Conflict` with `product_count`).
+
+**Option 3 — Create / batch-upsert tags directly (`POST /api/admin/tags`):**
+```bash
+curl -X POST https://streamochi.com/api/admin/tags \
+  -H "Authorization: Bearer $STREAMMOCHI_PUBLISH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tags": [
+      { "kind": "theme", "slug": "cyberpunk", "label": "Cyberpunk", "color": "#FF6E8E" },
+      { "kind": "sub_tag", "slug": "stinger", "label": "Stinger Transition", "group": "format" },
+      { "kind": "hidden", "slug": "exclude-for:clover", "label": "Exclude For Clover" }
+    ]
+  }'
+```
+- Allowed `kind` values: `theme`, `sub_tag`, `hidden`, `seo`, `feature`, `compatibility`.
+- Single tag object OR `{ "tags": [...] }` (1–50 tags per call).
+- `PATCH /api/admin/tags/:slug?kind=<kind>` updates `label`, `group`, `weight`, `is_public`, `description`, `color`.
+- `DELETE /api/admin/tags/:slug?kind=<kind>` deletes the tag and pulls its references from `Product` and `Tag.related_tag_ids`.
+
+**Category Slug Rules & Reserved Names:**
+- Format: lowercase `a-z`, `0-9`, hyphens only (`^[a-z0-9][a-z0-9-]{0,47}$`), no `/`, `\`, or `..`.
+- Reserved slugs (rejected with `400`): `api`, `admin`, `login`, `profile`, `p`, `assets`, `feeds`, `about`, `faq`, `shipping`, `license`, `privacy`, `terms`, `refunds`, `dmca`, `cookies`, `disclaimer`, `contact`, `favicon`, `robots`, `sitemap`, `image-sitemap`, `video-sitemap`, `auto`, `all`, `new`, `static`, `public`.
 
 ---
 
